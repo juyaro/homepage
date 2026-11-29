@@ -493,46 +493,26 @@ body.auth-locked > header,
 body.auth-locked > main,
 body.auth-locked > .foot-note,
 body.auth-locked > .sheet-backdrop{visibility:hidden;pointer-events:none;}
-.auth-screen{
-  position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;
-  background:
-    radial-gradient(900px 500px at 15% 0%, rgba(10,132,255,.20), transparent 60%),
-    radial-gradient(800px 500px at 100% 100%, rgba(90,200,250,.16), transparent 60%),
-    var(--bg);
-}
+.auth-screen{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:20px;background:#0a0b10;overflow:hidden;}
+.auth-screen::before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 14% 14%, rgba(10,132,255,.30), transparent 40%), radial-gradient(circle at 84% 18%, rgba(48,209,88,.13), transparent 38%), radial-gradient(circle at 82% 86%, rgba(94,92,230,.30), transparent 44%);filter:blur(8px);}
 body.auth-locked .auth-screen{display:flex;}
-.auth-card{
-  width:340px;padding:40px 32px 30px;text-align:center;
-  background:var(--glass);
-  -webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
-  border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow-lg);
-  animation:sheetIn .5s var(--ease);
-}
+.auth-card{position:relative;width:min(340px,100%);padding:34px 30px 22px;border-radius:26px;background:rgba(28,28,30,.84);border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;align-items:center;text-align:center;color:#f5f5f7;}
 .auth-card.shake{animation:shake .38s var(--ease);}
-@keyframes shake{20%,60%{transform:translateX(-7px);}40%,80%{transform:translateX(7px);}}
-.auth-badge{
-  width:64px;height:64px;margin:0 auto 20px;border-radius:18px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(160deg,#5AC8FA 0%,var(--accent) 100%);
-  box-shadow:0 10px 24px -8px rgba(0,113,227,.55), inset 0 0 0 .5px rgba(255,255,255,.4);
-  cursor:pointer;
-}
+.auth-badge{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(180deg,#3a94ff,#0a6be0);box-shadow:0 10px 28px rgba(10,132,255,.45);margin-bottom:18px;}
 .auth-badge svg{width:30px;height:30px;}
-.auth-card h1{margin:0 0 6px;font-size:21px;font-weight:700;letter-spacing:-.025em;}
-.auth-card p{margin:0 0 22px;color:var(--text-2);font-size:13px;line-height:1.5;word-break:keep-all;}
-.auth-card input{
-  width:100%;height:44px;padding:0 14px;margin:0 0 12px;
-  background:var(--gray-soft);border:0;border-radius:12px;color:var(--text);
-  font-size:16px;text-align:center;letter-spacing:.2em;transition:box-shadow .2s, background .2s;
-}
-.auth-card input::placeholder{letter-spacing:0;font-size:14px;color:var(--text-3);}
-.auth-card input:focus{outline:none;background:var(--surface);box-shadow:0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);}
-.auth-card button{
-  width:100%;height:44px;border:0;border-radius:12px;background:var(--accent);color:#fff;
-  font-size:15px;font-weight:600;cursor:pointer;transition:background .2s, transform .12s;
-}
-.auth-card button:hover{background:var(--accent-hover);}
-.auth-card button:active{transform:scale(.98);}
-.auth-error{min-height:20px;margin-top:10px;color:var(--red);font-size:12.5px;font-weight:500;}
+.auth-card h1{margin:0 0 6px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:#f5f5f7;}
+.auth-card > p{margin:0 0 22px;color:#a1a1a6;font-size:13px;}
+.auth-field{position:relative;width:100%;}
+.auth-card input{width:100%;height:52px;border-radius:999px;border:1px solid #0a84ff;background:#2c2c2e;color:#f5f5f7;font:inherit;font-size:15px;text-align:center;padding:0 56px;outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.22);transition:box-shadow .15s ease;}
+.auth-card input::placeholder{color:#8e8e93;}
+.auth-card input:focus{box-shadow:0 0 0 4px rgba(10,132,255,.36);}
+.auth-go{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:none;background:#f5f5f7;color:#111;display:grid;place-items:center;cursor:pointer;padding:0;}
+.auth-go svg{width:18px;height:18px;}
+.auth-go:hover{background:#fff;}
+.auth-go:active{transform:translateY(-50%) scale(.94);}
+.auth-error{min-height:20px;margin-top:12px;color:#ff453a;font-size:12.5px;font-weight:500;}
+.auth-card .auth-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0 0;font-size:11px;color:#6e6e73;}
+.auth-foot svg{width:12px;height:12px;flex:0 0 auto;}
 
 body.secure-view,
 body.secure-view *{-webkit-user-select:none;user-select:none;}
@@ -562,8 +542,8 @@ body.secure-view [contenteditable="true"]{-webkit-user-select:text;user-select:t
   .btn .lbl-long{display:none;}
 }
 @media (max-width:1100px){
-  #btnExportProject .lbl,#btnImportProject .lbl,#btnImportPrevYear .lbl,#btnResetAll .lbl{display:none;}
-  #btnExportProject,#btnImportProject,#btnImportPrevYear,#btnResetAll{width:34px;padding:0;}
+  #btnExportProject .lbl,#btnImportProject .lbl,#btnImportPrevYear .lbl,#btnRollYear .lbl,#btnResetAll .lbl{display:none;}
+  #btnExportProject,#btnImportProject,#btnImportPrevYear,#btnRollYear,#btnResetAll{width:34px;padding:0;}
 }
 @media (max-width:560px){
   .kpi-grid{grid-template-columns:1fr;}
@@ -609,6 +589,7 @@ body.secure-view [contenteditable="true"]{-webkit-user-select:text;user-select:t
 .st.watch,.st.none{background:var(--gray-soft);color:var(--text-2);}
 .st.ok{background:var(--green-soft);color:var(--green);}
 .cmp-sort{margin-left:auto;font:inherit;font-size:13px;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px 8px;outline:none;}
+.memo-sum{margin-top:3px;padding:0 6px;font-size:11.5px;line-height:1.4;color:var(--accent);cursor:help;}
 .cmp-basis{display:block;font-size:11px;color:var(--text-2);margin-top:2px;}
 .cmp-foot{font-size:12px;color:var(--text-2);line-height:1.5;margin:0;padding:0 4px;}
 @media (max-width:760px){
@@ -621,6 +602,8 @@ body.secure-view [contenteditable="true"]{-webkit-user-select:text;user-select:t
 .cmp-month:hover{color:var(--text);}
 .cmp-month.on{background:var(--accent);color:var(--accent-text);}
 /* ---- 이전 작업 이어하기 창 ---- */
+.year-select{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 8px;outline:none;}
+.year-select.readonly{color:var(--orange);}
 .resume-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
 .resume-backdrop.show{display:flex;}
 .resume-card{width:min(380px,100%);background:var(--surface);border-radius:22px;padding:26px 22px 20px;box-shadow:var(--shadow-lg);text-align:center;}
@@ -634,16 +617,24 @@ body.secure-view [contenteditable="true"]{-webkit-user-select:text;user-select:t
 </head>
 <body class="auth-locked secure-view" data-theme="light">
 
-<div class="auth-screen" id="authScreen" aria-modal="true" role="dialog" aria-label="보안 인증">
+<div class="auth-screen" id="authScreen" aria-modal="true" role="dialog" aria-label="암호 입력">
   <form class="auth-card" id="authForm" autocomplete="off">
-    <div class="auth-badge" onclick="location.href='./index.html'" title="처음 화면으로">
+    <div class="auth-badge" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6.5 7.2 6.5 12a6.5 6.5 0 1 1-13 0c0-4.8 6.5-12 6.5-12Z"/></svg>
     </div>
-    <h1>시스템 보안 인증</h1>
-    <p>상·하수도요금 관리 대시보드에 접근하려면<br>비밀번호를 입력해 주세요.</p>
-    <input id="authPassword" type="password" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
-    <button type="submit">확인</button>
+    <h1>상·하수도요금 관리</h1>
+    <p>계속하려면 암호를 입력하세요.</p>
+    <div class="auth-field">
+      <input id="authPassword" type="password" placeholder="암호 입력" autocomplete="current-password" enterkeyhint="go" aria-label="암호">
+      <button type="submit" class="auth-go" aria-label="확인">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+    </div>
     <div class="auth-error" id="authError" aria-live="polite"></div>
+    <p class="auth-foot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      이 기기에서만 처리되며 외부로 전송되지 않습니다
+    </p>
   </form>
 </div>
 
@@ -659,6 +650,7 @@ body.secure-view [contenteditable="true"]{-webkit-user-select:text;user-select:t
       </div>
     </div>
     <div class="head-actions">
+      <select id="yearSelect" class="year-select" aria-label="작업 연도"></select>
       <button class="btn primary" id="btnUploadMain" title="청구서 PDF를 올려 자동으로 인식합니다 (U)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
         청구서 업로드
@@ -687,7 +679,7 @@ body.secure-view [contenteditable="true"]{-webkit-user-select:text;user-select:t
         <span class="lbl">전년도 자료 불러오기</span>
       </button>
       <input type="file" id="prevYearFileInput" accept=".json" style="display:none;">
-      <span class="head-sep" aria-hidden="true"></span>
+            <span class="head-sep" aria-hidden="true"></span>
 
       <button class="btn danger" id="btnResetAll" title="자동 저장된 데이터와 화면의 모든 데이터를 지웁니다.">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m6 6 1 14h10l1-14"/></svg>
@@ -1053,6 +1045,50 @@ function monthRowsFrom(sourceMonths, month){
   return rows;
 }
 
+// 고지월 N월 = 사용 N-1월 (표시용)
+function usageMonthLabel(month){
+  const n = parseInt(String(month), 10);
+  return (n > 1) ? `${n - 1}월 사용분` : '전년 12월 사용분';
+}
+
+// 1월 ~ 최신 고지월 누적 (사용기간 일수로 가중한 일평균)
+// 같은 고지월의 전년 행과 짝을 맞춘 누적으로 전년 동기 증가율을 계산
+function ytdLabel(){
+  const last = STATE.order[STATE.order.length - 1];
+  return last ? `1~${Number(String(last).replace('월', ''))}월` : '';
+}
+function ytdStats(){
+  const acc = new Map();
+  STATE.order.forEach(m => {
+    (STATE.months[m] || []).forEach(r => {
+      const key = normalizeCustId(r.cust_id);
+      const d = daysBetweenDates(r.start, r.end);
+      const u = Number(r.adj_usage || r.usage || 0);
+      if(!d || !u) return;
+      if(!acc.has(key)) acc.set(key, { name: r.name, cust_id: r.cust_id, u: 0, d: 0, mu: 0, md: 0, pu: 0, pd: 0 });
+      const a = acc.get(key);
+      a.u += u; a.d += d;
+      const py = findPrevYearRow(m, r.cust_id);
+      const pd = py ? daysBetweenDates(py.start, py.end) : 0;
+      const pu = py ? Number(py.adj_usage || py.usage || 0) : 0;
+      if(pd && pu){ a.mu += u; a.md += d; a.pu += pu; a.pd += pd; }
+    });
+  });
+  return [...acc.values()].map(a => {
+    const avg = a.d ? a.u / a.d : null;
+    const prevAvg = a.pd ? a.pu / a.pd : null;
+    const curMatched = a.md ? a.mu / a.md : null;
+    const pct = (prevAvg && curMatched) ? (curMatched - prevAvg) / prevAvg * 100 : null;
+    return { name: a.name, cust_id: a.cust_id, avg, prevAvg, pct };
+  });
+}
+function ytdTopStations(n = 8){
+  return ytdStats().filter(x => x.avg != null).sort((a, b) => b.avg - a.avg).slice(0, n);
+}
+function ytdGrowthStations(n = 8){
+  return ytdStats().filter(x => x.pct != null).sort((a, b) => b.pct - a.pct).slice(0, n);
+}
+
 function prevYearRows(month){
   return STATE.prevYear && STATE.prevYear.months ? monthRowsFrom(STATE.prevYear.months, month) : [];
 }
@@ -1200,6 +1236,7 @@ function rowNeedsAttention(r){
 
 /* ---------------- MAIN RENDER ---------------- */
 function render(){
+  renderYearSelect();
   renderTabs();
   syncCompareButton();
   const main = document.getElementById('main');
@@ -1217,6 +1254,7 @@ function render(){
     subtitle.textContent = STATE.active + ' 청구 현황';
     document.title = `${STATE.active} 청구 현황 · 상·하수도요금 관리`;
     const rows = STATE.months[STATE.active] || [];
+    applyMemoNotes(STATE.active, rows);
     main.innerHTML = monthHTML(STATE.active, rows);
     setTimeout(()=>renderMonthChart(STATE.active, rows), 0);
     bindMonthExport(STATE.active);
@@ -1232,6 +1270,8 @@ function render(){
         const row = monthRows.find(r => r.cust_id === custId);
         if(row){
           row.note = val;
+          row.noteAuto = false;
+          schedulePersist();
         }
       });
       inp.addEventListener('keyup', e => {
@@ -1413,19 +1453,10 @@ function overviewHTML(){
   const latestMonthRows = STATE.months[latestMonth] || [];
   
   // 1. Top 8 stations by daily average usage
-  const topUsageStations = latestMonthRows.slice().sort((a,b)=>(b.daily_avg||0)-(a.daily_avg||0)).slice(0,8);
+  const topUsageStations = ytdTopStations();
   
   // 2. Top MoM growth rate stations (only show if there is a previous month to compare)
-  const growthStations = latestMonthRows.filter(r => r.prev_usage > 0)
-    .map(r => ({
-      name: r.name,
-      cust_id: r.cust_id,
-      usage: r.daily_avg,
-      prev_usage: r.prev_usage,
-      pct: ((r.daily_avg - r.prev_usage) / r.prev_usage * 100)
-    }))
-    .sort((a, b) => b.pct - a.pct)
-    .slice(0, 8);
+  const growthStations = ytdGrowthStations();
 
   const grandUsage = monthSums.reduce((a,c)=>a+c.usage,0);
   const grandTotal = monthSums.reduce((a,c)=>a+c.total,0);
@@ -1461,8 +1492,8 @@ function overviewHTML(){
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3>${latestMonth} 일평균 사용량 상위 역사</h3>
-          <p>검침기간 보정 일평균(ton/일) 기준 상위 8개소</p>
+          <h3>${ytdLabel()} 누적 일평균 사용량 상위 역사</h3>
+          <p>누적 검침기간 보정 일평균(ton/일) 기준 상위 8개소</p>
         </div>
       </div>
       <div class="chart-wrap small" style="height: 250px;"><canvas id="chartTop"></canvas></div>
@@ -1471,8 +1502,8 @@ function overviewHTML(){
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h3>${latestMonth} 전월대비 일평균 증가율 급증 역사</h3>
-          <p>검침기간 보정 일평균 증가율(%) 상위 8개소</p>
+          <h3>${ytdLabel()} 전년 동기 대비 일평균 증가율 급증 역사</h3>
+          <p>누적 일평균 증가율(%) · 같은 고지월의 전년 동기 대비 상위 8개소</p>
         </div>
       </div>
       <div class="chart-wrap small" style="height: 250px;"><canvas id="chartGrowth"></canvas></div>
@@ -1531,14 +1562,14 @@ function overviewHTML(){
   `;
 }
 
-function kpiCard(label, value, unit, delta){
+function kpiCard(label, value, unit, delta, deltaLabel = '전월 대비'){
   let deltaHtml = '';
   if(delta!==null && delta!==undefined && isFinite(delta)){
     const up = delta > 1.0005;
     const down = delta < 0.9995;
     const cls = up?'up':(down?'down':'flat');
     const arrow = up?'\u25B2':(down?'\u25BC':'\u2500');
-    deltaHtml = `<div class="kpi-delta ${cls}">${arrow} 전월 대비 ${Math.abs((delta-1)*100).toFixed(1)}%</div>`;
+    deltaHtml = `<div class="kpi-delta ${cls}">${arrow} ${deltaLabel} ${Math.abs((delta-1)*100).toFixed(1)}%</div>`;
   }
   return `<div class="kpi-card">
     <div class="kpi-label">${label}</div>
@@ -1816,7 +1847,7 @@ function renderOverviewCharts(forceSvg){
   // 4. Top Usage Stations
   if (isChartJsAvailable) {
     try {
-      const latestRows = (STATE.months[latestMonth] || []).slice().sort((a,b)=>(b.daily_avg||0)-(a.daily_avg||0)).slice(0,8);
+      const latestRows = ytdTopStations().map(x => ({ name: x.name, daily_avg: x.avg }));
       destroyChart('chartTop');
       const ctx4 = document.getElementById('chartTop');      if(ctx4) STATE.charts.chartTop = new Chart(ctx4, {
         type:'bar',
@@ -1837,8 +1868,7 @@ function renderOverviewCharts(forceSvg){
       return fallbackToSvg();
     }
   } else {
-    const latestRows = (STATE.months[latestMonth] || []).slice().sort((a,b)=>(b.daily_avg||0)-(a.daily_avg||0)).slice(0,8)
-      .map(r => ({...r, dailyAvgLabel:Number((r.daily_avg || 0).toFixed(1))}));
+    const latestRows = ytdTopStations().map(x => ({ name: x.name, daily_avg: x.avg, dailyAvgLabel: Number((x.avg || 0).toFixed(1)) }));
     drawSvgBars('chartTop', latestRows, 'dailyAvgLabel', 'name', c.teal, ' ton/일');
   }
 
@@ -1846,13 +1876,7 @@ function renderOverviewCharts(forceSvg){
   if (isChartJsAvailable) {
     try {
       const latestMonthRows = STATE.months[latestMonth] || [];
-      const growthRows = latestMonthRows.filter(r => r.prev_usage > 0)
-        .map(r => ({
-          name: r.name,
-          pct: ((r.daily_avg - r.prev_usage) / r.prev_usage * 100)
-        }))
-        .sort((a, b) => b.pct - a.pct)
-        .slice(0, 8);
+      const growthRows = ytdGrowthStations().map(x => ({ name: x.name, pct: x.pct }));
 
       destroyChart('chartGrowth');
       const ctx5 = document.getElementById('chartGrowth');      if(ctx5) STATE.charts.chartGrowth = new Chart(ctx5, {
@@ -1875,13 +1899,7 @@ function renderOverviewCharts(forceSvg){
     }
   } else {
     const latestMonthRows = STATE.months[latestMonth] || [];
-    const growthRows = latestMonthRows.filter(r => r.prev_usage > 0)
-      .map(r => ({
-        name: r.name,
-        pct: Math.round((r.daily_avg - r.prev_usage) / r.prev_usage * 100)
-      }))
-      .sort((a, b) => b.pct - a.pct)
-      .slice(0, 8);
+    const growthRows = ytdGrowthStations().map(x => ({ name: x.name, pct: Math.round(x.pct) }));
     drawSvgBars('chartGrowth', growthRows, 'pct', 'name', c.coral, '%');
   }
 
@@ -1962,7 +1980,7 @@ function monthHTML(month, rows){
     </div>
     <div class="panel">
       <div class="panel-head">
-        <div><h3>${month} 전월대비 일평균 증가율 상위 역사</h3><p>일평균 전월대비 증가율(%) 기준 상위 15개소</p></div>
+        <div><h3>${month} 전년 동월 대비 일평균 증가율 상위 역사 · ${usageMonthLabel(month)}</h3><p>일평균 전월대비 증가율(%) 기준 상위 15개소</p></div>
       </div>
       <div class="chart-wrap small"><canvas id="chartMonthGrowth"></canvas></div>
     </div>
@@ -1987,23 +2005,23 @@ function monthHTML(month, rows){
     <div class="table-scroll month-table-scroll">
       <table class="data month-detail-table">
         <colgroup>
-          <col style="width:3%">
-          <col style="width:7%">
-          <col style="width:12.5%">
-          <col style="width:4.8%">
-          <col style="width:4.8%">
-          <col style="width:4.3%">
-          <col style="width:4.3%">
-          <col style="width:6.4%">
-          <col style="width:6.4%">
-          <col style="width:6%">
+          <col style="width:2.5%">
           <col style="width:6.5%">
+          <col style="width:9%">
+          <col style="width:4.8%">
+          <col style="width:4.8%">
+          <col style="width:4.3%">
+          <col style="width:4.3%">
+          <col style="width:6%">
+          <col style="width:6%">
+          <col style="width:5.5%">
+          <col style="width:6%">
           <col style="width:4.2%">
-          <col style="width:4.6%">
+          <col style="width:4.2%">
           <col style="width:4.8%">
-          <col style="width:4.6%">
+          <col style="width:4.2%">
           <col style="width:4.8%">
-          <col style="width:8.5%">
+          <col style="width:16%">
         </colgroup>
         <thead>
           <tr>
@@ -2035,6 +2053,69 @@ function monthHTML(month, rows){
     </div>
   </div>
   `;
+}
+
+// 역무일지 메모 요약 (키워드 규칙). 고지 N월 = 사용 N-1월
+const MEMO_RULES = [
+  { label:'터널 물청소',     re:/터널\s*물청소/ },
+  { label:'화장실 시수',     re:/화장실\s*시수|시수\s*사용/ },
+  { label:'불꽃축제',        re:/불꽃\s*축제|축제/ },
+  { label:'세정필터 청소',   re:/세정\s*필터|필터\s*청소/ },
+  { label:'환기실 청소',     re:/환기실/ },
+  { label:'저수조 청소',     re:/저수조/ },
+  { label:'소화전 사용',     re:/소화전/ },
+  { label:'물탱크 방류',     re:/방류|스프링클러/ },
+  { label:'지하수 전환',     re:/지하수/ },
+  { label:'배관·누수 점검',  re:/누수|누설|배관|교체/ },
+  { label:'공사',            re:/공사/ }
+];
+function cmpExcelNameOf(billName){
+  for(const k of Object.keys(CMP_NAME_MAP)){ if(CMP_NAME_MAP[k].includes(billName)) return k; }
+  return billName;
+}
+function billUsageYm(month){
+  const n = Number(String(month).replace('월', ''));
+  const y = STATE.year;
+  return n > 1 ? `${y}-${String(n - 1).padStart(2, '0')}` : `${y - 1}-12`;
+}
+function memoInfo(r, month){
+  const ym = billUsageYm(month);
+  const ex = cmpExcelNameOf(r.name || '');
+  const notes = STATE.daily.filter(x => x.s === ex && x.d.startsWith(ym) && x.n)
+    .map(x => ({ day: Number(x.d.slice(8)), text: String(x.n).replace(/\s+/g, ' ') }))
+    .sort((a, b) => a.day - b.day);
+  if(!notes.length) return null;
+  const used = new Set();
+  const parts = [];
+  MEMO_RULES.forEach(rule => {
+    const hit = notes.filter(x => rule.re.test(x.text));
+    if(!hit.length) return;
+    hit.forEach(x => used.add(x));
+    parts.push(`${rule.label} ${hit.map(x => x.day).join('·')}일`);
+  });
+  const rest = notes.filter(x => !used.has(x));
+  if(rest.length) parts.push(`기타 ${rest.map(x => x.day).join('·')}일`);
+  return {
+    short: parts.join(' / '),
+    full: notes.map(x => `${x.day}일 ${x.text}`).join('\n')
+  };
+}
+
+// 비고 칸 자동 채우기: 사용자가 손대지 않은 칸만 요약으로 채웁니다.
+// noteAuto: true = 자동 입력값, false = 사용자가 수정/삭제함, undefined = 아직 건드리지 않음
+function applyMemoNotes(month, rows){
+  (rows || []).forEach(r => {
+    const info = memoInfo(r, month);
+    if(info){
+      if(r.noteAuto === true || (r.noteAuto === undefined && !r.note)){
+        r.note = info.short;
+        r.noteAuto = true;
+      }
+    } else if(r.noteAuto === true){
+      r.note = '';
+      r.noteAuto = false;
+    }
+  });
 }
 
 function rowHTML(r, idx, month){
@@ -2072,7 +2153,7 @@ function rowHTML(r, idx, month){
     <td>${prevYearUsage ? prevYearUsage.toFixed(1) : ''}</td>
     <td class="center">${yoyBadge(r.daily_avg, prevYearUsage)}</td>
     <td class="note" style="padding: 2px 6px;">
-      <input class="cell-edit active-note-edit" data-month="${month}" data-cust-id="${r.cust_id}" type="text" value="${(r.note||'').replace(/"/g,'&quot;')}" style="border: 1px solid transparent; width: 100%; box-sizing: border-box; font-family: inherit; font-size: inherit; background: transparent; padding: 6px;" placeholder="내용 입력...">
+      <input class="cell-edit active-note-edit" data-month="${month}" data-cust-id="${r.cust_id}" type="text" title="${escHtml((memoInfo(r, month) || {}).full || '')}" value="${(r.note||'').replace(/"/g,'&quot;')}" style="border: 1px solid transparent; width: 100%; box-sizing: border-box; font-family: inherit; font-size: inherit; background: transparent; padding: 6px;" placeholder="내용 입력...">
     </td>
   </tr>`;
 }
@@ -2083,10 +2164,10 @@ function renderMonthChart(month, rows){
   const topDailyRows = rows.slice()
     .sort((a,b)=>(b.daily_avg||0)-(a.daily_avg||0))
     .slice(0,15);
-  const growthRows = rows.filter(r => (r.prev_usage || 0) > 0)
+  const growthRows = rows.filter(r => (r.yoy_prev || 0) > 0)
     .map(r => ({
       name: r.name,
-      pct: ((r.daily_avg || 0) - (r.prev_usage || 0)) / (r.prev_usage || 1) * 100
+      pct: ((r.daily_avg || 0) - (r.yoy_prev || 0)) / (r.yoy_prev || 1) * 100
     }))
     .sort((a,b)=>b.pct-a.pct)
     .slice(0,15);
@@ -2916,6 +2997,7 @@ function setReviewVisible(on){
 }
 
 function openUploadModal(mode = 'withImages'){
+  if(!guardWritable()) return;
   setUploadMode(mode);
   extractedRows = [];
   monthTouched = false;
@@ -4726,21 +4808,26 @@ function recalcMonthComparisons(){
       }
     });
   });
+
+  // 전년 동월 대비 (같은 고지월의 전년 행과 비교). 차트·배지의 기준값
+  STATE.order.forEach(m => {
+    (STATE.months[m] || []).forEach(cr => {
+      const py = findPrevYearRow(m, cr.cust_id);
+      cr.yoy_prev = py ? ensureDailyAvg(py) : 0;
+      cr.yoy_ratio = cr.yoy_prev > 0 ? (cr.daily_avg || 0) / cr.yoy_prev : null;
+    });
+  });
 }
 
 /* ---------------- PROJECT IMPORT/EXPORT ---------------- */
 document.getElementById('btnExportProject').onclick = () => {
-  if (STATE.order.length === 0) {
+  commitView();
+  if(!yearsHaveData(STATE.years)){
     alert('내보낼 데이터가 없습니다. 청구서를 먼저 업로드해주세요.');
     return;
   }
   trimOldInvoiceImages();
-  const projectData = {
-    months: STATE.months,
-    order: STATE.order,
-    prevYear: STATE.prevYear,
-    daily: STATE.daily || []
-  };
+  const projectData = { version: 2, savedAt: Date.now(), year: STATE.year, years: STATE.years, daily: STATE.daily || [] };
   const blob = new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -4777,16 +4864,32 @@ projectFileInput.onchange = e => {
   reader.onload = evt => {
     try {
       const data = JSON.parse(evt.target.result);
-      const project = normalizeProjectData(data);
-      STATE.months = project.months;
-      STATE.order = project.order;
-      STATE.prevYear = data.prevYear || STATE.prevYear;
+      let incoming;
+      if(data.years){
+        incoming = data.years;
+      } else {
+        const project = normalizeProjectData(data);
+        incoming = legacyToYears(project.months, project.order, data.prevYear, data.year);
+      }
+      const keys = Object.keys(incoming).filter(k => incoming[k] && Array.isArray(incoming[k].order) && incoming[k].order.length);
+      if(!keys.length) throw new Error('불러올 고지 자료가 없습니다.');
+      commitView();
+      const conflicts = keys.filter(k => yearsHaveData({ [k]: STATE.years[k] }));
+      const overwrite = conflicts.length === 0 || confirm(`${conflicts.join(', ')}년 자료가 이미 있습니다.\n파일 내용으로 덮어쓸까요?\n(취소하면 같은 연도는 그대로 두고 나머지만 불러옵니다)`);
+      keys.forEach(k => {
+        if(conflicts.includes(k) && !overwrite) return;
+        STATE.years[k] = { order: incoming[k].order, months: cleanBillMonths(incoming[k].months) };
+      });
       if(Array.isArray(data.daily)) STATE.daily = data.daily;
+      const sys = SYS_YEAR();
+      STATE.year = STATE.years[sys] && STATE.years[sys].order.length ? sys : Math.max(...keys.map(Number));
+      syncView();
       trimOldInvoiceImages();
       recalcMonthComparisons();
       STATE.active = STATE.order.length > 0 ? STATE.order[STATE.order.length - 1] : 'overview';
       render();
-      alert('프로젝트를 성공적으로 불러왔습니다!');
+      schedulePersist();
+      alert(`불러왔습니다: ${keys.sort().join(', ')}년`);
     } catch (err) {
       alert(`파일 불러오기 실패: ${err.message}`);
     }
@@ -4983,6 +5086,7 @@ function loadPrevYearJsonFile(file){
     reader.onload = evt => {
       try {
         const data = JSON.parse(evt.target.result);
+        if(data.years){ resolve({years: data.years, fileName: file.name}); return; }
         const project = normalizeProjectData(data);
         resolve({months: project.months, order: project.order, fileName: file.name});
       } catch (err) {
@@ -5019,13 +5123,27 @@ function loadPrevYearDataFile(file){
 prevYearFileInput.onchange = e => {
   const file = e.target.files[0];
   if (!file) return;
-  loadPrevYearDataFile(file).then(prevYear => {
-    STATE.prevYear = prevYear;
+  if(!guardWritable()){ prevYearFileInput.value = ''; return; }
+  loadPrevYearDataFile(file).then(loaded => {
+    commitView();
+    if(loaded.years){
+      Object.keys(loaded.years).forEach(k => {
+        if(loaded.years[k] && loaded.years[k].order && loaded.years[k].order.length) STATE.years[k] = { order: loaded.years[k].order, months: cleanBillMonths(loaded.years[k].months) };
+      });
+      syncView();
+    } else {
+      const target = STATE.year - 1;
+      const exists = yearsHaveData({ [target]: STATE.years[target] });
+      if(exists && !confirm(`${target}년 자료가 이미 있습니다. 덮어쓸까요?`)) return;
+      STATE.years[target] = { order: loaded.order, months: cleanBillMonths(loaded.months) };
+      syncView();
+    }
     recalcMonthComparisons();
     render();
-    alert(`전년도 자료를 불러왔습니다. (${prevYear.order.length}개월, ${file.name})`);
+    schedulePersist();
+    alert(`과년도 자료를 불러왔습니다. (${file.name})`);
   }).catch(err => {
-    alert(`전년도 자료 불러오기 실패: ${err.message}`);
+    alert(`과년도 자료 불러오기 실패: ${err.message}`);
   }).finally(() => {
     prevYearFileInput.value = '';
   });
@@ -5049,6 +5167,94 @@ prevYearFileInput.onchange = e => {
   };
   reader.readAsText(file);
   prevYearFileInput.value = '';
+};
+
+/* ---------------- 연도별 자료 (고지연도 기준) ---------------- */
+// 저장 구조: STATE.years[고지연도] = { order, months }
+//  - 작업 연도는 기기 시간(시스템 연도)으로 자동 설정
+//  - STATE.months / STATE.order / STATE.prevYear 는 "선택된 연도"의 화면용 참조
+const SYS_YEAR = () => new Date().getFullYear();
+if(!STATE.years) STATE.years = {};
+if(!STATE.year) STATE.year = SYS_YEAR();
+
+function commitView(){
+  if(!STATE.year) return;
+  STATE.years[STATE.year] = { order: STATE.order, months: STATE.months };
+}
+function syncView(){
+  const y = STATE.year;
+  if(!STATE.years[y]) STATE.years[y] = { order: [], months: {} };
+  if(y !== SYS_YEAR()) cleanBillMonths(STATE.years[y].months);
+  STATE.months = STATE.years[y].months;
+  STATE.order = STATE.years[y].order;
+  const p = STATE.years[y - 1];
+  STATE.prevYear = (p && p.order && p.order.length)
+    ? { months: cleanBillMonths({ ...p.months }), order: p.order, fileName: `${y - 1}년 자료` }
+    : null;
+}
+// 청구가 없는 달의 빈 행(사용량·요금 모두 0) 제거: 과년도 자료의 격월·휴지 역 placeholder 정리
+function cleanBillMonths(months){
+  Object.keys(months || {}).forEach(k => {
+    if(!Array.isArray(months[k])) return;
+    const kept = months[k].filter(r => (Number(r.usage) || 0) > 0 || (Number(r.total) || 0) > 0);
+    // 연번을 1부터 다시 매김 (원래 순서 유지)
+    kept.sort((a, b) => (a.seq || 0) - (b.seq || 0)).forEach((r, i) => { r.seq = i + 1; });
+    months[k] = kept;
+  });
+  return months;
+}
+function setWorkYear(y){ commitView(); STATE.year = y; syncView(); }
+function yearIsReadOnly(){ return STATE.year !== SYS_YEAR(); }
+function guardWritable(){
+  if(!yearIsReadOnly()) return true;
+  alert(`${STATE.year}년은 과년도 조회용(읽기 전용)입니다.\n작업 연도 ${SYS_YEAR()}년을 선택한 뒤 다시 시도해 주세요.`);
+  return false;
+}
+function yearsHaveData(years){
+  return Object.values(years || {}).some(y => y && Array.isArray(y.order) && y.order.length);
+}
+// 고지월 탭의 "사용기간 끝 날짜"에서 고지 연도를 얻습니다 (1월 탭의 날짜 연도 오류 영향 없도록 최신 탭 기준)
+function detectBillYear(months, order){
+  const last = order && order.length ? order[order.length - 1] : null;
+  const rows = (last && months && months[last]) || [];
+  const r = rows.find(x => x && typeof x.end === 'string' && /^\d{4}/.test(x.end));
+  return r ? Number(r.end.slice(0, 4)) : SYS_YEAR();
+}
+// 예전 형식(months / order / prevYear 한 벌)을 연도별 구조로 바꿉니다.
+function legacyToYears(months, order, prevYear, year){
+  const years = {};
+  if(Array.isArray(order) && order.length && months){
+    const y = year || detectBillYear(months, order);
+    years[y] = { order: [...order], months };
+  }
+  if(prevYear && Array.isArray(prevYear.order) && prevYear.order.length){
+    const keys = Object.keys(years).map(Number);
+    const py = (keys.length ? Math.min(...keys) : SYS_YEAR()) - 1;
+    if(!years[py]) years[py] = { order: [...prevYear.order], months: prevYear.months };
+  }
+  return years;
+}
+function normalizedYears(saved){
+  if(saved && saved.v === 2 && saved.years) return saved.years;
+  return legacyToYears(saved.months, saved.order, saved.prevYear, saved.year);
+}
+function resetAllData(){
+  STATE.years = {}; STATE.year = SYS_YEAR(); STATE.daily = [];
+  syncView();
+  CMP.start = ''; CMP.end = ''; STATE.active = 'overview';
+}
+function renderYearSelect(){
+  const el = document.getElementById('yearSelect');
+  if(!el) return;
+  const sys = SYS_YEAR();
+  const ys = [...new Set([...Object.keys(STATE.years).map(Number), sys, STATE.year])]
+    .filter(y => Number.isFinite(y)).sort((a, b) => b - a);
+  el.innerHTML = ys.map(y => `<option value="${y}"${y === STATE.year ? ' selected' : ''}>${y}년${y === sys ? ' · 작업' : ' · 과년도'}</option>`).join('');
+  el.classList.toggle('readonly', STATE.year !== sys);
+}
+document.getElementById('yearSelect').onchange = e => {
+  setWorkYear(Number(e.target.value));
+  render();
 };
 
 /* ---------------- 자동 저장 (브라우저 IndexedDB) ---------------- */
@@ -5081,65 +5287,76 @@ const dbSet = (key, val) => dbRun('readwrite', s => s.put(val, key));
 const dbDel = key => dbRun('readwrite', s => s.delete(key));
 
 function schedulePersist(){
-  if(!persistReady || !STATE.order.length) return;
+  if(!persistReady) return;
   clearTimeout(persistTimer);
   persistTimer = setTimeout(persistNow, 700);
 }
 async function persistNow(){
-  if(!persistReady || !STATE.order.length) return;
+  if(!persistReady) return;
+  commitView();
+  trimOldInvoiceImages();
+  if(!yearsHaveData(STATE.years) && !(STATE.daily || []).length) return;
   try{
-    trimOldInvoiceImages();
     await dbSet(DB_KEY, {
-      v: 1, savedAt: Date.now(),
-      months: STATE.months, order: STATE.order, prevYear: STATE.prevYear, active: STATE.active,
-      daily: STATE.daily || []
+      v: 2, savedAt: Date.now(), year: STATE.year,
+      years: STATE.years, active: STATE.active, daily: STATE.daily || []
     });
   }catch(err){
     console.warn('자동 저장 실패', err);
   }
 }
 function applySavedProject(saved){
-  STATE.months = saved.months || {};
-  STATE.order = saved.order;
-  STATE.prevYear = saved.prevYear || null;
+  STATE.years = normalizedYears(saved);
   STATE.daily = Array.isArray(saved.daily) ? saved.daily : [];
+  STATE.year = SYS_YEAR();          // 작업 연도는 항상 기기 시간의 연도
+  syncView();
   STATE.active = saved.active && (saved.active === 'overview' || saved.active === 'compare' || STATE.order.includes(saved.active)) ? saved.active : 'overview';
   trimOldInvoiceImages();
   recalcMonthComparisons();
   render();
   schedulePersist();
 }
-
 function showResumePrompt(saved){
+  const years = normalizedYears(saved);
+  const list = Object.keys(years).filter(k => years[k].order && years[k].order.length).sort();
+  const months = list.reduce((a, k) => a + years[k].order.length, 0);
   const when = saved.savedAt
     ? new Date(saved.savedAt).toLocaleString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'short', hour:'2-digit', minute:'2-digit' })
     : '알 수 없음';
   const daily = Array.isArray(saved.daily) ? saved.daily.length : 0;
   document.getElementById('resumeInfo').textContent =
-    `마지막 자동 저장: ${when}\n고지 ${saved.order.length}개월 데이터${daily ? ` · 역별 일별 자료 ${daily}건` : ''}`;
+    `마지막 자동 저장: ${when}\\n연도: ${list.map(y => `${y}년`).join(', ')} · 고지 ${months}개월${daily ? ` · 역별 일별 자료 ${daily}건` : ''}`;
   const modal = document.getElementById('resumeModal');
   const close = () => modal.classList.remove('show');
   document.getElementById('btnResumeContinue').onclick = () => {
     close();
     applySavedProject(saved);
-    toast(`이전 작업을 불러왔어요 · ${saved.order.length}개월`);
+    toast(`이전 작업을 불러왔어요 · ${list.join(', ')}년`);
   };
   document.getElementById('btnResumeNew').onclick = async () => {
     close();
     clearTimeout(persistTimer);
     try{ await dbDel(DB_KEY); }catch(e){}
-    STATE.months = {}; STATE.order = []; STATE.prevYear = null; STATE.daily = [];
-    CMP.start = ''; CMP.end = ''; STATE.active = 'overview';
+    resetAllData();
     render();
     toast('새로 시작합니다.');
   };
   modal.classList.add('show');
 }
-
+function whenGateOpen(){
+  if(!document.body.classList.contains('auth-locked')) return Promise.resolve();
+  return new Promise(resolve => {
+    const obs = new MutationObserver(() => {
+      if(!document.body.classList.contains('auth-locked')){ obs.disconnect(); resolve(); }
+    });
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  });
+}
 async function restoreSavedProject(){
   try{
+    await whenGateOpen();
     const saved = await dbGet(DB_KEY);
-    if(saved && Array.isArray(saved.order) && saved.order.length && !STATE.order.length){
+    if(saved && yearsHaveData(normalizedYears(saved)) && !yearsHaveData(STATE.years)){
       showResumePrompt(saved);
     }
   }catch(err){
@@ -5154,7 +5371,7 @@ document.getElementById('btnResetAll').onclick = async () => {
   if(!confirm('자동 저장된 작업과 화면의 모든 데이터를 지웁니다.\n(저장해 둔 프로젝트 JSON 파일은 그대로 남아 있어요)\n\n계속할까요?')) return;
   clearTimeout(persistTimer);
   try{ await dbDel(DB_KEY); }catch(e){}
-  STATE.months = {}; STATE.order = []; STATE.prevYear = null; STATE.daily = []; CMP.start = ''; CMP.end = ''; STATE.active = 'overview';
+  resetAllData();
   STATE.filter = {q:'', warn:false};
   render();
   toast('작업을 초기화했어요.');
@@ -5192,16 +5409,22 @@ document.addEventListener('keydown', e => {
 
 /* ---------------- 청구서 이미지: 최신 고지월만 보관 ---------------- */
 function trimOldInvoiceImages(){
-  if(!STATE.order.length) return;
-  const last = STATE.order[STATE.order.length - 1];
-  STATE.order.forEach(m => {
-    if(m === last) return;
-    (STATE.months[m] || []).forEach(r => { if(r.pdfPageImage) delete r.pdfPageImage; });
+  commitView();
+  const yrs = Object.keys(STATE.years).map(Number).sort((a, b) => a - b);
+  const newest = yrs.length ? yrs[yrs.length - 1] : null;
+  yrs.forEach(y => {
+    const d = STATE.years[y];
+    if(!d || !Array.isArray(d.order) || !d.order.length) return;
+    const last = d.order[d.order.length - 1];
+    d.order.forEach(m => {
+      if(y === newest && m === last) return;
+      (d.months[m] || []).forEach(r => { if(r.pdfPageImage) delete r.pdfPageImage; });
+    });
   });
 }
 
 /* ---------------- 역별 사용량 점검 ---------------- */
-const CMP = { start: '', end: '', threshold: 1.1, sort: 'order' };
+const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null };
 if(!Array.isArray(STATE.daily)) STATE.daily = [];
 
 // 엑셀 역명 → 청구서 역명 (이름이 다른 역만 기재)
@@ -5277,17 +5500,21 @@ function cmpBillDaily(list, station){
 }
 
 // U = 사용월. 고지월 규칙: 고지 M = M-1 사용분
-function cmpBaselines(station, U){
-  const py = STATE.prevYear && STATE.prevYear.months;
-  const prevYear = (U < 12 && py) ? cmpBillDaily(py[`${U+1}월`], station) : null;   // 작년 12월 고지 = 작년 11월 사용
-  const prevMonth = cmpBillDaily(STATE.months[`${U}월`], station);                  // 11월 고지 = 10월 사용
+function cmpYearMonths(y){ return (STATE.years[y] && STATE.years[y].months) || {}; }
+// Y = 사용 연도. 고지 규칙: 사용 U월 = 고지 U+1월 (다음 해 1월 고지는 제외)
+function cmpBaselines(station, U, Yd){
+  const Y = Yd || STATE.year;
+  const back = k => (U < 12 ? cmpBillDaily(cmpYearMonths(Y - k)[`${U + 1}월`], station) : null);
+  const prevYear = back(1);
+  const prev2 = back(2);
+  const prevMonth = cmpBillDaily(cmpYearMonths(Y)[`${U}월`], station);
   const ytdVals = [];
-  for(let k = 2; k <= U; k++){                                                      // 2~11월 고지 = 1~10월 사용
-    const v = cmpBillDaily(STATE.months[`${k}월`], station);
+  for(let k = 2; k <= U; k++){
+    const v = cmpBillDaily(cmpYearMonths(Y)[`${k}월`], station);
     if(v != null) ytdVals.push(v);
   }
   const ytd = ytdVals.length ? ytdVals.reduce((a, b) => a + b, 0) / ytdVals.length : null;
-  return { prevYear, prevMonth, ytd };
+  return { prevYear, prev2, prevMonth, ytd };
 }
 
 function cmpStatus(ratio, hasNote){
@@ -5301,48 +5528,43 @@ function cmpStatus(ratio, hasNote){
 
 function compareHTML(){
   const days = [...new Set(STATE.daily.map(x => x.d))].sort();
-  const head = `<div><h2 class="cmp-title">역별 사용량 점검</h2><p class="cmp-sub">선택한 기간의 역별 일평균을 작년 동월·전월·1~전월 평균과 비교합니다</p></div>`;
+  const head = `<div><h2 class="cmp-title">역별 사용량 점검</h2><p class="cmp-sub">역무일지를 같은 요일끼리 과거 연도와 비교합니다</p></div>`;
   const uploadBtn = `<button class="btn tinted small" id="cmpUploadBtn">엑셀 불러오기</button><input type="file" id="cmpFileInput" accept=".xlsx,.xls" hidden>${days.length ? ' <button class="btn tinted small" id="cmpExportBtn">엑셀 다운로드</button>' : ''}`;
   if(!days.length){
     return `<div class="cmp-wrap">${head}<div class="cmp-group"><div class="cmp-row"><span class="cmp-k">일별 사용량 엑셀(역무일지)을 불러와 주세요</span>${uploadBtn}</div></div></div>`;
   }
 
-  // 기본값: 업로드한 자료의 마지막 달 전체 기간
+  const dataYears = [...new Set(days.map(d => Number(d.slice(0, 4))))].sort((a, b) => a - b);
+  if(!CMP.year || !dataYears.includes(CMP.year)) CMP.year = dataYears[dataYears.length - 1];
   if(!CMP.start){
-    const lastMon = days[days.length - 1].slice(0, 7);
+    const yd = days.filter(d => d.startsWith(String(CMP.year)));
+    const lastMon = yd[yd.length - 1].slice(0, 7);
     const monDays = days.filter(d => d.startsWith(lastMon));
     CMP.start = monDays[0];
     CMP.end = monDays[monDays.length - 1];
   }
   const mon = CMP.start.slice(0, 7);
-  const months = [...new Set(days.map(d => d.slice(0, 7)))].sort();
+  const months = [...new Set(days.map(d => d.slice(0, 7)))].filter(m => m.startsWith(String(CMP.year))).sort();
   const monthDays = days.filter(d => d.startsWith(mon));
   const firstDay = monthDays[0], lastDay = monthDays[monthDays.length - 1];
   if(CMP.end < CMP.start || CMP.end.slice(0, 7) !== mon) CMP.end = CMP.start;
   const U = Number(mon.slice(5, 7));
+  const Yd = Number(mon.slice(0, 4));
 
   const rows = STATE.daily.filter(x => x.d >= CMP.start && x.d <= CMP.end && x.d.startsWith(mon));
+  const idx = cmpDailyIndex();
   const agg = new Map();
   rows.forEach(x => {
-    if(!agg.has(x.s)) agg.set(x.s, { sum:0, n:0, notes:[] });
+    if(!agg.has(x.s)) agg.set(x.s, { sum:0, n:0, notes:[], days:[] });
     const a = agg.get(x.s);
-    a.sum += x.u; a.n += 1;
+    a.sum += x.u; a.n += 1; a.days.push({ d:x.d, u:x.u });
     if(x.n) a.notes.push(`${Number(x.d.slice(8))}일 ${x.n.replace(/\s+/g, ' ')}`);
   });
   const prevYm = U > 1 ? `${mon.slice(0, 5)}${cmpPad(U - 1)}` : null;
   const om = cmpOrderMap();
-  const list = [...agg.entries()].filter(([s]) => cmpInBill(s)).map(([s, a]) => {
-    const cur = a.sum / a.n;
-    const b = cmpBaselines(s, U);
-    let basis = null, ref = null;
-    if(b.prevYear){ basis = 'prevYear'; ref = b.prevYear; }
-    else {
-      const pd = cmpDailyAvgOf(s, prevYm);          // 작년 기준이 없으면 엑셀의 전월 일평균과 비교
-      if(pd){ basis = 'prevDaily'; ref = pd; }
-    }
-    const ratio = ref ? cur / ref : null;
-    return { s, n:a.n, cur, b, ratio, basis, ord: cmpOrderOf(s, om), notes:a.notes, st: cmpStatus(ratio, a.notes.length > 0) };
-  });
+  const list = [...agg.entries()].filter(([s]) => cmpInBill(s))
+    .map(([s, a]) => cmpStationRow(s, a, U, Yd, idx, prevYm, om));
+
   const byOrder = (x, y) => (x.ord - y.ord) || x.s.localeCompare(y.s, 'ko');
   const nullLast = (a, b, desc) => (a == null && b == null) ? 0 : (a == null ? 1 : (b == null ? -1 : (desc ? b - a : a - b)));
   const sorters = {
@@ -5352,31 +5574,37 @@ function compareHTML(){
     curDesc:   (x, y) => (y.cur - x.cur) || byOrder(x, y)
   };
   list.sort(sorters[CMP.sort] || byOrder);
+  CMP.last = { list, U, Yd, range: CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}` };
 
   const cnt = k => list.filter(x => x.st.key === k).length;
   const fmt = v => v == null ? '-' : v.toFixed(1);
   const pct = r => r == null ? '-' : `${r >= 1 ? '+' : ''}${Math.round((r - 1) * 100)}%`;
   const pctCls = r => r == null ? '' : (r >= CMP.threshold ? 'hi' : (r >= 1.2 ? 'mid' : ''));
+  const tag = t => t ? `<small class="cmp-basis">${cmpEsc(t)}</small>` : '';
   const range = CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}`;
-  CMP.last = { list, U, range };
 
   const body = list.length ? list.map(x => `
       <tr>
         <td>${cmpEsc(x.s)}</td>
         <td>${fmt(x.cur)}</td>
-        <td>${fmt(x.b.prevYear)}</td>
-        <td><span class="cmp-pct ${pctCls(x.ratio)}">${pct(x.ratio)}</span>${x.basis === 'prevDaily' ? '<small class="cmp-basis">엑셀 전월 대비</small>' : ''}</td>
-        <td>${fmt(x.b.prevMonth)}</td>
-        <td>${fmt(x.b.ytd)}</td>
+        <td>${fmt(x.val2)}${tag(x.basis2)}</td>
+        <td>${fmt(x.val1)}${tag(x.basis1)}</td>
+        <td><span class="cmp-pct ${pctCls(x.ratio)}">${pct(x.ratio)}</span>${tag(x.basis1 === '요일' ? null : x.basis1)}</td>
+        <td><span class="cmp-pct ${pctCls(x.ratioAvg)}">${pct(x.ratioAvg)}</span>${tag(x.basisAvg)}</td>
+        <td>${fmt(x.prevMonth)}</td>
+        <td>${fmt(x.ytd)}</td>
         <td><span class="st ${x.st.cls}">${x.st.label}</span></td>
         <td class="cmp-memo">${x.notes.length ? x.notes.map(n => `<div class="cmp-memo-line">${cmpEsc(n)}</div>`).join('') : '-'}</td>
       </tr>`).join('')
-    : `<tr><td colspan="8" class="cmp-memo" style="text-align:center">선택한 기간에 자료가 없습니다</td></tr>`;
+    : `<tr><td colspan="10" class="cmp-memo" style="text-align:center">선택한 기간에 자료가 없습니다</td></tr>`;
 
   return `
   <div class="cmp-wrap">
     ${head}
-    ${months.length > 1 ? `<div class="cmp-group"><div class="cmp-months">${months.map(m => `<button class="cmp-month${m === mon ? ' on' : ''}" data-month="${m}">${Number(m.slice(5))}월</button>`).join('')}</div></div>` : ''}
+    <div class="cmp-group"><div class="cmp-months">
+      <select id="cmpYear" class="year-select" aria-label="점검 연도">${dataYears.map(y => `<option value="${y}"${y === CMP.year ? ' selected' : ''}>${y}년</option>`).join('')}</select>
+      ${months.map(m => `<button class="cmp-month${m === mon ? ' on' : ''}" data-month="${m}">${Number(m.slice(5))}월</button>`).join('')}
+    </div></div>
     <div class="cmp-group">
       <div class="cmp-row cmp-filter">
         <div class="cmp-fields">
@@ -5406,8 +5634,10 @@ function compareHTML(){
         <thead><tr>
           <th>역</th>
           <th>${U}월 일평균<small>선택 기간</small></th>
-          <th>작년 ${U}월<small>${U < 12 ? U + 1 : '익년 1'}월 고지</small></th>
-          <th>작년 대비<small>작년 ${U}월 기준</small></th>
+          <th>${Yd - 2}년 같은 요일<small>재작년</small></th>
+          <th>${Yd - 1}년 같은 요일<small>작년</small></th>
+          <th>작년 대비<small>같은 요일 기준</small></th>
+          <th>2년 평균 대비<small>재작년·작년</small></th>
           <th>${U - 1}월<small>${U}월 고지</small></th>
           <th>1~${U - 1}월 평균<small>2~${U}월 고지</small></th>
           <th>판정</th>
@@ -5416,8 +5646,8 @@ function compareHTML(){
         <tbody>${body}</tbody>
       </table>
     </div>
-    <p class="cmp-foot">선택 기간: ${range} (${U}월 사용분, ${rows.length}건)<br>
-    고지 규칙: 사용월 M → M+1월 고지. 작년 동월은 작년 ${U}월 사용분 = ${U < 12 ? U + 1 : '익년 1'}월 고지, 전월은 ${U - 1}월 사용분 = ${U}월 고지, 1~${U - 1}월 평균은 1~${U - 1}월 사용분 = 2~${U}월 고지의 평균입니다. 1월 고지는 전년 12월 사용분이므로 제외합니다. 청구 일평균과 비교하므로 참고용입니다. 작년 기준이 없는 역은 엑셀의 전월 일평균과 비교하며 ‘엑셀 전월 대비’로 표시합니다. 역 순서는 월별 탭의 연번을 따릅니다.</p>
+    <p class="cmp-foot">선택 기간: ${range} (${Yd}년 ${U}월, ${rows.length}건)<br>
+    역무일지는 같은 요일끼리 비교합니다. 1년 전·2년 전 같은 요일 자료가 없는 역은 청구 일평균(${U < 12 ? U + 1 : '익년 1'}월 고지)으로 보조 비교하며, 그 표시는 ‘청구’입니다. 확인 기준은 작년 대비로 판정합니다.</p>
   </div>`;
 }
 
@@ -5457,6 +5687,7 @@ document.addEventListener('change', async e => {
   if(t.id === 'cmpEnd' && t.value){ CMP.end = t.value; render(); return; }
   if(t.id === 'cmpThreshold'){ CMP.threshold = Number(t.value) || 1.1; render(); }
   if(t.id === 'cmpSort'){ CMP.sort = t.value; render(); }
+  if(t.id === 'cmpYear'){ CMP.year = Number(t.value); CMP.start = ''; CMP.end = ''; render(); }
 });
 
 const CMP_XL = {
@@ -5506,37 +5737,39 @@ const CMP_NUM_FMT = '#,##0.0';
 const cmpRound = v => (v == null || v === '') ? '' : Math.round(v * 10) / 10;
 
 function compareAoa(d){
-  const U = d.U;
+  const U = d.U, Yd = d.Yd;
   const prevKey = U < 12 ? `${U + 1}월 고지` : '익년 1월 고지';
-  const basisLabel = x => x.basis === 'prevYear' ? `작년 ${U}월 대비` : (x.basis === 'prevDaily' ? `엑셀 ${U - 1}월 대비` : '기준 없음');
-  const withPY = d.list.filter(x => x.b.prevYear);
-  const withPM = d.list.filter(x => x.b.prevMonth);
   const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
-  const totPY = sum(withPY, x => x.b.prevYear), totPM = sum(withPM, x => x.b.prevMonth);
-  const total = ['', '계', cmpRound(sum(d.list, x => x.cur)), cmpRound(totPY), totPY ? sum(withPY, x => x.cur) / totPY - 1 : '',
-                 cmpRound(totPM), totPM ? sum(withPM, x => x.cur) / totPM - 1 : '', '', '', '', ''];
+  const withV1 = d.list.filter(x => x.val1 != null);
+  const withV2 = d.list.filter(x => x.val2 != null);
+  const withPM = d.list.filter(x => x.b.prevMonth);
+  const totV2 = sum(withV2, x => x.val2), totV1 = sum(withV1, x => x.val1), totPM = sum(withPM, x => x.b.prevMonth);
+  const total = ['', '계', cmpRound(sum(d.list, x => x.cur)),
+    cmpRound(totV2), cmpRound(totV1), '',
+    '', cmpRound(totPM), totPM ? sum(withPM, x => x.cur) / totPM - 1 : '',
+    '', '', '', ''];
   const rows = d.list.map((x, i) => [
     i + 1, x.s, cmpRound(x.cur),
-    x.basis === 'prevYear' ? cmpRound(x.b.prevYear) : '',
+    cmpRound(x.val2), cmpRound(x.val1),
     x.ratio != null ? x.ratio - 1 : '',
-    cmpRound(x.b.prevMonth),
-    x.b.prevMonth ? x.cur / x.b.prevMonth - 1 : '',
+    x.ratioAvg != null ? x.ratioAvg - 1 : '',
+    cmpRound(x.b.prevMonth), x.b.prevMonth ? x.cur / x.b.prevMonth - 1 : '',
     cmpRound(x.b.ytd),
-    x.st.label, basisLabel(x), x.notes.join('\n')
+    x.st.label, x.basis1 || '기준 없음', x.notes.join('\n')
   ]);
-  const header = ['연번', '역', `${U}월 일평균\n(선택 기간)`, `작년 ${U}월 일평균\n(${prevKey})`, '작년 대비',
-                  `${U - 1}월 일평균\n(${U}월 고지)`, '전월 대비', `1~${U - 1}월 평균\n(2~${U}월 고지)`, '판정', '기준', '역무일지 메모'];
-  const title = `역별 사용량 점검 · ${U}월 사용분 · 선택 기간 ${d.range} · 확인 기준 ${CMP.threshold}배 이상`;
+  const header = ['연번', '역', `${U}월 일평균\n(선택 기간)`, `${Yd - 2}년 같은 요일\n(재작년)`, `${Yd - 1}년 같은 요일\n(작년)`,
+                  '작년 대비', '2년 평균 대비', `${U - 1}월 일평균\n(${U}월 고지)`, '전월 대비',
+                  `1~${U - 1}월 평균\n(2~${U}월 고지)`, '판정', '기준', '역무일지 메모'];
+  const title = `역별 사용량 점검 · ${Yd}년 ${U}월 · 선택 기간 ${d.range} · 확인 기준 ${CMP.threshold}배 이상 · 같은 요일 기준`;
   return [[title], [''], header, total, ...rows];
 }
 const COMPARE_SPEC = [
-  {align:'center'}, {align:'left'}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
-  {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT}, {align:'right', fmt:CMP_NUM_FMT},
-  {align:'center'}, {align:'center'}, {align:'left', wrap:true}
+  {align:'center'}, {align:'left'}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_NUM_FMT},
+  {align:'right', fmt:CMP_PCT_FMT}, {align:'right', fmt:CMP_PCT_FMT}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
+  {align:'right', fmt:CMP_NUM_FMT}, {align:'center'}, {align:'center'}, {align:'left', wrap:true}
 ];
-const COMPARE_WIDTHS = [6, 24, 14, 16, 12, 16, 12, 18, 10, 16, 70];
+const COMPARE_WIDTHS = [6, 24, 14, 16, 16, 12, 14, 16, 12, 18, 10, 16, 70];
 
-// 여러 달 자료일 때: 역별 월 일평균과 전월 대비 추이
 function monthlyAoa(){
   const months = [...new Set(STATE.daily.map(x => x.d.slice(0, 7)))].sort();
   if(months.length < 2) return null;
@@ -5546,7 +5779,7 @@ function monthlyAoa(){
     .map(s => ({ s, ord: cmpOrderOf(s, om) }))
     .sort((a, b) => (a.ord - b.ord) || a.s.localeCompare(b.s, 'ko'))
     .map(x => x.s);
-  const label = ym => `${Number(ym.slice(5))}월`;
+  const label = ym => `${ym.slice(2, 4)}년 ${Number(ym.slice(5))}월`;
   const avgs = stations.map(s => months.map(m => cmpDailyAvgOf(s, m)));
 
   const header = ['연번', '역'];
@@ -5607,6 +5840,50 @@ function cmpOrderOf(station, map){
   for(const n of [station, ...(CMP_NAME_MAP[station] || [])]){ if(map.has(n)) return map.get(n); }
   return Infinity;
 }
+// 같은 요일 짝맞추기: 364일(52주)·728일 전 = 1년 전·2년 전의 같은 요일
+const CMP_DAY = 86400000;
+function cmpShiftDay(ymd, days){
+  const d = new Date(new Date(ymd + 'T00:00:00').getTime() + days * CMP_DAY);
+  return `${d.getFullYear()}-${cmpPad(d.getMonth() + 1)}-${cmpPad(d.getDate())}`;
+}
+function cmpSameWeekdayOf(ymd, k){ return cmpShiftDay(ymd, -7 * Math.round(365.25 * k / 7)); }
+function cmpDailyIndex(){
+  const m = new Map();
+  STATE.daily.forEach(x => m.set(`${x.d}|${x.s}`, x.u));
+  return m;
+}
+// 한 역의 행: 역무일지 같은 요일 우선, 없으면 청구 기준, 그다음 엑셀 전월
+function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
+  const cur = a.sum / a.n;
+  const b = cmpBaselines(s, U, Yd);
+  let s1 = 0, p1 = 0, n1 = 0, p2 = 0, n2 = 0, baseSum = 0, curBoth = 0;
+  a.days.forEach(({ d, u }) => {
+    const v1 = idx.get(`${cmpSameWeekdayOf(d, 1)}|${s}`);
+    const v2 = idx.get(`${cmpSameWeekdayOf(d, 2)}|${s}`);
+    if(v1 != null){ s1 += u; p1 += v1; n1++; }
+    if(v2 != null){ p2 += v2; n2++; }
+    const vs = [v1, v2].filter(v => v != null);
+    if(vs.length){ baseSum += vs.reduce((x, y) => x + y, 0) / vs.length; curBoth += u; }
+  });
+  let ratio = null, val1 = null, basis1 = null;
+  if(n1){ ratio = s1 / p1; val1 = p1 / n1; basis1 = '요일'; }
+  else if(b.prevYear){ ratio = cur / b.prevYear; val1 = b.prevYear; basis1 = '청구'; }
+  else { const pd = cmpDailyAvgOf(s, prevYm); if(pd){ ratio = cur / pd; basis1 = '엑셀 전월'; } }
+  let val2 = null, basis2 = null;
+  if(n2){ val2 = p2 / n2; basis2 = '요일'; }
+  else if(b.prev2){ val2 = b.prev2; basis2 = '청구'; }
+  let ratioAvg = null, basisAvg = null;
+  if(baseSum){ ratioAvg = curBoth / baseSum; basisAvg = (n1 && n2) ? '요일 2년 평균' : '요일'; }
+  else {
+    const refs = [b.prev2, b.prevYear].filter(v => v != null);
+    if(refs.length){ ratioAvg = cur / (refs.reduce((x, y) => x + y, 0) / refs.length); basisAvg = '청구'; }
+  }
+  return {
+    s, n: a.n, cur, b, ratio, ratioAvg, val1, val2, basis1, basis2, basisAvg,
+    prevMonth: b.prevMonth, ytd: b.ytd, notes: a.notes, ord: cmpOrderOf(s, om),
+    st: cmpStatus(ratio, a.notes.length > 0)
+  };
+}
 function cmpInBill(station){
   const names = [station, ...(CMP_NAME_MAP[station] || [])];
   return STATE.order.some(m => (STATE.months[m] || []).some(r => names.includes(r.name)));
@@ -5635,6 +5912,17 @@ function syncCompareButton(){
 document.getElementById('btnComparePage').onclick = () => {
   STATE.active = 'compare'; render(); window.scrollTo({top:0});
 };
+
+// 이어서 하기 창: Enter = 이어서 하기
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  if(document.body.classList.contains('auth-locked')) return;
+  const m = document.getElementById('resumeModal');
+  if(m && m.classList.contains('show')){
+    e.preventDefault();
+    document.getElementById('btnResumeContinue').click();
+  }
+});
 
 /* ---------------- INIT ---------------- */
 recalcMonthComparisons();
