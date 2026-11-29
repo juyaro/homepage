@@ -303,7 +303,15 @@ table.data tbody tr.total-row td{background:var(--surface-2);font-weight:700;bor
 table.data tbody tr.total-row:hover td{background:var(--surface-2);}
 table.data tbody tr.is-warn td:first-child{box-shadow:inset 3px 0 0 var(--orange);}
 table.data tbody tr.is-hidden{display:none;}
+table.data thead th.num{text-align:right;}
 table.data tbody td.note{text-align:left;white-space:normal;min-width:220px;color:var(--text-2);font-size:12px;}
+table.summary-table{table-layout:fixed;}
+table.summary-table thead th,
+table.summary-table tbody td{padding:9px 14px;}
+table.summary-table thead th:not(:last-child),
+table.summary-table tbody td:not(:last-child){border-right:1px solid color-mix(in srgb, var(--line) 45%, transparent);}
+table.summary-table thead th.grp-end,
+table.summary-table tbody td.grp-end{border-right:1px solid var(--line-strong);}
 
 .badge{
   display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:980px;
@@ -1584,9 +1592,22 @@ function overviewHTML(){
       <div><h3>월별 요약표</h3><p>전 역사 합산</p></div>
     </div>
     <div class="table-scroll">
-      <table class="data" style="min-width:1180px;">
+      <table class="data summary-table" style="min-width:1280px;">
+        <colgroup>
+          <col style="width:5%">
+          <col style="width:7%">
+          <col style="width:9%">
+          <col style="width:9%">
+          <col style="width:10%">
+          <col style="width:9%">
+          <col style="width:10.5%">
+          <col style="width:10.5%">
+          <col style="width:9.5%">
+          <col style="width:11.5%">
+          <col style="width:9%">
+        </colgroup>
         <thead><tr>
-          <th>월</th><th>청구 역사 수</th><th>사용량(ton)</th><th>일평균 전년대비</th><th>상수도(원)</th><th>하수도(원)</th><th>물이용부담금(원)</th><th>합계(원)</th><th>요금 전년대비</th>
+          <th>월</th><th class="grp-end">청구 역사 수</th><th class="num">사용량(ton)</th><th class="num">일평균(ton/일)</th><th class="num">전년 일평균(ton/일)</th><th class="grp-end">일평균 전년대비</th><th class="num">상수도(원)</th><th class="num">하수도(원)</th><th class="num">물이용부담금(원)</th><th class="num">합계(원)</th><th>요금 전년대비</th>
         </tr></thead>
         <tbody>
           ${(()=>{
@@ -1599,9 +1620,11 @@ function overviewHTML(){
             const prevDailyAvg = prevRows.length ? monthDailyAvgMean(prevRows) : 0;
             return `<tr class="total-row">
               <td class="center">계</td>
-              <td class="center">-</td>
+              <td class="center grp-end">-</td>
               <td>${ton(total.usage)}</td>
-              <td class="center">${yoyBadge(dailyAvg, prevDailyAvg)}</td>
+              <td>${dailyAvg ? dailyAvg.toFixed(1) : '—'}</td>
+              <td>${prevDailyAvg ? prevDailyAvg.toFixed(1) : '—'}</td>
+              <td class="center grp-end">${yoyBadge(dailyAvg, prevDailyAvg)}</td>
               <td>${won(total.water)}</td>
               <td>${won(total.sewer)}</td>
               <td>${won(total.levy)}</td>
@@ -1614,9 +1637,11 @@ function overviewHTML(){
             const prevDailyAvgMean = prev ? monthDailyAvgMean(prevYearRows(s.month)) : 0;
             return `<tr>
             <td class="center">${s.month}</td>
-            <td class="center">${s.stationsBilled} / ${s.count}</td>
+            <td class="center grp-end">${s.stationsBilled} / ${s.count}</td>
             <td>${ton(s.usage)}</td>
-            <td class="center">${yoyBadge(s.dailyAvgMean, prevDailyAvgMean)}</td>
+            <td>${s.dailyAvgMean ? s.dailyAvgMean.toFixed(1) : '—'}</td>
+            <td>${prevDailyAvgMean ? prevDailyAvgMean.toFixed(1) : '—'}</td>
+            <td class="center grp-end">${yoyBadge(s.dailyAvgMean, prevDailyAvgMean)}</td>
             <td>${won(s.water)}</td>
             <td>${won(s.sewer)}</td>
             <td>${won(s.levy)}</td>
