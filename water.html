@@ -1489,7 +1489,7 @@ function overviewHTML(){
   const monthSums = STATE.order.map(m => {
     const rows = STATE.months[m] || [];
     const dailyAvgMean = monthDailyAvgMean(rows);
-    return {month:m, dailyAvgMean:Number(dailyAvgMean.toFixed(1)), ...monthSummary(rows)};
+    return {month:m, dailyAvgMean, ...monthSummary(rows)};
   });
   if (STATE.order.length === 0) {
     return `
@@ -1595,8 +1595,8 @@ function overviewHTML(){
             const prevRows = cumulativeRows(monthsToDate, STATE.prevYear ? STATE.prevYear.months : null);
             const total = monthSummary(currentRows);
             const prevTotal = prevRows.length ? monthSummary(prevRows) : null;
-            const dailyAvg = cumulativeDailyAvg(currentRows);
-            const prevDailyAvg = prevRows.length ? cumulativeDailyAvg(prevRows) : 0;
+            const dailyAvg = monthDailyAvgMean(currentRows);
+            const prevDailyAvg = prevRows.length ? monthDailyAvgMean(prevRows) : 0;
             return `<tr class="total-row">
               <td class="center">계</td>
               <td class="center">-</td>
@@ -1853,7 +1853,7 @@ function renderOverviewCharts(forceSvg){
           borderColor:c.aqua, backgroundColor:alphaColor(c.aqua, .14), fill:true, tension:.35,
           borderWidth:2.5, pointRadius:4, pointBackgroundColor:c.paper, pointBorderColor:c.aqua, pointBorderWidth:2
         }, ...(STATE.prevYear ? [{
-          label:'전년동기 일평균 사용량(ton/일)', data: prevMonthSums.map((s, i)=>s ? monthDailyAvgMean(prevYearRows(labels[i])) : null),
+          label:'전년동기 일평균 사용량(ton/일)', data: prevMonthSums.map((s, i)=>s ? Number(monthDailyAvgMean(prevYearRows(labels[i])).toFixed(1)) : null),
           borderColor:c.text, backgroundColor:'transparent', fill:false, tension:.35,
           borderDash:[6,5], borderWidth:2, pointRadius:3, pointBackgroundColor:c.paper, pointBorderColor:c.text
         }] : [])]},
