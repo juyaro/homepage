@@ -2225,41 +2225,66 @@ function billUsageYm(month){
   return n > 1 ? `${y}-${String(n - 1).padStart(2, '0')}` : `${y - 1}-12`;
 }
 function memoInfo(r, month){
-  const ym = billUsageYm(month);
   const ex = cmpExcelNameOf(r.name || '');
-  const notes = STATE.daily.filter(x => x.s === ex && x.d.startsWith(ym) && x.n)
-    .map(x => ({ day: Number(x.d.slice(8)), text: String(x.n).replace(/\s+/g, ' ') }))
-    .sort((a, b) => a.day - b.day);
+  const sDt = r ? parseYmd(r.start) : null;
+  const eDt = r ? parseYmd(r.end) : null;
+  const hasRange = !!(sDt && eDt);
+  const toYmd = dt => `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  const sNorm = hasRange ? toYmd(sDt) : null;
+  const eNorm = hasRange ? toYmd(eDt) : null;
+  const startYmd = hasRange ? (sNorm <= eNorm ? sNorm : eNorm) : null;
+  const endYmd = hasRange ? (sNorm <= eNorm ? eNorm : sNorm) : null;
+  const ym = billUsageYm(month);
+  const notes = STATE.daily.filter(x => {
+    if(x.s !== ex || !x.n) return false;
+    return hasRange ? (x.d >= startYmd && x.d <= endYmd) : x.d.startsWith(ym);
+  })
+    .map(x => ({
+      d: x.d,
+      m: Number(x.d.slice(5, 7)),
+      day: Number(x.d.slice(8)),
+      text: String(x.n).replace(/\s+/g, ' ')
+    }))
+    .sort((a, b) => a.d.localeCompare(b.d));
   if(!notes.length) return null;
+  const multiMonth = hasRange && startYmd.slice(0, 7) !== endYmd.slice(0, 7);
+  const fmtDate = x => multiMonth ? `${x.m}.${x.day}` : `${x.day}일`;
+  const fmtList = list => multiMonth
+    ? list.map(x => `${x.m}.${x.day}`).join('·')
+    : `${list.map(x => x.day).join('·')}일`;
   const used = new Set();
   const parts = [];
   MEMO_RULES.forEach(rule => {
     const hit = notes.filter(x => rule.re.test(x.text));
     if(!hit.length) return;
     hit.forEach(x => used.add(x));
-    parts.push(`${rule.label} ${hit.map(x => x.day).join('·')}일`);
+    parts.push(`${rule.label} ${fmtList(hit)}`);
   });
   const rest = notes.filter(x => !used.has(x));
-  if(rest.length) parts.push(`기타 ${rest.map(x => x.day).join('·')}일`);
+  if(rest.length) parts.push(`기타 ${fmtList(rest)}`);
   return {
     short: parts.join(' / '),
-    full: notes.map(x => `${x.day}일 ${x.text}`).join('\n')
+    full: notes.map(x => `${fmtDate(x)} ${x.text}`).join('\n')
   };
 }
 
-// 비고 칸 자동 채우기: 사용자가 손대지 않은 칸만 요약으로 채웁니다.
+// 비고 칸 자동 채우기: 사용자가 직접 입력하지 않은 칸(비어 있거나 기본 '사용기간:' 문구만 있는 칸)을 요약으로 채웁니다.
 // noteAuto: true = 자동 입력값, false = 사용자가 수정/삭제함, undefined = 아직 건드리지 않음
+function isAutoReplaceableNote(note){
+  const t = String(note || '').trim();
+  return !t || /^사용기간\s*:/.test(t);
+}
 function applyMemoNotes(month, rows){
   (rows || []).forEach(r => {
     const info = memoInfo(r, month);
     if(info){
-      if(r.noteAuto === true || (r.noteAuto === undefined && !r.note)){
+      if(r.noteAuto === true || (r.noteAuto !== false && isAutoReplaceableNote(r.note))){
         r.note = info.short;
         r.noteAuto = true;
       }
     } else if(r.noteAuto === true){
       r.note = '';
-      r.noteAuto = false;
+      r.noteAuto = undefined;
     }
   });
 }
