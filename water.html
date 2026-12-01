@@ -595,6 +595,7 @@ body.secure-view .kpi-card *{-webkit-user-select:text;user-select:text;}
 
 /* ---- 역별 사용량 점검 탭 (iOS 스타일 그룹 목록) ---- */
 .cmp-wrap{display:flex;flex-direction:column;gap:16px;}
+.cmp-sticky-top{position:sticky;top:var(--cmp-head-h,0px);z-index:35;background:var(--bg);padding:8px 0 12px;margin:-8px 0 -4px;display:flex;flex-direction:column;gap:14px;}
 .cmp-title{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;}
 .cmp-sub{font-size:13px;color:var(--text-2);margin:0;}
 .cmp-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
@@ -685,6 +686,9 @@ body.secure-view .kpi-card *{-webkit-user-select:text;user-select:text;}
       </div>
     </div>
     <div class="head-actions">
+      <button class="btn icon" id="btnHome" title="종합 현황으로 이동" aria-label="종합 현황으로 이동">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      </button>
       <select id="yearSelect" class="year-select" aria-label="작업 연도"></select>
       <button class="btn primary" id="btnUploadMain" title="청구서 PDF를 올려 자동으로 인식합니다 (U)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
@@ -1345,6 +1349,8 @@ function render(){
     subtitle.textContent = '역별 일일 사용량 점검';
     document.title = '역별 사용량 점검 · 상·하수도요금 관리';
     main.innerHTML = compareHTML();
+    updateCmpTop();
+    requestAnimationFrame(updateCmpTop);
   } else if(STATE.active === 'overview'){
     subtitle.textContent = '전체 기간 종합 현황';
     document.title = '상·하수도요금 관리';
@@ -2212,6 +2218,8 @@ const MEMO_RULES = [
   { label:'소화전 사용',     re:/소화전/ },
   { label:'물탱크 방류',     re:/방류|스프링클러/ },
   { label:'지하수 전환',     re:/지하수/ },
+  { label:'계량기 교체',     re:/계량기.*교체|교체.*계량기/ },
+  { label:'계량기',          re:/계량기/ },
   { label:'배관·누수 점검',  re:/누수|누설|배관|교체/ },
   { label:'공사',            re:/공사/ }
 ];
@@ -5425,7 +5433,7 @@ function trimOldInvoiceImages(){
 }
 
 /* ---------------- 역별 사용량 점검 ---------------- */
-const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null };
+const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null, all: false };
 if(!Array.isArray(STATE.daily)) STATE.daily = [];
 
 // 엑셀 역명 → 청구서 역명 (이름이 다른 역만 기재)
@@ -5529,7 +5537,7 @@ function cmpStatus(ratio, hasNote){
 
 function compareHTML(){
   const days = [...new Set(STATE.daily.map(x => x.d))].sort();
-  const head = `<div><h2 class="cmp-title">역별 사용량 점검</h2><p class="cmp-sub">역무일지를 같은 요일끼리 과거 연도와 비교합니다</p></div>`;
+  const head = `<div><h2 class="cmp-title">역별 사용량 점검</h2><p class="cmp-sub">역무일지를 동일 기간 기준으로 과거 연도·전월과 비교합니다</p></div>`;
   const uploadBtn = `<button class="btn tinted small" id="cmpUploadBtn">엑셀 불러오기</button><input type="file" id="cmpFileInput" accept=".xlsx,.xls" hidden>${days.length ? ' <button class="btn tinted small" id="cmpExportBtn">엑셀 다운로드</button>' : ''}`;
   if(!days.length){
     return `<div class="cmp-wrap">${head}<div class="cmp-group"><div class="cmp-row"><span class="cmp-k">일별 사용량 엑셀(역무일지)을 불러와 주세요</span>${uploadBtn}</div></div></div>`;
@@ -5537,31 +5545,43 @@ function compareHTML(){
 
   const dataYears = [...new Set(days.map(d => Number(d.slice(0, 4))))].sort((a, b) => a - b);
   if(!CMP.year || !dataYears.includes(CMP.year)) CMP.year = dataYears[dataYears.length - 1];
+  const yearPrefix = String(CMP.year);
+  const yearDays = days.filter(d => d.startsWith(yearPrefix));
+  const months = [...new Set(yearDays.map(d => d.slice(0, 7)))].sort();
   if(!CMP.start){
-    const yd = days.filter(d => d.startsWith(String(CMP.year)));
-    const lastMon = yd[yd.length - 1].slice(0, 7);
-    const monDays = days.filter(d => d.startsWith(lastMon));
-    CMP.start = monDays[0];
-    CMP.end = monDays[monDays.length - 1];
+    if(CMP.all){
+      CMP.start = yearDays[0];
+      CMP.end = yearDays[yearDays.length - 1];
+    } else {
+      const lastMon = yearDays[yearDays.length - 1].slice(0, 7);
+      const monDays = yearDays.filter(d => d.startsWith(lastMon));
+      CMP.start = monDays[0];
+      CMP.end = monDays[monDays.length - 1];
+    }
   }
   const mon = CMP.start.slice(0, 7);
-  const months = [...new Set(days.map(d => d.slice(0, 7)))].filter(m => m.startsWith(String(CMP.year))).sort();
-  const monthDays = days.filter(d => d.startsWith(mon));
-  const firstDay = monthDays[0], lastDay = monthDays[monthDays.length - 1];
-  if(CMP.end < CMP.start || CMP.end.slice(0, 7) !== mon) CMP.end = CMP.start;
-  const U = Number(mon.slice(5, 7));
-  const Yd = Number(mon.slice(0, 4));
+  const scopeDays = CMP.all ? yearDays : yearDays.filter(d => d.startsWith(mon));
+  const firstDay = scopeDays[0], lastDay = scopeDays[scopeDays.length - 1];
+  if(CMP.start < firstDay || CMP.start > lastDay) CMP.start = firstDay;
+  if(CMP.end < CMP.start || CMP.end > lastDay || (!CMP.all && CMP.end.slice(0, 7) !== mon)) CMP.end = lastDay;
+  const U = CMP.all ? Number(lastDay.slice(5, 7)) : Number(mon.slice(5, 7));
+  const Yd = CMP.year;
 
-  const rows = STATE.daily.filter(x => x.d >= CMP.start && x.d <= CMP.end && x.d.startsWith(mon));
+  const rows = STATE.daily.filter(x => x.d >= CMP.start && x.d <= CMP.end && (CMP.all ? x.d.startsWith(yearPrefix) : x.d.startsWith(mon)));
   const idx = cmpDailyIndex();
   const agg = new Map();
   rows.forEach(x => {
-    if(!agg.has(x.s)) agg.set(x.s, { sum:0, n:0, notes:[], days:[] });
+    if(!agg.has(x.s)) agg.set(x.s, { sum:0, n:0, notes:[], rawNotes:[], days:[] });
     const a = agg.get(x.s);
     a.sum += x.u; a.n += 1; a.days.push({ d:x.d, u:x.u });
-    if(x.n) a.notes.push(`${Number(x.d.slice(8))}일 ${x.n.replace(/\s+/g, ' ')}`);
+    if(x.n){
+      const cleanText = String(x.n).replace(/\s+/g, ' ');
+      const dLabel = CMP.all ? `${Number(x.d.slice(5, 7))}.${Number(x.d.slice(8))}` : `${Number(x.d.slice(8))}일`;
+      a.notes.push(`${dLabel} ${cleanText}`);
+      a.rawNotes.push({ d: x.d, label: `${Number(x.d.slice(5, 7))}.${Number(x.d.slice(8))}`, text: cleanText });
+    }
   });
-  const prevYm = U > 1 ? `${mon.slice(0, 5)}${cmpPad(U - 1)}` : null;
+  const prevYm = U > 1 ? `${Yd}-${cmpPad(U - 1)}` : null;
   const om = cmpOrderMap();
   const list = [...agg.entries()].filter(([s]) => cmpInBill(s))
     .map(([s, a]) => cmpStationRow(s, a, U, Yd, idx, prevYm, om));
@@ -5575,7 +5595,7 @@ function compareHTML(){
     curDesc:   (x, y) => (y.cur - x.cur) || byOrder(x, y)
   };
   list.sort(sorters[CMP.sort] || byOrder);
-  CMP.last = { list, U, Yd, range: CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}` };
+  CMP.last = { list, U, Yd, all: CMP.all, range: CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}` };
 
   const cnt = k => list.filter(x => x.st.key === k).length;
   const fmt = v => v == null ? '-' : v.toFixed(1);
@@ -5584,28 +5604,39 @@ function compareHTML(){
   const tag = t => t ? `<small class="cmp-basis">${cmpEsc(t)}</small>` : '';
   const range = CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}`;
 
+  const cellWithPct = (val, r) => val == null
+    ? '-'
+    : `${fmt(val)}${r != null ? `<small class="cmp-basis"><span class="cmp-pct ${pctCls(r)}">(${pct(r)})</span></small>` : ''}`;
+  const curColTitle = CMP.all ? `${Yd}년 전체 일평균` : `${U}월 일평균`;
+  const prevMonthTitle = U > 1 ? `${Yd}년 ${U - 1}월(전월)` : `${Yd - 1}년 12월(전월)`;
+  const ytdTitle = U > 1 ? `1월~${U - 1}월 평균` : '전년 평균';
+
   const body = list.length ? list.map(x => `
       <tr>
         <td>${cmpEsc(x.s)}</td>
         <td>${fmt(x.cur)}</td>
-        <td>${fmt(x.val2)}${tag(x.basis2)}</td>
-        <td>${fmt(x.val1)}${tag(x.basis1)}</td>
-        <td><span class="cmp-pct ${pctCls(x.ratio)}">${pct(x.ratio)}</span>${tag(x.basis1 === '요일' ? null : x.basis1)}</td>
-        <td><span class="cmp-pct ${pctCls(x.ratioAvg)}">${pct(x.ratioAvg)}</span>${tag(x.basisAvg)}</td>
-        <td>${fmt(x.prevMonth)}</td>
-        <td>${fmt(x.ytd)}</td>
+        <td>${cellWithPct(x.val2, x.ratio2)}</td>
+        <td>${cellWithPct(x.val1, x.ratio1)}</td>
+        <td>${cellWithPct(x.valAvg, x.ratioAvg)}</td>
+        <td>${cellWithPct(x.prevMonth, x.ratioPrevMonth)}</td>
+        <td>${cellWithPct(x.ytd, x.ratioYtd)}</td>
         <td><span class="st ${x.st.cls}">${x.st.label}</span></td>
-        <td class="cmp-memo">${x.notes.length ? x.notes.map(n => `<div class="cmp-memo-line">${cmpEsc(n)}</div>`).join('') : '-'}</td>
+        <td class="cmp-memo"${CMP.all && x.allMemo ? ` title="${cmpEsc(x.allMemoFull)}"` : ''}>${CMP.all
+          ? (x.allMemo ? cmpEsc(x.allMemo) : '-')
+          : (x.notes.length ? x.notes.map(n => `<div class="cmp-memo-line">${cmpEsc(n)}</div>`).join('') : '-')}</td>
       </tr>`).join('')
-    : `<tr><td colspan="10" class="cmp-memo" style="text-align:center">선택한 기간에 자료가 없습니다</td></tr>`;
+    : `<tr><td colspan="9" class="cmp-memo" style="text-align:center">선택한 기간에 자료가 없습니다</td></tr>`;
 
   return `
   <div class="cmp-wrap">
-    ${head}
-    <div class="cmp-group"><div class="cmp-months">
-      <select id="cmpYear" class="year-select" aria-label="점검 연도">${dataYears.map(y => `<option value="${y}"${y === CMP.year ? ' selected' : ''}>${y}년</option>`).join('')}</select>
-      ${months.map(m => `<button class="cmp-month${m === mon ? ' on' : ''}" data-month="${m}">${Number(m.slice(5))}월</button>`).join('')}
-    </div></div>
+    <div class="cmp-sticky-top">
+      ${head}
+      <div class="cmp-group"><div class="cmp-months">
+        <select id="cmpYear" class="year-select" aria-label="점검 연도">${dataYears.map(y => `<option value="${y}"${y === CMP.year ? ' selected' : ''}>${y}년</option>`).join('')}</select>
+        <button class="cmp-month${CMP.all ? ' on' : ''}" data-month="__ALL__">전체현황</button>
+        ${months.map(m => `<button class="cmp-month${!CMP.all && m === mon ? ' on' : ''}" data-month="${m}">${Number(m.slice(5))}월</button>`).join('')}
+      </div></div>
+    </div>
     <div class="cmp-group">
       <div class="cmp-row cmp-filter">
         <div class="cmp-fields">
@@ -5634,21 +5665,20 @@ function compareHTML(){
       <table class="cmp-table">
         <thead><tr>
           <th>역</th>
-          <th>${U}월 일평균<small>선택 기간</small></th>
-          <th>${Yd - 2}년 같은 요일<small>재작년</small></th>
-          <th>${Yd - 1}년 같은 요일<small>작년</small></th>
-          <th>작년 대비<small>같은 요일 기준</small></th>
-          <th>2년 평균 대비<small>재작년·작년</small></th>
-          <th>${U - 1}월<small>${U}월 고지</small></th>
-          <th>1~${U - 1}월 평균<small>2~${U}월 고지</small></th>
+          <th>${curColTitle}<small>선택 기간</small></th>
+          <th>${Yd - 2}년 동일 기간<small>(증감율)</small></th>
+          <th>${Yd - 1}년 동일 기간<small>(증감율)</small></th>
+          <th>${Yd - 2}~${Yd - 1}년 동일 기간 평균<small>(증감율)</small></th>
+          <th>${prevMonthTitle}<small>(증감율)</small></th>
+          <th>${ytdTitle}<small>(증감율)</small></th>
           <th>판정</th>
           <th class="cmp-memo-h">역무일지 메모</th>
         </tr></thead>
         <tbody>${body}</tbody>
       </table>
     </div>
-    <p class="cmp-foot">선택 기간: ${range} (${Yd}년 ${U}월, ${rows.length}건)<br>
-    역무일지는 같은 요일끼리 비교합니다. 1년 전·2년 전 같은 요일 자료가 없는 역은 청구 일평균(${U < 12 ? U + 1 : '익년 1'}월 고지)으로 보조 비교하며, 그 표시는 ‘청구’입니다. 확인 기준은 작년 대비로 판정합니다.</p>
+    <p class="cmp-foot">선택 기간: ${range} (${Yd}년 ${CMP.all ? '전체현황' : `${U}월`}, ${rows.length}건)<br>
+    역무일지는 동일 기간(같은 날짜) 기준으로 비교합니다. 1년 전·2년 전 동일 기간 자료가 없는 역은 청구 일평균(${U < 12 ? U + 1 : '익년 1'}월 고지)으로 보조 비교합니다. 확인 기준은 작년 동일 기간 대비로 판정합니다.</p>
   </div>`;
 }
 
@@ -5739,37 +5769,53 @@ const cmpRound = v => (v == null || v === '') ? '' : Math.round(v * 10) / 10;
 
 function compareAoa(d){
   const U = d.U, Yd = d.Yd;
-  const prevKey = U < 12 ? `${U + 1}월 고지` : '익년 1월 고지';
+  const prevMonthTitle = U > 1 ? `${Yd}년 ${U - 1}월(전월)` : `${Yd - 1}년 12월(전월)`;
+  const ytdTitle = U > 1 ? `1월~${U - 1}월 평균` : '전년 평균';
   const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
-  const withV1 = d.list.filter(x => x.val1 != null);
   const withV2 = d.list.filter(x => x.val2 != null);
-  const withPM = d.list.filter(x => x.b.prevMonth);
-  const totV2 = sum(withV2, x => x.val2), totV1 = sum(withV1, x => x.val1), totPM = sum(withPM, x => x.b.prevMonth);
+  const withV1 = d.list.filter(x => x.val1 != null);
+  const withAvg = d.list.filter(x => x.valAvg != null);
+  const withPM = d.list.filter(x => x.prevMonth != null);
+  const withYtd = d.list.filter(x => x.ytd != null);
+  const totV2 = sum(withV2, x => x.val2), totV1 = sum(withV1, x => x.val1), totAvg = sum(withAvg, x => x.valAvg);
+  const totPM = sum(withPM, x => x.prevMonth), totYtd = sum(withYtd, x => x.ytd);
   const total = ['', '계', cmpRound(sum(d.list, x => x.cur)),
-    cmpRound(totV2), cmpRound(totV1), '',
-    '', cmpRound(totPM), totPM ? sum(withPM, x => x.cur) / totPM - 1 : '',
-    '', '', '', ''];
+    cmpRound(totV2), totV2 > 0 ? sum(withV2, x => x.cur) / totV2 - 1 : '',
+    cmpRound(totV1), totV1 > 0 ? sum(withV1, x => x.cur) / totV1 - 1 : '',
+    cmpRound(totAvg), totAvg > 0 ? sum(withAvg, x => x.cur) / totAvg - 1 : '',
+    cmpRound(totPM), totPM > 0 ? sum(withPM, x => x.cur) / totPM - 1 : '',
+    cmpRound(totYtd), totYtd > 0 ? sum(withYtd, x => x.cur) / totYtd - 1 : '',
+    '', ''];
   const rows = d.list.map((x, i) => [
     i + 1, x.s, cmpRound(x.cur),
-    cmpRound(x.val2), cmpRound(x.val1),
-    x.ratio != null ? x.ratio - 1 : '',
-    x.ratioAvg != null ? x.ratioAvg - 1 : '',
-    cmpRound(x.b.prevMonth), x.b.prevMonth ? x.cur / x.b.prevMonth - 1 : '',
-    cmpRound(x.b.ytd),
-    x.st.label, x.basis1 || '기준 없음', x.notes.join('\n')
+    cmpRound(x.val2), x.ratio2 != null ? x.ratio2 - 1 : '',
+    cmpRound(x.val1), x.ratio1 != null ? x.ratio1 - 1 : '',
+    cmpRound(x.valAvg), x.ratioAvg != null ? x.ratioAvg - 1 : '',
+    cmpRound(x.prevMonth), x.ratioPrevMonth != null ? x.ratioPrevMonth - 1 : '',
+    cmpRound(x.ytd), x.ratioYtd != null ? x.ratioYtd - 1 : '',
+    x.st.label, d.all ? (x.allMemo || '') : x.notes.join('\n')
   ]);
-  const header = ['연번', '역', `${U}월 일평균\n(선택 기간)`, `${Yd - 2}년 같은 요일\n(재작년)`, `${Yd - 1}년 같은 요일\n(작년)`,
-                  '작년 대비', '2년 평균 대비', `${U - 1}월 일평균\n(${U}월 고지)`, '전월 대비',
-                  `1~${U - 1}월 평균\n(2~${U}월 고지)`, '판정', '기준', '역무일지 메모'];
-  const title = `역별 사용량 점검 · ${Yd}년 ${U}월 · 선택 기간 ${d.range} · 확인 기준 ${CMP.threshold}배 이상 · 같은 요일 기준`;
+  const periodLabel = d.all ? '전체현황' : `${U}월`;
+  const header = ['연번', '역', `${d.all ? `${Yd}년 전체` : `${U}월`} 일평균\n(선택 기간)`,
+                  `${Yd - 2}년 동일 기간`, '증감율',
+                  `${Yd - 1}년 동일 기간`, '증감율',
+                  `${Yd - 2}~${Yd - 1}년\n동일 기간 평균`, '증감율',
+                  prevMonthTitle, '증감율',
+                  ytdTitle, '증감율',
+                  '판정', '역무일지 메모'];
+  const title = `역별 사용량 점검 · ${Yd}년 ${periodLabel} · 선택 기간 ${d.range} · 확인 기준 ${CMP.threshold}배 이상 · 동일 기간 기준`;
   return [[title], [''], header, total, ...rows];
 }
 const COMPARE_SPEC = [
-  {align:'center'}, {align:'left'}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_NUM_FMT},
-  {align:'right', fmt:CMP_PCT_FMT}, {align:'right', fmt:CMP_PCT_FMT}, {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
-  {align:'right', fmt:CMP_NUM_FMT}, {align:'center'}, {align:'center'}, {align:'left', wrap:true}
+  {align:'center'}, {align:'left'}, {align:'right', fmt:CMP_NUM_FMT},
+  {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
+  {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
+  {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
+  {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
+  {align:'right', fmt:CMP_NUM_FMT}, {align:'right', fmt:CMP_PCT_FMT},
+  {align:'center'}, {align:'left', wrap:true}
 ];
-const COMPARE_WIDTHS = [6, 24, 14, 16, 16, 12, 14, 16, 12, 18, 10, 16, 70];
+const COMPARE_WIDTHS = [6, 24, 14, 15, 10, 15, 10, 16, 10, 16, 10, 15, 10, 10, 70];
 
 function monthlyAoa(){
   const months = [...new Set(STATE.daily.map(x => x.d.slice(0, 7)))].sort();
@@ -5813,10 +5859,11 @@ function exportCompareExcel(){
   const d = CMP.last;
   if(!d || !d.list.length){ alert('내보낼 점검 결과가 없습니다.'); return; }
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, writeStyledSheet(compareAoa(d), COMPARE_SPEC, COMPARE_WIDTHS), `${d.U}월 점검`);
+  const pName = d.all ? '전체' : `${d.U}월`;
+  XLSX.utils.book_append_sheet(wb, writeStyledSheet(compareAoa(d), COMPARE_SPEC, COMPARE_WIDTHS), `${pName} 점검`);
   const monthly = monthlyAoa();
   if(monthly) XLSX.utils.book_append_sheet(wb, writeStyledSheet(monthly.aoa, monthly.spec, monthly.widths), '월별 일평균');
-  XLSX.writeFile(wb, `역별점검_${d.U}월_${CMP.start}_${CMP.end}.xlsx`);
+  XLSX.writeFile(wb, `역별점검_${pName}_${CMP.start}_${CMP.end}.xlsx`);
 }
 
 document.addEventListener('click', e => {
@@ -5825,8 +5872,15 @@ document.addEventListener('click', e => {
   const mBtn = t.closest && t.closest('.cmp-month');
   if(mBtn){
     const m = mBtn.dataset.month;
-    const days = [...new Set(STATE.daily.map(x => x.d))].sort().filter(d => d.startsWith(m));
-    if(days.length){ CMP.start = days[0]; CMP.end = days[days.length - 1]; render(); }
+    if(m === '__ALL__'){
+      CMP.all = true;
+      const days = [...new Set(STATE.daily.map(x => x.d))].sort().filter(d => d.startsWith(String(CMP.year)));
+      if(days.length){ CMP.start = days[0]; CMP.end = days[days.length - 1]; render(); }
+    } else {
+      CMP.all = false;
+      const days = [...new Set(STATE.daily.map(x => x.d))].sort().filter(d => d.startsWith(m));
+      if(days.length){ CMP.start = days[0]; CMP.end = days[days.length - 1]; render(); }
+    }
   }
 });
 
@@ -5848,41 +5902,79 @@ function cmpShiftDay(ymd, days){
   return `${d.getFullYear()}-${cmpPad(d.getMonth() + 1)}-${cmpPad(d.getDate())}`;
 }
 function cmpSameWeekdayOf(ymd, k){ return cmpShiftDay(ymd, -7 * Math.round(365.25 * k / 7)); }
+function cmpSameDateOf(ymd, k){ return `${Number(ymd.slice(0, 4)) - k}${ymd.slice(4)}`; }
 function cmpDailyIndex(){
   const m = new Map();
   STATE.daily.forEach(x => m.set(`${x.d}|${x.s}`, x.u));
   return m;
 }
-// 한 역의 행: 역무일지 같은 요일 우선, 없으면 청구 기준, 그다음 엑셀 전월
+// 전체현황에서 판정(정상 여부)과 관계없이 항상 요약 표기할 중요 키워드
+const CMP_ALWAYS_MEMO_RE = /계량기|교체/;
+// 전체현황용 역무일지 메모 초간략 요약 (키워드별 날짜 또는 건수)
+function cmpShortMemo(rawNotes){
+  if(!rawNotes || !rawNotes.length) return '';
+  const sorted = rawNotes.slice().sort((a, b) => a.d.localeCompare(b.d));
+  const used = new Set();
+  const parts = [];
+  MEMO_RULES.forEach(rule => {
+    const hit = sorted.filter(x => !used.has(x) && rule.re.test(x.text));
+    if(!hit.length) return;
+    hit.forEach(x => used.add(x));
+    parts.push(hit.length <= 2
+      ? `${rule.label}(${hit.map(x => x.label).join('·')})`
+      : `${rule.label} ${hit.length}건`);
+  });
+  const rest = sorted.filter(x => !used.has(x));
+  if(rest.length){
+    parts.push(rest.length === 1 ? `기타(${rest[0].label})` : `기타 ${rest.length}건`);
+  }
+  return parts.join(' / ');
+}
+// 한 역의 행: 역무일지 동일 기간(같은 날짜) 우선, 없으면 청구 일평균으로 보조 비교
 function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
   const cur = a.sum / a.n;
   const b = cmpBaselines(s, U, Yd);
-  let s1 = 0, p1 = 0, n1 = 0, p2 = 0, n2 = 0, baseSum = 0, curBoth = 0;
-  a.days.forEach(({ d, u }) => {
-    const v1 = idx.get(`${cmpSameWeekdayOf(d, 1)}|${s}`);
-    const v2 = idx.get(`${cmpSameWeekdayOf(d, 2)}|${s}`);
-    if(v1 != null){ s1 += u; p1 += v1; n1++; }
+  let p1 = 0, n1 = 0, p2 = 0, n2 = 0;
+  a.days.forEach(({ d }) => {
+    const v1 = idx.get(`${cmpSameDateOf(d, 1)}|${s}`);
+    const v2 = idx.get(`${cmpSameDateOf(d, 2)}|${s}`);
+    if(v1 != null){ p1 += v1; n1++; }
     if(v2 != null){ p2 += v2; n2++; }
-    const vs = [v1, v2].filter(v => v != null);
-    if(vs.length){ baseSum += vs.reduce((x, y) => x + y, 0) / vs.length; curBoth += u; }
   });
-  let ratio = null, val1 = null, basis1 = null;
-  if(n1){ ratio = s1 / p1; val1 = p1 / n1; basis1 = '요일'; }
-  else if(b.prevYear){ ratio = cur / b.prevYear; val1 = b.prevYear; basis1 = '청구'; }
-  else { const pd = cmpDailyAvgOf(s, prevYm); if(pd){ ratio = cur / pd; basis1 = '엑셀 전월'; } }
-  let val2 = null, basis2 = null;
-  if(n2){ val2 = p2 / n2; basis2 = '요일'; }
-  else if(b.prev2){ val2 = b.prev2; basis2 = '청구'; }
-  let ratioAvg = null, basisAvg = null;
-  if(baseSum){ ratioAvg = curBoth / baseSum; basisAvg = (n1 && n2) ? '요일 2년 평균' : '요일'; }
-  else {
-    const refs = [b.prev2, b.prevYear].filter(v => v != null);
-    if(refs.length){ ratioAvg = cur / (refs.reduce((x, y) => x + y, 0) / refs.length); basisAvg = '청구'; }
-  }
+  const val2 = n2 ? p2 / n2 : (b.prev2 != null ? b.prev2 : null);
+  const val1 = n1 ? p1 / n1 : (b.prevYear != null ? b.prevYear : null);
+  const refs = [val2, val1].filter(v => v != null);
+  const valAvg = refs.length ? refs.reduce((x, y) => x + y, 0) / refs.length : null;
+  const prevMonth = b.prevMonth != null ? b.prevMonth : cmpDailyAvgOf(s, prevYm);
+  const ytd = b.ytd != null ? b.ytd : null;
+
+  const calcRatio = base => (base != null && base > 0) ? cur / base : null;
+  const ratio2 = calcRatio(val2);
+  const ratio1 = calcRatio(val1);
+  const ratioAvg = calcRatio(valAvg);
+  const ratioPrevMonth = calcRatio(prevMonth);
+  const ratioYtd = calcRatio(ytd);
+  const ratio = ratio1 != null ? ratio1 : ratioPrevMonth;
+
+  const st = cmpStatus(ratio, a.notes.length > 0);
+  const shortMemo = cmpShortMemo(a.rawNotes);
+  const alwaysRaw = (a.rawNotes || []).filter(x => CMP_ALWAYS_MEMO_RE.test(x.text));
+  const alwaysMemo = cmpShortMemo(alwaysRaw);
+  const allMemo = st.key === 'ok' ? alwaysMemo : shortMemo;
+  const allMemoFull = st.key === 'ok'
+    ? alwaysRaw.map(x => `${x.label} ${x.text}`).join('\n')
+    : a.notes.join('\n');
+
   return {
-    s, n: a.n, cur, b, ratio, ratioAvg, val1, val2, basis1, basis2, basisAvg,
-    prevMonth: b.prevMonth, ytd: b.ytd, notes: a.notes, ord: cmpOrderOf(s, om),
-    st: cmpStatus(ratio, a.notes.length > 0)
+    s, n: a.n, cur, b,
+    val2, ratio2,
+    val1, ratio1,
+    valAvg, ratioAvg,
+    prevMonth, ratioPrevMonth,
+    ytd, ratioYtd,
+    ratio,
+    notes: a.notes, shortMemo, allMemo, allMemoFull, ord: cmpOrderOf(s, om),
+    st
   };
 }
 function cmpInBill(station){
@@ -5897,8 +5989,11 @@ function cmpDailyAvgOf(station, ym){
 
 function updateCmpTop(){
   const h = document.querySelector('header.app-head');
-  const sticky = h && getComputedStyle(h).position === 'sticky';
-  document.documentElement.style.setProperty('--cmp-top', (sticky ? h.offsetHeight : 0) + 'px');
+  const headH = (h && getComputedStyle(h).position === 'sticky') ? h.offsetHeight : 0;
+  document.documentElement.style.setProperty('--cmp-head-h', headH + 'px');
+  const stickyTop = document.querySelector('.cmp-sticky-top');
+  const stickyH = stickyTop ? stickyTop.offsetHeight : 0;
+  document.documentElement.style.setProperty('--cmp-top', (headH + stickyH) + 'px');
 }
 window.addEventListener('resize', updateCmpTop);
 
@@ -5912,6 +6007,9 @@ function syncCompareButton(){
 }
 document.getElementById('btnComparePage').onclick = () => {
   STATE.active = 'compare'; render(); window.scrollTo({top:0});
+};
+document.getElementById('btnHome').onclick = () => {
+  STATE.active = 'overview'; render(); window.scrollTo({top:0});
 };
 
 // 이어서 하기 창: Enter = 이어서 하기
