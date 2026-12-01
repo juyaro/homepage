@@ -301,19 +301,24 @@
   html[data-theme="dark"] .notice.ok{color:#6fe39a;}
   html[data-theme="dark"] .notice.warn{color:#ffc46b;}
 
-  /* 진행 막대 (부드러운 전환) */
+  /* 진행 막대 (GPU 합성 transform 기반 60fps 스무딩) */
   .progress{height:6px; background:var(--fill); border-radius:3px; overflow:hidden; margin-top:10px; display:none;}
   .progress > div{
-    height:100%; width:0%; background:var(--blue); border-radius:3px;
-    transition:width .35s cubic-bezier(.22, 1, .36, 1);
-    will-change:width;
+    height:100%; width:100%; background:var(--blue); border-radius:3px;
+    transform-origin:left center;
+    transform:scaleX(0);
+    will-change:transform;
   }
+  #aviProgressBar{width:0%; transform:none; transition:width .18s linear;}
   .progress.show{display:block;}
   .progress-label{display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-2); margin-top:6px; font-variant-numeric:tabular-nums;}
 
-  /* 렌더링 중 타임라인 스무딩 */
+  /* 재생/렌더링 중에는 60fps rAF 보간기가 직접 제어하므로 CSS transition 충돌 방지 */
+  .is-exporting .progress > div,
   .is-exporting .playhead,
-  .is-exporting .seek-thumb{transition:left .32s linear;}
+  .is-exporting .seek-thumb{
+    transition:none !important;
+  }
 
   /* 렌더링 화질/용량 프리셋 */
   .export-quality-box{padding:10px 12px; border-radius:12px; background:var(--surface-2); margin-bottom:12px;}
@@ -432,6 +437,7 @@
   .vis-handle:hover{background:var(--orange);}
   .playhead{
     position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--red); pointer-events:none; z-index:6;
+    will-change:left;
   }
   .playhead::before{content:''; position:absolute; top:0; left:-5px; border:6px solid transparent; border-top:7px solid var(--red); border-bottom:0;}
 
@@ -446,9 +452,10 @@
   .seek-thumb{
     position:absolute; top:-6px; width:18px; height:18px; border-radius:50%;
     background:#fff; border:2px solid var(--blue); box-shadow:0 1px 4px rgba(0,0,0,.3);
-    transform:translateX(-50%); pointer-events:none; z-index:3; transition:transform .1s;
+    transform:translateX(-50%); pointer-events:none; z-index:3;
+    will-change:left, transform;
   }
-  .seek-visual:active .seek-thumb{transform:translateX(-50%) scale(1.15);}
+  .seek-visual:active .seek-thumb{transform:translateX(-50%) scale(1.12);}
   .seek-visual.disabled{opacity:.4; cursor:default;}
 
   .seg-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
@@ -2620,11 +2627,13 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     }
     srcVideo.play().then(() => {
       setPlaying(true); playbackFinished = false;
+      startPlaybackUiLoop();
       scheduleLoop();
     }).catch(() => {});
   }
   function pausePlayback(){
     srcVideo.pause(); setPlaying(false);
+    stopPlaybackUiLoop();
   }
   function togglePlay(){ if(playing) pausePlayback(); else startPlayback(); }
   playBtn.addEventListener('click', togglePlay);
@@ -2660,6 +2669,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     srcVideo.currentTime = end;
     srcVideo.pause();
     setPlaying(false);
+    stopPlaybackUiLoop();
     playbackFinished = true;
     updateTimeUI();
     drawFrame(end, {editing:true});
@@ -2699,12 +2709,49 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       updateActiveTrackers(srcVideo.currentTime);
     }
     drawFrame(undefined, {editing:true});
-    // 시간 표시는 DOM 갱신이 무거우므로 약 15회/초로 제한합니다.
-    const nowMs = performance.now();
-    if(nowMs - lastTimeUiAt > 66){ lastTimeUiAt = nowMs; updateTimeUI(); }
     scheduleLoop();
   }
   let lastTimeUiAt = 0;
+  let playbackUiRaf = null;
+  let playbackSmoothT = 0;
+  let playbackLastRawT = -1;
+  let playbackLastWall = 0;
+  function startPlaybackUiLoop(){
+    if(playbackUiRaf) return;
+    playbackLastRawT = srcVideo.currentTime || 0;
+    playbackSmoothT = playbackLastRawT;
+    playbackLastWall = performance.now();
+    const tick = (nowMs) => {
+      if(!playing || exporting){ playbackUiRaf = null; return; }
+      const rawT = srcVideo.currentTime || 0;
+      const dt = Math.min(0.06, Math.max(0, (nowMs - playbackLastWall) / 1000));
+      playbackLastWall = nowMs;
+      if(Math.abs(rawT - playbackLastRawT) > 0.25){
+        // 구간 건너뛰기/탐색 시에는 즉시 점프
+        playbackSmoothT = rawT;
+        playbackLastRawT = rawT;
+      } else {
+        if(rawT !== playbackLastRawT){
+          playbackLastRawT = rawT;
+        }
+        // 영상 클럭 사이를 60fps로 연속 보간해 10~15fps CCTV에서도 진행바가 미끄러지듯 이동
+        const predicted = playbackSmoothT + dt * (srcVideo.playbackRate || 1);
+        const alpha = 1 - Math.exp(-dt * 18);
+        playbackSmoothT = predicted + (rawT - predicted) * alpha;
+        playbackSmoothT = clampNum(playbackSmoothT, 0, duration || rawT);
+      }
+      updateSeekPositions(playbackSmoothT);
+      if(nowMs - lastTimeUiAt >= 120){
+        lastTimeUiAt = nowMs;
+        updateTimeText(rawT);
+      }
+      playbackUiRaf = requestAnimationFrame(tick);
+    };
+    playbackUiRaf = requestAnimationFrame(tick);
+  }
+  function stopPlaybackUiLoop(){
+    if(playbackUiRaf){ cancelAnimationFrame(playbackUiRaf); playbackUiRaf = null; }
+  }
   // 영상에 새 프레임이 나올 때만 그립니다. (60Hz 화면에서 24~30fps 영상을 매번 다시 그리면 같은 프레임을 중복 처리해 끊깁니다.)
   function scheduleLoop(){
     if(typeof srcVideo.requestVideoFrameCallback === 'function') srcVideo.requestVideoFrameCallback(loop);
@@ -2785,14 +2832,91 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   function firstKeptTime(){ return orderedSegments()[0]?.start ?? 0; }
   function lastKeptTime(){ return orderedSegments().at(-1)?.end ?? 0; }
 
-  function updateTimeUI(overrideTime){
+  function updateSeekPositions(overrideTime){
+    if(!duration) return;
+    const rawT = (overrideTime !== undefined && isFinite(overrideTime)) ? overrideTime : (srcVideo.currentTime || 0);
+    const posT = (videoStartOffset > 0 && rawT <= videoStartOffset + 0.005) ? 0 : clampNum(rawT, 0, duration);
+    const pct = (posT / duration * 100).toFixed(3) + '%';
+    playhead.style.left = pct;
+    seekThumb.style.left = pct;
+  }
+  let timeLabelStrong = null, timeLabelSpan = null;
+  function updateTimeText(overrideTime){
     const rawT = (overrideTime !== undefined && isFinite(overrideTime)) ? overrideTime : (srcVideo.currentTime || 0);
     const dispT = displayTimeOf(rawT);
     const dispDur = Math.max(0, duration - videoStartOffset);
-    timeLabel.innerHTML = `<strong>${fmtPrecise(dispT)}</strong><span>/ ${fmt(dispDur)}</span>`;
-    const posT = (videoStartOffset > 0 && rawT <= videoStartOffset + 0.005) ? 0 : rawT;
-    playhead.style.left = (duration ? (posT/duration*100) : 0) + '%';
-    updateSeekThumb(rawT);
+    if(!timeLabelStrong || !timeLabel.contains(timeLabelStrong)){
+      timeLabel.innerHTML = '<strong>00:00.00</strong><span>/ 00:00</span>';
+      timeLabelStrong = timeLabel.querySelector('strong');
+      timeLabelSpan = timeLabel.querySelector('span');
+    }
+    const curStr = fmtPrecise(dispT);
+    const durStr = `/ ${fmt(dispDur)}`;
+    if(timeLabelStrong.textContent !== curStr) timeLabelStrong.textContent = curStr;
+    if(timeLabelSpan.textContent !== durStr) timeLabelSpan.textContent = durStr;
+  }
+  function updateTimeUI(overrideTime){
+    const rawT = (overrideTime !== undefined && isFinite(overrideTime)) ? overrideTime : (srcVideo.currentTime || 0);
+    updateSeekPositions(rawT);
+    updateTimeText(rawT);
+  }
+
+  // 렌더링 진행바 + 타임라인 재생헤드 통합 60fps 연속 rAF 글라이드 (GPU transform scaleX)
+  let progGlideRaf = null;
+  let progTargetPct = 0;
+  let progShownPct = 0;
+  let exportSeekTargetT = -1;
+  let exportSeekShownT = -1;
+  let progGlideActive = false;
+  function renderProgressScale(pct){
+    const ratio = clampNum(pct / 100, 0, 1);
+    progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }
+  function setExportSeekTarget(t){
+    if(!isFinite(t)) return;
+    if(exportSeekShownT < 0 || Math.abs(t - exportSeekShownT) > Math.max(2, duration * 0.15)){
+      exportSeekShownT = t;
+    }
+    exportSeekTargetT = t;
+  }
+  function startProgressGlide(){
+    progGlideActive = true;
+    if(progGlideRaf) return;
+    let prevMs = performance.now();
+    const tick = (nowMs) => {
+      const dt = Math.min(0.05, Math.max(0.001, (nowMs - prevMs) / 1000));
+      prevMs = nowMs;
+      const alpha = 1 - Math.exp(-dt * 9.5);
+      if(progGlideActive){
+        if(progShownPct < progTargetPct){
+          progShownPct += (progTargetPct - progShownPct) * alpha;
+        } else if(progTargetPct > 0.5 && progTargetPct < 98.5){
+          progShownPct = Math.min(98.5, progShownPct + dt * 0.35);
+        }
+        renderProgressScale(progShownPct);
+        if(exportSeekTargetT >= 0 && exportSeekShownT >= 0){
+          exportSeekShownT += (exportSeekTargetT - exportSeekShownT) * alpha;
+          updateSeekPositions(exportSeekShownT);
+        }
+      }
+      if(progGlideActive){
+        progGlideRaf = requestAnimationFrame(tick);
+      } else {
+        progGlideRaf = null;
+      }
+    };
+    progGlideRaf = requestAnimationFrame(tick);
+  }
+  function stopProgressGlide(finalPct){
+    progGlideActive = false;
+    exportSeekTargetT = -1;
+    exportSeekShownT = -1;
+    if(progGlideRaf){ cancelAnimationFrame(progGlideRaf); progGlideRaf = null; }
+    if(finalPct !== undefined){
+      progTargetPct = finalPct;
+      progShownPct = finalPct;
+      renderProgressScale(finalPct);
+    }
   }
 
   function getSegmentAtTime(t){
@@ -3320,7 +3444,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     if(aiPerson.model) return aiPerson.model;
     if(aiPerson.loading) return aiPerson.loading;
     aiPerson.failed = false;
-    setAiStatus('AI 사람 인식 모델을 불러오는 중입니다... (최초 1회 약 7MB)', 'info');
+    setAiStatus('고속 경량 AI 사람 인식 모델을 불러오는 중입니다... (최초 1회 약 3MB)', 'info');
     setToolbarStatus('AI 모델 로딩 중', 'busy');
     aiPerson.loading = (async () => {
       try{
@@ -3332,7 +3456,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
           }
         }
         if(!window.cocoSsd) throw new Error('COCO-SSD 모듈 초기화 실패');
-        const model = await withTimeout(window.cocoSsd.load({ base: 'mobilenet_v2' }), 45000, 'AI 모델 로딩 시간 초과');
+        const model = await withTimeout(window.cocoSsd.load({ base: 'lite_mobilenet_v2' }), 45000, 'AI 모델 로딩 시간 초과');
         aiPerson.model = model;
         setAiStatus('AI 사람 인식 준비 완료 — 에스컬레이터·출입문은 무시하고 사람만 추적·모자이크합니다.', 'ok');
         toast('AI 사람 인식 모델이 준비되었습니다.', {type:'success'});
@@ -3546,20 +3670,21 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   async function runAiInferenceOnSource(source, t){
     const model = aiPerson.model || await ensureAiModelLoaded();
     if(!model) return [];
-    const maxW = exporting ? 448 : 512;
+    // 고속 경량 추론: RGB 배경 추적기가 매 프레임(100+fps) 이동 인원을 즉시 추적하므로,
+    // AI는 320~384px 단일 패스로 사람 검증·정지 보행자 보강만 가볍게 수행해 속도와 UI 부드러움을 모두 확보합니다.
+    const maxW = exporting ? 320 : 384;
     const sw = source.displayWidth || source.videoWidth || stage.width;
     const sh = source.displayHeight || source.videoHeight || stage.height;
     if(!sw || !sh) return [];
     const minScore = clampNum((Number(aiConfidence?.value) || 24) / 100, 0.12, 0.9);
 
-    // 1차: 전체 화면 추론
     const scale = sw > maxW ? (maxW / sw) : 1;
     const cw = Math.max(64, Math.round(sw * scale));
     const ch = Math.max(64, Math.round(sh * scale));
     if(aiCanvas.width !== cw) aiCanvas.width = cw;
     if(aiCanvas.height !== ch) aiCanvas.height = ch;
     aiCtx.drawImage(source, 0, 0, cw, ch);
-    const fullPreds = await model.detect(aiCanvas, 20, minScore);
+    const fullPreds = await model.detect(aiCanvas, 15, minScore);
     const sx = stage.width / cw, sy = stage.height / ch;
     const rawDets = [];
     for(const p of fullPreds){
@@ -3568,34 +3693,29 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       rawDets.push({ x: bx * sx, y: by * sy, w: bw * sx, h: bh * sy, score: p.score });
     }
 
-    // 2차: 활성 구역 확대 추론 (고속 렌더링 중에는 0.30초 간격으로 실행해 속도 향상)
-    const runCrop = !exporting || (aiPerson.lastCropT === undefined || Math.abs(t - aiPerson.lastCropT) >= 0.30);
-    const roi = runCrop ? computeMotionFocusCrop(source, sw, sh, t) : null;
-    if(runCrop) aiPerson.lastCropT = t;
-    if(roi && roi.w >= 48 && roi.h >= 48){
-      const maxCropW = exporting ? 320 : 384;
-      const rScale = roi.w > maxCropW ? (maxCropW / roi.w) : 1;
-      const rw = Math.max(48, Math.round(roi.w * rScale));
-      const rh = Math.max(48, Math.round(roi.h * rScale));
-      if(aiCropCanvas.width !== rw) aiCropCanvas.width = rw;
-      if(aiCropCanvas.height !== rh) aiCropCanvas.height = rh;
-      aiCropCtx.drawImage(source, roi.x, roi.y, roi.w, roi.h, 0, 0, rw, rh);
-      const cropPreds = await model.detect(aiCropCanvas, 20, minScore);
-      const stageScaleX = stage.width / sw, stageScaleY = stage.height / sh;
-      for(const p of cropPreds){
-        if(p.class !== 'person' || p.score < minScore) continue;
-        const [bx, by, bw, bh] = p.bbox;
-        const origX = roi.x + (bx / rScale);
-        const origY = roi.y + (by / rScale);
-        const origW = bw / rScale;
-        const origH = bh / rScale;
-        rawDets.push({
-          x: origX * stageScaleX,
-          y: origY * stageScaleY,
-          w: origW * stageScaleX,
-          h: origH * stageScaleY,
-          score: p.score
-        });
+    // 일시정지 상태에서 정밀 확인 시에만 ROI 확대 추론 1회 추가
+    if(!exporting && !playing){
+      const roi = computeMotionFocusCrop(source, sw, sh, t);
+      if(roi && roi.w >= 48 && roi.h >= 48){
+        const rScale = roi.w > 320 ? (320 / roi.w) : 1;
+        const rw = Math.max(48, Math.round(roi.w * rScale));
+        const rh = Math.max(48, Math.round(roi.h * rScale));
+        if(aiCropCanvas.width !== rw) aiCropCanvas.width = rw;
+        if(aiCropCanvas.height !== rh) aiCropCanvas.height = rh;
+        aiCropCtx.drawImage(source, roi.x, roi.y, roi.w, roi.h, 0, 0, rw, rh);
+        const cropPreds = await model.detect(aiCropCanvas, 15, minScore);
+        const stageScaleX = stage.width / sw, stageScaleY = stage.height / sh;
+        for(const p of cropPreds){
+          if(p.class !== 'person' || p.score < minScore) continue;
+          const [bx, by, bw, bh] = p.bbox;
+          rawDets.push({
+            x: (roi.x + bx / rScale) * stageScaleX,
+            y: (roi.y + by / rScale) * stageScaleY,
+            w: (bw / rScale) * stageScaleX,
+            h: (bh / rScale) * stageScaleY,
+            score: p.score
+          });
+        }
       }
     }
 
@@ -3606,7 +3726,8 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   }
 
   async function ensureAiDetectionsAt(t, frameSrc){
-    if(aiPerson.lastInferT >= 0 && Math.abs(t - aiPerson.lastInferT) < 0.15){
+    // 고속 렌더링 중에는 0.55초 간격으로 경량 AI 검증만 수행 (RGB 배경 추적기가 매 프레임 연속 추적)
+    if(aiPerson.lastInferT >= 0 && Math.abs(t - aiPerson.lastInferT) < 0.55){
       return aiTracksToRects(t);
     }
     try{
@@ -3636,7 +3757,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   }
   function getAiAutoRects(t, editing){
     if(editing){
-      if(aiPerson.lastInferT < 0 || Math.abs(t - aiPerson.lastInferT) >= 0.11){
+      if(aiPerson.lastInferT < 0 || Math.abs(t - aiPerson.lastInferT) >= (playing ? 0.35 : 0.15)){
         triggerAiPreviewDetect(t);
       }
     }
@@ -3676,12 +3797,31 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     cols: 160, rows: 90,
     bgR: null, bgG: null, bgB: null,
     prevL: null,
+    bufN: 0,
+    curR: null, curG: null, curB: null, curL: null,
+    raw: null, mov: null, er: null, mask: null, protectedMask: null,
+    visited: null, queue: null,
     lastT: -1,
     frames: 0,
     tracks: [],
     nextId: 1,
     rects: []
   };
+  function ensureMotionBuffers(n){
+    if(motion.bufN === n) return;
+    motion.bufN = n;
+    motion.curR = new Float32Array(n);
+    motion.curG = new Float32Array(n);
+    motion.curB = new Float32Array(n);
+    motion.curL = new Float32Array(n);
+    motion.raw = new Uint8Array(n);
+    motion.mov = new Uint8Array(n);
+    motion.er = new Uint8Array(n);
+    motion.mask = new Uint8Array(n);
+    motion.protectedMask = new Uint8Array(n);
+    motion.visited = new Uint8Array(n);
+    motion.queue = new Int32Array(n);
+  }
   function resetMotion(){
     motion.bgR = null; motion.bgG = null; motion.bgB = null;
     motion.prevL = null;
@@ -3734,10 +3874,8 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     const px = motionCtx.getImageData(0, 0, cols, rows).data;
     const n = cols * rows;
 
-    const curR = new Float32Array(n);
-    const curG = new Float32Array(n);
-    const curB = new Float32Array(n);
-    const curL = new Float32Array(n);
+    ensureMotionBuffers(n);
+    const curR = motion.curR, curG = motion.curG, curB = motion.curB, curL = motion.curL;
     for(let i = 0, p = 0; p < n; i += 4, p++){
       const r = px[i], g = px[i+1], b = px[i+2];
       curR[p] = r; curG[p] = g; curB[p] = b;
@@ -3749,7 +3887,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       motion.bgR = Float32Array.from(curR);
       motion.bgG = Float32Array.from(curG);
       motion.bgB = Float32Array.from(curB);
-      motion.prevL = curL;
+      motion.prevL = Float32Array.from(curL);
       motion.lastT = t;
       motion.frames = 1;
       motion.rects = [];
@@ -3757,8 +3895,8 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     }
 
     const bgR = motion.bgR, bgG = motion.bgG, bgB = motion.bgB, prevL = motion.prevL;
-    const raw = new Uint8Array(n);
-    const mov = new Uint8Array(n);
+    const raw = motion.raw, mov = motion.mov;
+    raw.fill(0); mov.fill(0);
     let fgCount = 0;
     const thrRgb = S.thr;
     const thrPrev = S.thr * 0.90;
@@ -3781,7 +3919,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       motion.bgR = Float32Array.from(curR);
       motion.bgG = Float32Array.from(curG);
       motion.bgB = Float32Array.from(curB);
-      motion.prevL = curL;
+      motion.prevL = Float32Array.from(curL);
       motion.lastT = t;
       motion.frames++;
       motion.rects = tracksToRects(t, S);
@@ -3799,7 +3937,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     });
 
     // 1) 에스컬레이터 계단 줄무늬(1픽셀 높이 가로 잔물결) 및 고립 잡음 제거
-    const er = new Uint8Array(n);
+    const er = motion.er; er.fill(0);
     for(let y = 1; y < rows - 1; y++){
       for(let x = 1; x < cols - 1; x++){
         const i = y*cols + x;
@@ -3812,7 +3950,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     }
 
     // 2) 사람 신체의 머리·몸통·다리를 하나로 연결하는 수직 중심 팽창
-    const mask = new Uint8Array(n);
+    const mask = motion.mask; mask.fill(0);
     for(let y = 0; y < rows; y++){
       for(let x = 0; x < cols; x++){
         if(!er[y*cols+x]) continue;
@@ -3829,7 +3967,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     }
 
     // 3) 배경 모델 보호 갱신 (전경 마스크 및 추적 영역 내부는 배경 흡수 동결)
-    const protectedMask = new Uint8Array(n);
+    const protectedMask = motion.protectedMask; protectedMask.fill(0);
     for(const tr of motion.tracks){
       const px0 = clampNum(Math.floor(tr.x / sx) - 2, 0, cols - 1);
       const px1 = clampNum(Math.ceil((tr.x + tr.w) / sx) + 2, 0, cols - 1);
@@ -3846,7 +3984,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       bgG[p] += (curG[p] - bgG[p]) * bgAlpha;
       bgB[p] += (curB[p] - bgB[p]) * bgAlpha;
     }
-    motion.prevL = curL;
+    motion.prevL.set(curL);
     motion.lastT = t;
     motion.frames++;
 
@@ -3899,8 +4037,8 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
 
   function connectedComponents(mask, cols, rows, core, movArr, curL, bgR, bgG, bgB){
     const n = cols * rows;
-    const visited = new Uint8Array(n);
-    const queue = new Int32Array(n);
+    const visited = motion.visited; visited.fill(0);
+    const queue = motion.queue;
     const blobs = [];
     for(let s = 0; s < n; s++){
       if(!mask[s] || visited[s]) continue;
@@ -5145,17 +5283,31 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     progressWrap.classList.add('show');
     progressLabel.hidden = false;
     const clamped = clampNum(pct, 0, 100);
-    // 뒤로 튀지 않도록 단조 증가 보정 (0으로 초기화할 때만 허용)
     lastProgressPct = clamped === 0 ? 0 : Math.max(lastProgressPct, clamped);
-    progressBar.style.width = lastProgressPct.toFixed(1) + '%';
-    $('progressPct').textContent = `${Math.round(lastProgressPct)}%`;
-    if(text) $('progressText').textContent = text;
+    progTargetPct = lastProgressPct;
+    if(clamped === 0){
+      progShownPct = 0;
+      renderProgressScale(0);
+    } else if(clamped >= 100){
+      progShownPct = 100;
+      renderProgressScale(100);
+    } else {
+      startProgressGlide();
+    }
+    const pctStr = `${Math.round(lastProgressPct)}%`;
+    const pctEl = $('progressPct');
+    if(pctEl.textContent !== pctStr) pctEl.textContent = pctStr;
+    if(text){
+      const txtEl = $('progressText');
+      if(txtEl.textContent !== text) txtEl.textContent = text;
+    }
   }
   function hideExportProgress(){
+    stopProgressGlide(0);
     progressWrap.classList.remove('show');
     progressLabel.hidden = true;
     lastProgressPct = 0;
-    progressBar.style.width = '0%';
+    renderProgressScale(0);
   }
   // 렌더링 화질 · 용량 프리셋
   const EXPORT_QUALITY_KEY = 'cctvExportQuality';
@@ -5777,6 +5929,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     let encodedFrames = 0;
     let elapsedSegDur = 0;
     let lastUiAt = 0;
+    let lastPaintYieldAt = performance.now();
 
     try{
       for(const seg of orderedSegs){
@@ -5850,15 +6003,23 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
                 }
                 if(exportCancelRequested) throw new Error('EXPORT_CANCELLED');
                 const nowMs = performance.now();
-                if(nowMs - lastUiAt > 500){
+                setExportSeekTarget(srcT);
+                const doneSec = elapsedSegDur + Math.max(0, srcT - seg.start);
+                const p = clampNum(doneSec / totalDur, 0, 0.99);
+                progTargetPct = Math.max(lastProgressPct, p * 100);
+                lastProgressPct = progTargetPct;
+                if(!progGlideActive && progTargetPct > 0) startProgressGlide();
+                if(nowMs - lastUiAt >= 220){
                   lastUiAt = nowMs;
-                  const doneSec = elapsedSegDur + Math.max(0, srcT - seg.start);
-                  const p = clampNum(doneSec / totalDur, 0, 0.99);
                   const wallSec = Math.max(0.05, (nowMs - started) / 1000);
                   const speed = doneSec / wallSec;
                   const remain = p > 0.03 ? wallSec * (1 - p) / p : null;
                   setExportProgress(p * 100, `고속 렌더링 · ${fmt(doneSec)} / ${fmt(totalDur)}${remain != null ? ` · 약 ${Math.ceil(remain)}초 남음` : ''} (${speed.toFixed(1)}x)`);
-                  updateTimeUI(srcT);
+                  updateTimeText(srcT);
+                }
+                if(nowMs - lastPaintYieldAt >= 28){
+                  lastPaintYieldAt = nowMs;
+                  await new Promise(r => requestAnimationFrame(r));
                 }
               } finally {
                 activeFrameSource = null;
@@ -6025,12 +6186,13 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
         await new Promise(requestAnimationFrame);
         await playSegment(seg, (t) => {
           const nowMs = performance.now();
-          if(nowMs - lastFallbackUiAt < 300) return;
+          setExportSeekTarget(t);
+          const p = clampNum((elapsed + (t-seg.start))/totalDur, 0, 0.99);
+          if(nowMs - lastFallbackUiAt < 180) return;
           lastFallbackUiAt = nowMs;
-          const p = (elapsed + (t-seg.start))/totalDur;
           const remain = p > 0.03 ? ((nowMs-started)/1000) * (1-p)/p : null;
           setExportProgress(p*100, `실시간 렌더링 · ${fmt(elapsed + (t-seg.start))} / ${fmt(totalDur)}${remain != null ? ` · 약 ${Math.ceil(remain)}초 남음` : ''}`);
-          updateTimeUI();
+          updateTimeText(t);
         });
         elapsed += (seg.end - seg.start);
       }
