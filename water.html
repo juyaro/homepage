@@ -768,7 +768,7 @@ button.st-btn.active{border-color:currentColor;box-shadow:0 0 0 2px color-mix(in
 
 <main id="main"></main>
 
-<div class="foot-note">청구서 PDF에서 자동 추출된 값은 검토 후 저장됩니다 · 작업 내용은 이 브라우저에 자동 저장됩니다 · 최초 1~6월 데이터는 제공된 청구내역 엑셀 기준입니다</div>
+<div class="foot-note">청구서 PDF에서 자동 추출된 값은 검토 후 저장됩니다 · 작업 내용은 이 브라우저에 자동 저장됩니다</div>
 
 <!-- 이전 작업 이어하기 -->
 <div class="resume-backdrop" id="resumeModal" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
@@ -922,7 +922,7 @@ const safeStorage = {
   let authed = false;
   try { authed = sessionStorage.getItem('water-dashboard-auth') === '1'; } catch (e) {}
   if (authed) unlock();
-  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => { if (document.body.classList.contains('auth-locked')) e.preventDefault(); });
   document.addEventListener('selectstart', e => {
     if (document.body.classList.contains('auth-locked') && !allowTextTarget(e.target)) e.preventDefault();
   });
@@ -1096,9 +1096,10 @@ function fmtPeriod(r){
   return s + ' ~ ' + e;
 }
 function monthSummary(rows){
-  const s = {usage:0, water:0, sewer:0, levy:0, total:0, stationsBilled:0, count: rows.length};
+  const s = {usage:0, adj_usage:0, water:0, sewer:0, levy:0, total:0, stationsBilled:0, count: rows.length};
   rows.forEach(r=>{
     s.usage += r.usage||0;
+    s.adj_usage += (r.adj_usage != null ? r.adj_usage : r.usage) || 0;
     s.water += r.water||0;
     s.sewer += r.sewer||0;
     s.levy  += r.levy||0;
@@ -1230,18 +1231,9 @@ function ytdKpis(){
   };
 }
 
-// 종합 현황 전용 원래 일평균: 청구된 행의 사용량 합계를 평균 청구일수로 나눈 값
+// 종합 현황 일평균: 월별 탭('계' 행)과 동일하게 청구 역사별 1일평균 합산 기준 사용
 function overviewDailyAvg(rows){
-  const billedRows = (rows || []).filter(r => (r.total || 0) > 0);
-  if(!billedRows.length) return 0;
-  let usageSum = 0, daySum = 0, dayCount = 0;
-  billedRows.forEach(r => {
-    usageSum += Number(r.usage || 0);
-    const d = daysBetweenDates(r.start, r.end);
-    if(d > 0){ daySum += d; dayCount++; }
-  });
-  const avgDays = dayCount ? daySum / dayCount : 0;
-  return avgDays ? usageSum / avgDays : 0;
+  return totalDailyAvg(rows);
 }
 
 function prevYearRows(month){
@@ -1423,11 +1415,19 @@ function render(){
     main.innerHTML = overviewHTML();
     setTimeout(renderOverviewCharts, 0);
   } else {
+    const prevScrollEl = main.querySelector('.month-table-scroll');
+    const prevTableScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+    const prevTableScrollLeft = prevScrollEl ? prevScrollEl.scrollLeft : 0;
     subtitle.textContent = STATE.active + ' 청구 현황';
     document.title = `${STATE.active} 청구 현황 · 상·하수도요금 관리`;
     const rows = STATE.months[STATE.active] || [];
     applyMemoNotes(STATE.active, rows);
     main.innerHTML = monthHTML(STATE.active, rows);
+    const nextScrollEl = main.querySelector('.month-table-scroll');
+    if(nextScrollEl && prevTableScrollTop){
+      nextScrollEl.scrollTop = prevTableScrollTop;
+      nextScrollEl.scrollLeft = prevTableScrollLeft;
+    }
     setTimeout(()=>renderMonthChart(STATE.active, rows), 0);
     bindMonthExport(STATE.active);
     bindMonthToolbar();
@@ -1435,6 +1435,7 @@ function render(){
     // Bind event listeners for real-time saving of the note fields
     main.querySelectorAll('input.active-note-edit').forEach(inp => {
       inp.addEventListener('change', e => {
+        if(yearIsReadOnly()) return;
         const m = e.target.dataset.month;
         const custId = e.target.dataset.custId;
         const val = e.target.value;
@@ -1456,6 +1457,7 @@ function render(){
     // Bind event listeners for real-time saving and auto-calculation of all editable cells
     main.querySelectorAll('input.active-cell-edit').forEach(inp => {
       inp.addEventListener('change', e => {
+        if(yearIsReadOnly()) return;
         const m = e.target.dataset.month;
         const custId = e.target.dataset.custId;
         const field = e.target.dataset.field;
@@ -1490,6 +1492,7 @@ function render(){
         }
       });
       inp.addEventListener('paste', e => {
+        if(yearIsReadOnly()){ e.preventDefault(); return; }
         const clip = e.clipboardData ? e.clipboardData.getData('text') : '';
         const values = clip.split(/\r?\n/).map(line => line.split('\t')[0].trim()).filter(v => v !== '');
         if(values.length <= 1) return;
@@ -2108,9 +2111,8 @@ function renderOverviewCharts(forceSvg){
     drawSvgBars('chartGrowth', growthRows, 'pct', 'name', c.coral, '%');
   }
 
-  const latestAll = STATE.months[latestMonth] || [];
-  if(!latestAll.some(r => (r.daily_avg || 0) > 0)) chartEmpty('chartTop', '사용기간이 인식된 역사가 없어 일평균을 계산할 수 없어요.');
-  if(!latestAll.some(r => (r.prev_usage || 0) > 0)) chartEmpty('chartGrowth', '전월(또는 전년도) 자료가 있으면 증가율을 보여 드려요.');
+  if(!ytdTopStations().length) chartEmpty('chartTop', '사용기간이 인식된 역사가 없어 일평균을 계산할 수 없어요.');
+  if(!ytdGrowthStations().length) chartEmpty('chartGrowth', '전년도 자료를 불러오면 전년 동기 대비 증가율을 보여 드려요.');
 }
 
 function baseLineOpts(yLabel, showLegend = false){
@@ -2206,7 +2208,7 @@ function monthHTML(month, rows){
 
   <div class="panel month-table-panel">
     <div class="panel-head">
-      <div><h3>${month} 청구 내역</h3><p>셀을 클릭해 바로 수정하세요 · Enter/↓ 다음 행, Shift+Enter/↑ 이전 행 · 여러 줄 붙여넣기 지원</p></div>
+      <div><h3>${month} 청구 내역</h3><p>${yearIsReadOnly() ? '과년도 조회 전용 모드입니다 (수정 불가)' : '셀을 클릭해 바로 수정하세요 · Enter/↓ 다음 행, Shift+Enter/↑ 이전 행 · 여러 줄 붙여넣기 지원'}</p></div>
       <button class="btn tinted small" id="btnExportMonth">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
         이 월 엑셀 다운로드
@@ -2259,7 +2261,7 @@ function monthHTML(month, rows){
         <tbody>
           <tr class="total-row">
             <td class="center" colspan="3">계</td>
-            <td>${ton(s.usage)}</td><td>${ton(s.usage)}</td>
+            <td>${ton(s.usage)}</td><td>${ton(s.adj_usage)}</td>
             <td colspan="2"></td>
             <td>${won(s.water)}</td><td>${won(s.sewer)}</td><td>${won(s.levy)}</td><td>${won(s.total)}</td>
             <td>${dailyAvgMean.toFixed(1)}</td>
@@ -2378,27 +2380,28 @@ function rowHTML(r, idx, month){
   const prevYearRow = findPrevYearRow(month, r.cust_id);
   const prevYearUsage = prevYearRow ? ensureDailyAvg(prevYearRow) : 0;
 
+  const roAttr = yearIsReadOnly() ? ' disabled' : '';
   const issues = rowIssues(r);
   const search = `${r.name || ''} ${r.cust_id || ''} ${fmtCustId(r.cust_id)}`.toLowerCase().replace(/"/g, '');
   return `<tr data-search="${escHtml(search)}"${issues.length ? ` class="is-warn" title="${escHtml(issues.join(' · '))}"` : ''}>
     <td class="center">${r.seq}</td>
     <td class="center">${fmtCustId(r.cust_id)}</td>
     <td class="txt" title="${escHtml(r.name || '')} (클릭해 상세 추이 보기)"><button type="button" class="station-link" data-station-name="${escHtml(r.name || '')}" data-cust-id="${escHtml(r.cust_id || '')}">${escHtml(r.name || '')}</button>${r.pdfPageImage ? `<button type="button" class="bill-img-btn" data-bill-month="${escHtml(month)}" data-bill-cust="${escHtml(r.cust_id || '')}" title="청구서 원본 이미지 미리보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg></button>` : ''}${issues.length ? ` <span class="badge warn" title="${escHtml(issues.join(' · '))}">확인</span>` : ''}</td>
-    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="usage" type="text" value="${ton(r.usage)}" style="text-align:right; width:70px;"></td>
-    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="adj_usage" type="text" value="${ton(r.adj_usage)}" style="text-align:right; width:70px;"></td>
-    <td class="center"><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="start" type="text" value="${startDisp}" style="text-align:center; width:65px;" placeholder="MM.DD"></td>
-    <td class="center"><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="end" type="text" value="${endDisp}" style="text-align:center; width:65px;" placeholder="MM.DD"></td>
-    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="water" type="text" value="${won(r.water)}" style="text-align:right; width:100px;"></td>
-    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="sewer" type="text" value="${won(r.sewer)}" style="text-align:right; width:100px;"></td>
-    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="levy" type="text" value="${won(r.levy)}" style="text-align:right; width:90px;"></td>
+    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="usage" type="text" value="${ton(r.usage)}" style="text-align:right; width:70px;"${roAttr}></td>
+    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="adj_usage" type="text" value="${ton(r.adj_usage)}" style="text-align:right; width:70px;"${roAttr}></td>
+    <td class="center"><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="start" type="text" value="${startDisp}" style="text-align:center; width:65px;" placeholder="MM.DD"${roAttr}></td>
+    <td class="center"><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="end" type="text" value="${endDisp}" style="text-align:center; width:65px;" placeholder="MM.DD"${roAttr}></td>
+    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="water" type="text" value="${won(r.water)}" style="text-align:right; width:100px;"${roAttr}></td>
+    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="sewer" type="text" value="${won(r.sewer)}" style="text-align:right; width:100px;"${roAttr}></td>
+    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="levy" type="text" value="${won(r.levy)}" style="text-align:right; width:90px;"${roAttr}></td>
     <td style="font-weight:700;">${won(r.total)}</td>
     <td>${r.daily_avg ? r.daily_avg.toFixed(1) : '0.0'}</td>
-    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="prev_usage" type="text" value="${r.prev_usage ? r.prev_usage.toFixed(1) : '0.0'}" style="text-align:right; width:70px;"></td>
+    <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="prev_usage" type="text" value="${r.prev_usage ? r.prev_usage.toFixed(1) : '0.0'}" style="text-align:right; width:70px;"${roAttr}></td>
     <td class="center">${deltaBadge}</td>
     <td>${prevYearUsage ? prevYearUsage.toFixed(1) : ''}</td>
     <td class="center">${yoyBadge(r.daily_avg, prevYearUsage)}</td>
     <td class="note" style="padding: 2px 6px;">
-      <input class="cell-edit active-note-edit" data-month="${month}" data-cust-id="${r.cust_id}" type="text" title="${escHtml((memoInfo(r, month) || {}).full || '')}" value="${(r.note||'').replace(/"/g,'&quot;')}" style="border: 1px solid transparent; width: 100%; box-sizing: border-box; font-family: inherit; font-size: inherit; background: transparent; padding: 6px;" placeholder="내용 입력...">
+      <input class="cell-edit active-note-edit" data-month="${month}" data-cust-id="${r.cust_id}" type="text" title="${escHtml((memoInfo(r, month) || {}).full || '')}" value="${(r.note||'').replace(/"/g,'&quot;')}" style="border: 1px solid transparent; width: 100%; box-sizing: border-box; font-family: inherit; font-size: inherit; background: transparent; padding: 6px;" placeholder="${yearIsReadOnly() ? '' : '내용 입력...'}"${roAttr}>
     </td>
   </tr>`;
 }
@@ -2518,16 +2521,32 @@ function monthSheetAOA(month, rows){
   const sorted = rows.slice().sort((a,b)=>a.seq-b.seq);
   const dailyAvgMean = totalDailyAvg(rows);
   const prevDailyAvgMean = prevTotalDailyAvg(rows, month);
+  const prevYearSum = prevYearSummary(month);
+  const prevYearDailyAvgMean = prevYearSum ? totalDailyAvg(prevYearRows(month)) : 0;
   const header1 = [`${month.replace('월','')}월 상·하수도료 및 물이용부담금 청구내역`];
-  const header2 = ['연번','고객번호','고객명','사용량(ton)','조정량(ton)','시작일','종료일','상수도','하수도','물이용부담금','계','1일평균사용량(ton/일)','전월일평균(ton/일)','전월대비증감','비고'];
-  const totalRow = ['계','','',s.usage,s.usage,'','',s.water,s.sewer,s.levy,s.total,Number(dailyAvgMean.toFixed(1)),prevDailyAvgMean ? Number(prevDailyAvgMean.toFixed(1)) : '',prevDailyAvgMean ? Number((dailyAvgMean / prevDailyAvgMean - 1).toFixed(4)) : '',''];
-  const dataRows = sorted.map(r=>[
-    r.seq, fmtCustId(r.cust_id), r.name, r.usage, r.adj_usage, r.start||'', r.end||'',
-    r.water, r.sewer, r.levy, r.total, r.daily_avg ? Number(r.daily_avg.toFixed(1)) : 0,
-    r.prev_usage ? Number(r.prev_usage.toFixed(1)) : 0,
-    r.mom_ratio!==null&&r.mom_ratio!==undefined?Number((r.mom_ratio - 1).toFixed(4)):'',
-    r.note||''
-  ]);
+  const header2 = ['연번','고객번호','고객명','사용량(ton)','조정량(ton)','시작일','종료일','상수도','하수도','물이용부담금','계','1일평균사용량(ton/일)','전월일평균(ton/일)','전월대비증감','전년일평균(ton/일)','전년대비증감','비고'];
+  const totalRow = [
+    '계','','',s.usage,s.adj_usage,'','',s.water,s.sewer,s.levy,s.total,
+    Number(dailyAvgMean.toFixed(1)),
+    prevDailyAvgMean ? Number(prevDailyAvgMean.toFixed(1)) : '',
+    prevDailyAvgMean ? Number((dailyAvgMean / prevDailyAvgMean - 1).toFixed(4)) : '',
+    prevYearDailyAvgMean ? Number(prevYearDailyAvgMean.toFixed(1)) : '',
+    prevYearDailyAvgMean ? Number((dailyAvgMean / prevYearDailyAvgMean - 1).toFixed(4)) : '',
+    ''
+  ];
+  const dataRows = sorted.map(r=>{
+    const prevYearRow = findPrevYearRow(month, r.cust_id);
+    const pyAvg = prevYearRow ? ensureDailyAvg(prevYearRow) : 0;
+    return [
+      r.seq, fmtCustId(r.cust_id), r.name, r.usage, r.adj_usage, r.start||'', r.end||'',
+      r.water, r.sewer, r.levy, r.total, r.daily_avg ? Number(r.daily_avg.toFixed(1)) : 0,
+      r.prev_usage ? Number(r.prev_usage.toFixed(1)) : 0,
+      r.mom_ratio!==null&&r.mom_ratio!==undefined?Number((r.mom_ratio - 1).toFixed(4)):'',
+      pyAvg ? Number(pyAvg.toFixed(1)) : '',
+      pyAvg ? Number(((r.daily_avg || 0) / pyAvg - 1).toFixed(4)) : '',
+      r.note||''
+    ];
+  });
   return [header1, [], header2, totalRow, ...dataRows];
 }
 
@@ -2642,6 +2661,9 @@ function buildTotalSheetAOA(){
 
 
 async function generateAndDownloadExcel(filename, sheets) {
+  if (typeof ExcelJS === 'undefined') {
+    throw new Error('엑셀 생성 라이브러리(ExcelJS)가 아직 로드되지 않았습니다. 잠시 후 다시 시도해 주세요.');
+  }
   const workbook = new ExcelJS.Workbook();
   
   function normalizeExcelImageData(imageData) {
@@ -2825,7 +2847,7 @@ async function generateAndDownloadExcel(filename, sheets) {
       const headerAlign = { vertical: 'middle', horizontal: 'center', wrapText: true };
       
       headerRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-        if (colNumber <= 15) {
+        if (colNumber <= 17) {
           cell.fill = headerFill;
           cell.font = headerFont;
           cell.alignment = headerAlign;
@@ -2845,7 +2867,7 @@ async function generateAndDownloadExcel(filename, sheets) {
       };
       
       totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-        if (colNumber <= 15) {
+        if (colNumber <= 17) {
           cell.fill = totalFill;
           cell.font = totalFont;
           cell.border = doubleBottomBorder;
@@ -2855,9 +2877,9 @@ async function generateAndDownloadExcel(filename, sheets) {
             cell.alignment = { vertical: 'middle', horizontal: 'center' };
           } else {
             cell.alignment = { vertical: 'middle', horizontal: 'right' };
-            if (colNumber === 12 || colNumber === 13) {
+            if (colNumber === 12 || colNumber === 13 || colNumber === 15) {
               cell.numFmt = '#,##0.0';
-            } else if (colNumber === 14) {
+            } else if (colNumber === 14 || colNumber === 16) {
               cell.numFmt = '+0.0%;-0.0%;0.0%';
             } else {
               cell.numFmt = '#,##0';
@@ -2871,18 +2893,18 @@ async function generateAndDownloadExcel(filename, sheets) {
         if (rowNumber >= 5) {
           row.height = 20;
           row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-            if (colNumber <= 15) {
+            if (colNumber <= 17) {
               cell.font = dataFont;
               cell.border = thinBorder;
               if (colNumber === 1 || colNumber === 2 || colNumber === 6 || colNumber === 7) {
                 cell.alignment = { vertical: 'middle', horizontal: 'center' };
-              } else if (colNumber === 3 || colNumber === 15) {
+              } else if (colNumber === 3 || colNumber === 17) {
                 cell.alignment = { vertical: 'middle', horizontal: 'left' };
               } else {
                 cell.alignment = { vertical: 'middle', horizontal: 'right' };
-                if (colNumber === 12 || colNumber === 13) {
+                if (colNumber === 12 || colNumber === 13 || colNumber === 15) {
                   cell.numFmt = '#,##0.0';
-                } else if (colNumber === 14) {
+                } else if (colNumber === 14 || colNumber === 16) {
                   cell.numFmt = '+0.0%;-0.0%;0.0%';
                 } else {
                   cell.numFmt = '#,##0';
@@ -2893,7 +2915,7 @@ async function generateAndDownloadExcel(filename, sheets) {
         }
       });
       
-      const colWidths = [5, 14, 20, 10, 10, 11, 11, 12, 12, 12, 13, 12, 11, 11, 32];
+      const colWidths = [5, 14, 20, 10, 10, 11, 11, 12, 12, 12, 13, 12, 11, 11, 11, 11, 32];
       colWidths.forEach((w, idx) => {
         ws.getColumn(idx + 1).width = w;
       });
@@ -4834,12 +4856,7 @@ function recalcMonthComparisons(){
           r.adj_usage = inferred;
         }
       }
-      if(id.startsWith('253022') &&
-         r.water === 926160 && r.sewer === 532200 && r.levy === 70690 && r.total === 1529050 &&
-         r.usage === 410 && r.adj_usage === 410){
-        r.usage = 420;
-        r.adj_usage = 420;
-      }
+
       if(id === '498207100'){
         const inferredEvenUsage = inferNaengjeongEvenUsageFromFees(r.water, r.sewer, r.levy, r.total);
         if(inferredEvenUsage !== null){
@@ -4853,34 +4870,30 @@ function recalcMonthComparisons(){
 
   const bimonthlyCompareIds = new Set(['421395100', '498207100', '180320100', '180103100']);
 
-  STATE.order.forEach((m, idx) => {
+  STATE.order.forEach(m => {
     const currentRows = STATE.months[m] || [];
-    if (idx === 0) {
-      currentRows.forEach(cr => {
-        const id = String(cr.cust_id || '').replace(/\D/g, '');
-        const fallbackPrevMonth = bimonthlyCompareIds.has(id) ? '11월' : '12월';
-        const pr = findPrevYearRow(fallbackPrevMonth, cr.cust_id);
-        cr.prev_usage = pr ? ensureDailyAvg(pr) : 0;
-        cr.mom_ratio = cr.prev_usage > 0 ? (cr.daily_avg || 0) / cr.prev_usage : 1;
-      });
-      return;
-    }
+    const mNum = monthNumberFromKey(m);
     currentRows.forEach(cr => {
       const id = String(cr.cust_id || '').replace(/\D/g, '');
-      const compareIdx = bimonthlyCompareIds.has(id) ? idx - 2 : idx - 1;
-      if(compareIdx < 0){
-        const fallbackPrevMonth = compareIdx === -1 ? '12월' : '11월';
-        const pr = findPrevYearRow(fallbackPrevMonth, cr.cust_id);
-        cr.prev_usage = pr ? ensureDailyAvg(pr) : 0;
-        cr.mom_ratio = cr.prev_usage > 0 ? (cr.daily_avg || 0) / cr.prev_usage : 1;
-        return;
+      const step = bimonthlyCompareIds.has(id) ? 2 : 1;
+      let pr = null;
+      if (mNum) {
+        const targetNum = mNum - step;
+        if (targetNum >= 1) {
+          const prevM = findMonthKeyByNumber(targetNum);
+          const prevRows = prevM ? (STATE.months[prevM] || []) : [];
+          pr = prevRows.find(p => normalizeCustId(p.cust_id) === normalizeCustId(cr.cust_id)) || null;
+        } else {
+          const fallbackPrevMonth = `${12 + targetNum}월`;
+          pr = findPrevYearRow(fallbackPrevMonth, cr.cust_id);
+        }
       }
-      const prevM = STATE.order[compareIdx];
-      const prevRows = STATE.months[prevM] || [];
-      const pr = prevRows.find(p => normalizeCustId(p.cust_id) === normalizeCustId(cr.cust_id));
       if (pr) {
         cr.prev_usage = ensureDailyAvg(pr);
-        cr.mom_ratio = cr.prev_usage > 0 ? (cr.daily_avg || 0) / cr.prev_usage : 1;
+        cr.mom_ratio = cr.prev_usage > 0 ? (cr.daily_avg || 0) / cr.prev_usage : null;
+      } else {
+        cr.prev_usage = 0;
+        cr.mom_ratio = null;
       }
     });
   });
@@ -5138,6 +5151,9 @@ function parsePrevYearWorkbook(workbook, fileName){
         note: String(cell(raw, map.note) || '').trim(),
         contact: (STATE.stations[custId] || {}).contact || ''
       };
+      if(row.start && row.end && /^\d{4}-\d{2}-\d{2}$/.test(row.start) && /^\d{4}-\d{2}-\d{2}$/.test(row.end) && row.start > row.end){
+        row.start = `${Number(row.start.slice(0, 4)) - 1}${row.start.slice(4)}`;
+      }
       row.daily_avg = calcExcelDailyAvg(row);
       if(!row.daily_avg) ensureDailyAvg(row);
       rows.push(row);
@@ -5563,7 +5579,7 @@ function parseDailyWorkbook(wb){
 function cmpDailyOf(r){
   if(r.daily_avg > 0) return r.daily_avg;
   if(r.usage > 0 && r.start && r.end){
-    const days = (new Date(r.end) - new Date(r.start)) / 86400000;
+    const days = daysBetweenDates(r.start, r.end);
     if(days > 0) return r.usage / days;
   }
   return null;
@@ -6347,6 +6363,8 @@ function openStationModal(name, custId){
         },
         options: baseLineOpts('일평균 (ton/일)', hasPrev)
       });
+    } else {
+      chartEmpty('chartStationDetail', '차트 라이브러리를 불러오지 못해 아래 표로 확인해 주세요.');
     }
   }, 0);
 }
