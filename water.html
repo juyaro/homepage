@@ -589,8 +589,13 @@ body.secure-view .kpi-card *{-webkit-user-select:text;user-select:text;}
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
 }
 @media print{
-  header.app-head,.foot-note,.toolbar,.toast-stack{display:none;}
-  body{background:#fff;}
+  header.app-head,.foot-note,.toolbar,.toast-stack,.cmp-sticky-top .cmp-group,.sheet-backdrop,.resume-backdrop{display:none !important;}
+  body{background:#fff;color:#000;}
+  main{padding:0;max-width:none;}
+  .panel,.kpi-card,.cmp-group{box-shadow:none !important;border-color:#d1d5db !important;break-inside:avoid;}
+  .month-table-scroll,.table-scroll{max-height:none !important;overflow:visible !important;border:0;}
+  .cmp-sticky-top{position:static !important;padding:0;margin:0;}
+  .cmp-table thead th,table.data thead th{position:static !important;}
 }
 
 /* ---- 역별 사용량 점검 탭 (iOS 스타일 그룹 목록) ---- */
@@ -623,7 +628,32 @@ body.secure-view .kpi-card *{-webkit-user-select:text;user-select:text;}
 .st.memo{background:var(--orange-soft);color:var(--orange);}
 .st.watch,.st.none{background:var(--gray-soft);color:var(--text-2);}
 .st.ok{background:var(--green-soft);color:var(--green);}
+button.st-btn{appearance:none;border:1.5px solid transparent;cursor:pointer;font:inherit;font-size:12px;font-weight:600;transition:transform .12s var(--ease), box-shadow .15s, border-color .15s, opacity .15s;}
+button.st-btn:hover{filter:brightness(.96);}
+button.st-btn:active{transform:scale(.96);}
+button.st-btn.active{border-color:currentColor;box-shadow:0 0 0 2px color-mix(in srgb, currentColor 22%, transparent);}
+.cmp-chips{align-items:center;}
+.cmp-chips .cmp-search{height:28px;border:1px solid var(--line);border-radius:980px;background:var(--surface-2);color:var(--text);padding:0 12px;font-size:12.5px;width:155px;outline:none;transition:border-color .15s, box-shadow .15s;}
+.cmp-chips .cmp-search:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft);}
+.cmp-chips .cmp-filter-cnt{font-size:12px;color:var(--text-2);}
 .cmp-sort{margin-left:auto;font:inherit;font-size:13px;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px 8px;outline:none;}
+.cmp-table tbody tr.is-hidden{display:none;}
+.station-link{appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0;cursor:pointer;text-align:left;text-decoration:none;border-bottom:1px dashed transparent;transition:color .15s, border-color .15s;}
+.station-link:hover{color:var(--accent);border-bottom-color:var(--accent);}
+.bill-img-btn{appearance:none;border:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 5px;margin-left:4px;cursor:pointer;display:inline-flex;align-items:center;vertical-align:middle;font-size:11px;line-height:1.4;transition:background .15s, color .15s;}
+.bill-img-btn:hover{background:var(--accent);color:#fff;}
+.bill-img-btn svg{width:12px;height:12px;}
+.st-modal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px;}
+.st-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.st-stat .k{font-size:11.5px;color:var(--text-2);}
+.st-stat .v{font-size:20px;font-weight:700;margin-top:3px;letter-spacing:-.02em;}
+.st-stat .v small{font-size:12px;font-weight:500;color:var(--text-2);margin-left:3px;}
+.st-memo-list{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-2);font-size:12.5px;line-height:1.55;}
+.st-memo-item{padding:4px 0;border-bottom:1px solid var(--line);}
+.st-memo-item:last-child{border-bottom:0;}
+.st-memo-item b{color:var(--accent);margin-right:6px;font-weight:600;}
+.bill-img-view{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:10px;border:1px solid var(--line);background:#fff;}
+@media (max-width:640px){.st-modal-grid{grid-template-columns:1fr;}}
 .memo-sum{margin-top:3px;padding:0 6px;font-size:11.5px;line-height:1.4;color:var(--accent);cursor:help;}
 .kpi-sub{margin-top:6px;font-size:12px;color:var(--text-2);}
 .cmp-basis{display:block;font-size:11px;color:var(--text-2);margin-top:2px;}
@@ -812,6 +842,41 @@ body.secure-view .kpi-card *{-webkit-user-select:text;user-select:text;}
         <button class="btn primary" id="btnSaveReview">이 월 데이터로 저장</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Station Detail Modal -->
+<div class="sheet-backdrop" id="stationModal" role="dialog" aria-modal="true" aria-labelledby="stationModalTitle">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <div>
+        <h3 id="stationModalTitle">역사 상세 현황</h3>
+        <p id="stationModalSub"></p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn tinted small" id="btnStationBillImg" style="display:none;">청구서 원본 보기</button>
+        <button class="btn icon ghost" id="btnCloseStationModal" aria-label="닫기" title="닫기 (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-body" id="stationModalBody"></div>
+  </div>
+</div>
+
+<!-- Bill Image Preview Modal -->
+<div class="sheet-backdrop" id="billImgModal" role="dialog" aria-modal="true" aria-labelledby="billImgTitle">
+  <div class="sheet wide" style="max-width:860px;">
+    <div class="sheet-head">
+      <div>
+        <h3 id="billImgTitle">청구서 원본 미리보기</h3>
+        <p id="billImgSub"></p>
+      </div>
+      <button class="btn icon ghost" id="btnCloseBillImgModal" aria-label="닫기" title="닫기 (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="billImgBody" style="padding-bottom:20px;"></div>
   </div>
 </div>
 
@@ -1349,6 +1414,7 @@ function render(){
     subtitle.textContent = '역별 일일 사용량 점검';
     document.title = '역별 사용량 점검 · 상·하수도요금 관리';
     main.innerHTML = compareHTML();
+    applyCompareFilter();
     updateCmpTop();
     requestAnimationFrame(updateCmpTop);
   } else if(STATE.active === 'overview'){
@@ -1641,7 +1707,7 @@ function overviewHTML(){
           <col style="width:9%">
         </colgroup>
         <thead><tr>
-          <th>월</th><th class="grp-end">청구 역사 수</th><th class="num">사용량(ton)</th><th class="num">일평균(ton/일)</th><th class="num">전년 일평균(ton/일)</th><th class="grp-end">일평균 전년대비</th><th class="num">상수도(원)</th><th class="num">하수도(원)</th><th class="num">물이용부담금(원)</th><th class="num">합계(원)</th><th>요금 전년대비</th>
+          <th>월</th><th class="grp-end">청구 역사 수</th><th class="num">사용량(ton)</th><th class="num" title="청구 사용량 합계 ÷ 평균 청구일수 (기간 보정 일평균)">일평균(ton/일)</th><th class="num" title="전년 동월 청구 사용량 합계 ÷ 평균 청구일수">전년 일평균(ton/일)</th><th class="grp-end">일평균 전년대비</th><th class="num">상수도(원)</th><th class="num">하수도(원)</th><th class="num">물이용부담금(원)</th><th class="num">합계(원)</th><th>요금 전년대비</th>
         </tr></thead>
         <tbody>
           ${(()=>{
@@ -2181,7 +2247,7 @@ function monthHTML(month, rows){
             <th rowspan="2">사용량<br>(ton)</th><th rowspan="2">조정량<br>(ton)</th>
             <th colspan="2">사용기간</th>
             <th colspan="4">요금 (단위: 원)</th>
-            <th rowspan="2">1일평균<br>사용량</th><th rowspan="2">전월<br>일평균</th><th rowspan="2">전월대비</th>
+            <th rowspan="2" title="개별 행: 사용량 ÷ 사용일수 / 계 행: 청구 역사별 1일평균 합산">1일평균<br>사용량</th><th rowspan="2" title="개별 행: 전월 1일평균 / 계 행: 비교 대상 역사의 전월 일평균 합산">전월<br>일평균</th><th rowspan="2">전월대비</th>
             <th rowspan="2">전년<br>일평균</th><th rowspan="2">전년대비</th>
             <th rowspan="2">비고</th>
           </tr>
@@ -2317,7 +2383,7 @@ function rowHTML(r, idx, month){
   return `<tr data-search="${escHtml(search)}"${issues.length ? ` class="is-warn" title="${escHtml(issues.join(' · '))}"` : ''}>
     <td class="center">${r.seq}</td>
     <td class="center">${fmtCustId(r.cust_id)}</td>
-    <td class="txt" title="${escHtml(r.name || '')}">${escHtml(r.name || '')}${issues.length ? ` <span class="badge warn" title="${escHtml(issues.join(' · '))}">확인</span>` : ''}</td>
+    <td class="txt" title="${escHtml(r.name || '')} (클릭해 상세 추이 보기)"><button type="button" class="station-link" data-station-name="${escHtml(r.name || '')}" data-cust-id="${escHtml(r.cust_id || '')}">${escHtml(r.name || '')}</button>${r.pdfPageImage ? `<button type="button" class="bill-img-btn" data-bill-month="${escHtml(month)}" data-bill-cust="${escHtml(r.cust_id || '')}" title="청구서 원본 이미지 미리보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg></button>` : ''}${issues.length ? ` <span class="badge warn" title="${escHtml(issues.join(' · '))}">확인</span>` : ''}</td>
     <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="usage" type="text" value="${ton(r.usage)}" style="text-align:right; width:70px;"></td>
     <td><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="adj_usage" type="text" value="${ton(r.adj_usage)}" style="text-align:right; width:70px;"></td>
     <td class="center"><input class="cell-edit active-cell-edit" data-month="${month}" data-cust-id="${r.cust_id}" data-field="start" type="text" value="${startDisp}" style="text-align:center; width:65px;" placeholder="MM.DD"></td>
@@ -5393,6 +5459,8 @@ document.addEventListener('keydown', e => {
       closeDataMenu();
       return;
     }
+    if(billImgModalIsOpen()){ closeBillImgModal(); return; }
+    if(stationModalIsOpen()){ closeStationModal(); return; }
     if(modalIsOpen()){
       if(extractedRows.length) document.getElementById('btnCancelReview').click();
       else hideModal();
@@ -5433,7 +5501,7 @@ function trimOldInvoiceImages(){
 }
 
 /* ---------------- 역별 사용량 점검 ---------------- */
-const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null, all: false };
+const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null, all: false, excludeNeg: true, statusFilter: '', q: '' };
 if(!Array.isArray(STATE.daily)) STATE.daily = [];
 
 // 엑셀 역명 → 청구서 역명 (이름이 다른 역만 기재)
@@ -5570,10 +5638,17 @@ function compareHTML(){
   const rows = STATE.daily.filter(x => x.d >= CMP.start && x.d <= CMP.end && (CMP.all ? x.d.startsWith(yearPrefix) : x.d.startsWith(mon)));
   const idx = cmpDailyIndex();
   const agg = new Map();
+  let curNegCount = 0;
   rows.forEach(x => {
-    if(!agg.has(x.s)) agg.set(x.s, { sum:0, n:0, notes:[], rawNotes:[], days:[] });
+    if(!agg.has(x.s)) agg.set(x.s, { sum:0, n:0, negDays:[], notes:[], rawNotes:[], days:[] });
     const a = agg.get(x.s);
-    a.sum += x.u; a.n += 1; a.days.push({ d:x.d, u:x.u });
+    if(CMP.excludeNeg && x.u < 0){
+      a.negDays.push({ d:x.d, u:x.u });
+      curNegCount++;
+    } else {
+      a.sum += x.u; a.n += 1;
+    }
+    a.days.push({ d:x.d, u:x.u });
     if(x.n){
       const cleanText = String(x.n).replace(/\s+/g, ' ');
       const dLabel = CMP.all ? `${Number(x.d.slice(5, 7))}.${Number(x.d.slice(8))}` : `${Number(x.d.slice(8))}일`;
@@ -5585,6 +5660,7 @@ function compareHTML(){
   const om = cmpOrderMap();
   const list = [...agg.entries()].filter(([s]) => cmpInBill(s))
     .map(([s, a]) => cmpStationRow(s, a, U, Yd, idx, prevYm, om));
+  const totalNegExcluded = curNegCount + list.reduce((acc, x) => acc + (x.negPrevCount || 0), 0);
 
   const byOrder = (x, y) => (x.ord - y.ord) || x.s.localeCompare(y.s, 'ko');
   const nullLast = (a, b, desc) => (a == null && b == null) ? 0 : (a == null ? 1 : (b == null ? -1 : (desc ? b - a : a - b)));
@@ -5592,7 +5668,7 @@ function compareHTML(){
     order:     byOrder,
     ratioDesc: (x, y) => nullLast(x.ratio, y.ratio, true)  || byOrder(x, y),
     ratioAsc:  (x, y) => nullLast(x.ratio, y.ratio, false) || byOrder(x, y),
-    curDesc:   (x, y) => (y.cur - x.cur) || byOrder(x, y)
+    curDesc:   (x, y) => nullLast(x.cur, y.cur, true) || byOrder(x, y)
   };
   list.sort(sorters[CMP.sort] || byOrder);
   CMP.last = { list, U, Yd, all: CMP.all, range: CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}` };
@@ -5612,8 +5688,8 @@ function compareHTML(){
   const ytdTitle = U > 1 ? `1월~${U - 1}월 평균` : '전년 평균';
 
   const body = list.length ? list.map(x => `
-      <tr>
-        <td>${cmpEsc(x.s)}</td>
+      <tr data-cmp-st="${x.st.key}" data-cmp-name="${cmpEsc(x.s.toLowerCase())}">
+        <td><button type="button" class="station-link" data-station-name="${cmpEsc(x.s)}" title="클릭해 역사 상세 추이 보기">${cmpEsc(x.s)}</button>${x.negInfo ? `<small class="cmp-basis" title="${cmpEsc(x.negInfo)}">음수 보정</small>` : ''}</td>
         <td>${fmt(x.cur)}</td>
         <td>${cellWithPct(x.val2, x.ratio2)}</td>
         <td>${cellWithPct(x.val1, x.ratio1)}</td>
@@ -5626,6 +5702,8 @@ function compareHTML(){
           : (x.notes.length ? x.notes.map(n => `<div class="cmp-memo-line">${cmpEsc(n)}</div>`).join('') : '-')}</td>
       </tr>`).join('')
     : `<tr><td colspan="9" class="cmp-memo" style="text-align:center">선택한 기간에 자료가 없습니다</td></tr>`;
+
+  const stBtn = (key, label) => `<button type="button" class="st st-btn ${key}${CMP.statusFilter === key ? ' active' : ''}" data-st="${key}" aria-pressed="${CMP.statusFilter === key ? 'true' : 'false'}" title="${label} 역만 모아보기">${label} ${cnt(key)}</button>`;
 
   return `
   <div class="cmp-wrap">
@@ -5644,6 +5722,7 @@ function compareHTML(){
           <span class="cmp-k">~</span>
           <input type="date" id="cmpEnd" value="${CMP.end}" min="${CMP.start}" max="${lastDay}" aria-label="종료일">
           <select id="cmpThreshold" aria-label="확인 기준">${[1.1, 1.2, 1.3, 1.4, 1.5, 2].map(v => `<option value="${v}"${CMP.threshold === v ? ' selected' : ''}>${v}배 이상</option>`).join('')}</select>
+          <button type="button" class="chip${CMP.excludeNeg ? ' on' : ''}" id="cmpToggleNeg" aria-pressed="${CMP.excludeNeg ? 'true' : 'false'}" title="계량기 교체·초기화 등으로 발생한 음수 사용량을 일평균 계산에서 자동 제외합니다">음수 보정${CMP.excludeNeg && totalNegExcluded ? ` (${totalNegExcluded}건 제외)` : (CMP.excludeNeg ? ' ON' : ' OFF')}</button>
         </div>
         <div class="cmp-fields">
           <span class="cmp-k">일별 자료 ${days[0]} ~ ${days[days.length - 1]} (${days.length}일)</span>
@@ -5653,11 +5732,13 @@ function compareHTML(){
     </div>
     <div class="cmp-group">
       <div class="cmp-chips">
-        <span class="st need">확인 필요 ${cnt('need')}</span>
-        <span class="st memo">메모 확인 ${cnt('memo')}</span>
-        <span class="st watch">관찰 ${cnt('watch')}</span>
-        <span class="st ok">정상 ${cnt('ok')}</span>
-        <span class="st none">기준 없음 ${cnt('none')}</span>
+        ${stBtn('need', '확인 필요')}
+        ${stBtn('memo', '메모 확인')}
+        ${stBtn('watch', '관찰')}
+        ${stBtn('ok', '정상')}
+        ${stBtn('none', '기준 없음')}
+        <input type="search" id="cmpSearch" class="cmp-search" placeholder="역사명 검색" value="${escHtml(CMP.q || '')}" autocomplete="off" aria-label="역사명 검색">
+        <span class="cmp-filter-cnt" id="cmpFilterCnt"></span>
         <select id="cmpSort" class="cmp-sort" aria-label="정렬">${[['order','월별 탭 순서'],['ratioDesc','작년 대비 높은 순'],['ratioAsc','작년 대비 낮은 순'],['curDesc','일평균 높은 순']].map(([v, l]) => `<option value="${v}"${CMP.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       </div>
     </div>
@@ -5779,7 +5860,7 @@ function compareAoa(d){
   const withYtd = d.list.filter(x => x.ytd != null);
   const totV2 = sum(withV2, x => x.val2), totV1 = sum(withV1, x => x.val1), totAvg = sum(withAvg, x => x.valAvg);
   const totPM = sum(withPM, x => x.prevMonth), totYtd = sum(withYtd, x => x.ytd);
-  const total = ['', '계', cmpRound(sum(d.list, x => x.cur)),
+  const total = ['', '계', cmpRound(sum(d.list, x => x.cur || 0)),
     cmpRound(totV2), totV2 > 0 ? sum(withV2, x => x.cur) / totV2 - 1 : '',
     cmpRound(totV1), totV1 > 0 ? sum(withV1, x => x.cur) / totV1 - 1 : '',
     cmpRound(totAvg), totAvg > 0 ? sum(withAvg, x => x.cur) / totAvg - 1 : '',
@@ -5905,7 +5986,17 @@ function cmpSameWeekdayOf(ymd, k){ return cmpShiftDay(ymd, -7 * Math.round(365.2
 function cmpSameDateOf(ymd, k){ return `${Number(ymd.slice(0, 4)) - k}${ymd.slice(4)}`; }
 function cmpDailyIndex(){
   const m = new Map();
-  STATE.daily.forEach(x => m.set(`${x.d}|${x.s}`, x.u));
+  STATE.daily.forEach(x => {
+    if(CMP.excludeNeg && x.u < 0) return;
+    m.set(`${x.d}|${x.s}`, x.u);
+  });
+  return m;
+}
+function cmpDailyNegIndex(){
+  const m = new Map();
+  STATE.daily.forEach(x => {
+    if(x.u < 0) m.set(`${x.d}|${x.s}`, x.u);
+  });
   return m;
 }
 // 전체현황에서 판정(정상 여부)과 관계없이 항상 요약 표기할 중요 키워드
@@ -5932,14 +6023,20 @@ function cmpShortMemo(rawNotes){
 }
 // 한 역의 행: 역무일지 동일 기간(같은 날짜) 우선, 없으면 청구 일평균으로 보조 비교
 function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
-  const cur = a.sum / a.n;
+  const cur = a.n > 0 ? a.sum / a.n : null;
   const b = cmpBaselines(s, U, Yd);
+  const negIdx = CMP.excludeNeg ? cmpDailyNegIndex() : null;
   let p1 = 0, n1 = 0, p2 = 0, n2 = 0;
+  const negLogs = (a.negDays || []).map(x => `${x.d} (${x.u})`);
+  let negPrevCount = 0;
   a.days.forEach(({ d }) => {
-    const v1 = idx.get(`${cmpSameDateOf(d, 1)}|${s}`);
-    const v2 = idx.get(`${cmpSameDateOf(d, 2)}|${s}`);
+    const d1 = cmpSameDateOf(d, 1), d2 = cmpSameDateOf(d, 2);
+    const v1 = idx.get(`${d1}|${s}`);
+    const v2 = idx.get(`${d2}|${s}`);
     if(v1 != null){ p1 += v1; n1++; }
+    else if(negIdx && negIdx.has(`${d1}|${s}`)){ negPrevCount++; negLogs.push(`${d1} (${negIdx.get(`${d1}|${s}`)})`); }
     if(v2 != null){ p2 += v2; n2++; }
+    else if(negIdx && negIdx.has(`${d2}|${s}`)){ negPrevCount++; negLogs.push(`${d2} (${negIdx.get(`${d2}|${s}`)})`); }
   });
   const val2 = n2 ? p2 / n2 : (b.prev2 != null ? b.prev2 : null);
   const val1 = n1 ? p1 / n1 : (b.prevYear != null ? b.prevYear : null);
@@ -5948,7 +6045,7 @@ function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
   const prevMonth = b.prevMonth != null ? b.prevMonth : cmpDailyAvgOf(s, prevYm);
   const ytd = b.ytd != null ? b.ytd : null;
 
-  const calcRatio = base => (base != null && base > 0) ? cur / base : null;
+  const calcRatio = base => (cur != null && base != null && base > 0) ? cur / base : null;
   const ratio2 = calcRatio(val2);
   const ratio1 = calcRatio(val1);
   const ratioAvg = calcRatio(valAvg);
@@ -5973,6 +6070,8 @@ function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
     prevMonth, ratioPrevMonth,
     ytd, ratioYtd,
     ratio,
+    negPrevCount,
+    negInfo: negLogs.length ? `음수 제외 ${negLogs.length}건: ${negLogs.join(', ')}` : '',
     notes: a.notes, shortMemo, allMemo, allMemoFull, ord: cmpOrderOf(s, om),
     st
   };
@@ -5983,7 +6082,7 @@ function cmpInBill(station){
 }
 function cmpDailyAvgOf(station, ym){
   if(!ym) return null;
-  const xs = STATE.daily.filter(x => x.s === station && x.d.startsWith(ym));
+  const xs = STATE.daily.filter(x => x.s === station && x.d.startsWith(ym) && (!CMP.excludeNeg || x.u >= 0));
   return xs.length ? xs.reduce((a, x) => a + x.u, 0) / xs.length : null;
 }
 
@@ -6022,6 +6121,235 @@ document.addEventListener('keydown', e => {
     document.getElementById('btnResumeContinue').click();
   }
 });
+
+/* ---------------- 역별 점검 필터 · 검색 · 음수 보정 ---------------- */
+function applyCompareFilter(){
+  const rows = document.querySelectorAll('#main table.cmp-table tbody tr[data-cmp-st]');
+  if(!rows.length) return;
+  const q = (CMP.q || '').trim().toLowerCase();
+  const st = CMP.statusFilter || '';
+  let shown = 0;
+  rows.forEach(tr => {
+    const okSt = !st || tr.dataset.cmpSt === st;
+    const okQ = !q || (tr.dataset.cmpName || '').includes(q);
+    const show = okSt && okQ;
+    tr.classList.toggle('is-hidden', !show);
+    if(show) shown++;
+  });
+  const cntEl = document.getElementById('cmpFilterCnt');
+  if(cntEl) cntEl.textContent = (st || q) ? `${shown} / ${rows.length}개 역` : '';
+}
+
+document.addEventListener('click', e => {
+  const negBtn = e.target.closest && e.target.closest('#cmpToggleNeg');
+  if(negBtn){
+    CMP.excludeNeg = !CMP.excludeNeg;
+    render();
+    return;
+  }
+  const stBtn = e.target.closest && e.target.closest('button.st-btn[data-st]');
+  if(stBtn){
+    const key = stBtn.dataset.st;
+    CMP.statusFilter = CMP.statusFilter === key ? '' : key;
+    document.querySelectorAll('button.st-btn[data-st]').forEach(b => {
+      const active = b.dataset.st === CMP.statusFilter;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    applyCompareFilter();
+    return;
+  }
+  const imgBtn = e.target.closest && e.target.closest('button.bill-img-btn');
+  if(imgBtn){
+    openBillImgModal(imgBtn.dataset.billMonth, imgBtn.dataset.billCust);
+    return;
+  }
+  const stLink = e.target.closest && e.target.closest('button.station-link');
+  if(stLink){
+    openStationModal(stLink.dataset.stationName, stLink.dataset.custId || '');
+    return;
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target && e.target.id === 'cmpSearch'){
+    CMP.q = e.target.value;
+    applyCompareFilter();
+  }
+});
+
+/* ---------------- 역사 상세 추이 모달 & 청구서 원본 미리보기 ---------------- */
+const stationModalEl = document.getElementById('stationModal');
+const billImgModalEl = document.getElementById('billImgModal');
+function stationModalIsOpen(){ return stationModalEl && stationModalEl.classList.contains('show'); }
+function billImgModalIsOpen(){ return billImgModalEl && billImgModalEl.classList.contains('show'); }
+
+function closeStationModal(){
+  destroyChart('chartStationDetail');
+  if(stationModalEl) stationModalEl.classList.remove('show');
+  if(!modalIsOpen() && !billImgModalIsOpen()) document.body.style.overflow = '';
+}
+function closeBillImgModal(){
+  if(billImgModalEl) billImgModalEl.classList.remove('show');
+  if(!modalIsOpen() && !stationModalIsOpen()) document.body.style.overflow = '';
+}
+
+document.getElementById('btnCloseStationModal').onclick = closeStationModal;
+document.getElementById('btnCloseBillImgModal').onclick = closeBillImgModal;
+stationModalEl.addEventListener('click', e => { if(e.target === stationModalEl) closeStationModal(); });
+billImgModalEl.addEventListener('click', e => { if(e.target === billImgModalEl) closeBillImgModal(); });
+
+function openBillImgModal(month, custId){
+  const rows = STATE.months[month] || [];
+  const row = rows.find(r => normalizeCustId(r.cust_id) === normalizeCustId(custId));
+  if(!row || !row.pdfPageImage){
+    toast('표시할 청구서 원본 이미지가 없습니다.', {type:'error'});
+    return;
+  }
+  document.getElementById('billImgTitle').textContent = `${row.name} · ${month} 청구서 원본`;
+  document.getElementById('billImgSub').textContent = `고객번호 ${fmtCustId(row.cust_id)} · 사용기간 ${fmtPeriod(row)} · 사용량 ${ton(row.usage)} ton · 합계 ${won(row.total)}원`;
+  document.getElementById('billImgBody').innerHTML = `<img class="bill-img-view" src="${row.pdfPageImage}" alt="${escHtml(row.name)} ${escHtml(month)} 청구서">`;
+  billImgModalEl.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function stationNamesForMatch(name, custId){
+  const names = new Set();
+  if(name) names.add(name);
+  if(CMP_NAME_MAP[name]) CMP_NAME_MAP[name].forEach(n => names.add(n));
+  Object.keys(CMP_NAME_MAP).forEach(k => {
+    if(CMP_NAME_MAP[k].includes(name)) names.add(k);
+  });
+  return { names: [...names], normId: normalizeCustId(custId) };
+}
+
+function findStationRowInList(list, match){
+  if(!Array.isArray(list)) return null;
+  if(match.normId){
+    const byId = list.find(r => normalizeCustId(r.cust_id) === match.normId);
+    if(byId) return byId;
+  }
+  return list.find(r => match.names.includes(r.name)) || null;
+}
+
+function openStationModal(name, custId){
+  const match = stationNamesForMatch(name, custId);
+  const months = STATE.order.slice();
+  const records = [];
+  let latestImgRec = null;
+  let resolvedId = custId || '';
+
+  months.forEach(m => {
+    const cur = findStationRowInList(STATE.months[m], match);
+    const py = findStationRowInList(prevYearRows(m), match);
+    if(cur && !resolvedId) resolvedId = cur.cust_id;
+    if(cur && cur.pdfPageImage) latestImgRec = { month: m, cust_id: cur.cust_id };
+    if(cur || py){
+      records.push({
+        month: m,
+        usage: cur ? (cur.usage || 0) : null,
+        daily: cur ? ensureDailyAvg(cur) : null,
+        total: cur ? (cur.total || 0) : null,
+        period: cur ? fmtPeriod(cur) : '-',
+        prevDaily: py ? ensureDailyAvg(py) : null,
+        prevTotal: py ? (py.total || 0) : null,
+        note: cur ? (cur.note || '') : ''
+      });
+    }
+  });
+
+  const totalUsage = records.reduce((a, r) => a + (r.usage || 0), 0);
+  const totalFee = records.reduce((a, r) => a + (r.total || 0), 0);
+  const validDaily = records.filter(r => r.daily != null && r.daily > 0);
+  const avgDaily = validDaily.length ? validDaily.reduce((a, r) => a + r.daily, 0) / validDaily.length : 0;
+
+  const excelName = cmpExcelNameOf(name);
+  const recentMemos = (STATE.daily || [])
+    .filter(x => (x.s === excelName || match.names.includes(x.s)) && x.n)
+    .sort((a, b) => b.d.localeCompare(a.d))
+    .slice(0, 15);
+
+  document.getElementById('stationModalTitle').textContent = name || '역사 상세 현황';
+  document.getElementById('stationModalSub').textContent = `${STATE.year}년 월별 추이${resolvedId ? ` · 고객번호 ${fmtCustId(resolvedId)}` : ''}${STATE.prevYear ? ' · 전년 동월 비교 포함' : ''}`;
+
+  const billBtn = document.getElementById('btnStationBillImg');
+  if(latestImgRec){
+    billBtn.style.display = 'inline-flex';
+    billBtn.textContent = `${latestImgRec.month} 청구서 원본 보기`;
+    billBtn.onclick = () => openBillImgModal(latestImgRec.month, latestImgRec.cust_id);
+  } else {
+    billBtn.style.display = 'none';
+    billBtn.onclick = null;
+  }
+
+  const body = document.getElementById('stationModalBody');
+  body.innerHTML = `
+    <div class="st-modal-grid">
+      <div class="st-stat"><div class="k">${STATE.year}년 누적 사용량</div><div class="v">${ton(totalUsage)}<small>ton</small></div></div>
+      <div class="st-stat"><div class="k">${STATE.year}년 월평균 일사용량</div><div class="v">${avgDaily ? avgDaily.toFixed(1) : '—'}<small>ton/일</small></div></div>
+      <div class="st-stat"><div class="k">${STATE.year}년 누적 요금</div><div class="v">${won(totalFee)}<small>원</small></div></div>
+    </div>
+    <div class="chart-wrap small" style="height:220px;"><canvas id="chartStationDetail"></canvas></div>
+    <div class="table-scroll" style="max-height:220px;margin-top:8px;">
+      <table class="data" style="min-width:680px;font-size:12.5px;">
+        <thead><tr>
+          <th>고지월</th><th>사용기간</th><th class="num">사용량(ton)</th><th class="num">일평균(ton/일)</th><th class="num">전년 일평균</th><th>전년대비</th><th class="num">요금 합계(원)</th><th>비고</th>
+        </tr></thead>
+        <tbody>
+          ${records.length ? records.map(r => `<tr>
+            <td class="center">${escHtml(r.month)}</td>
+            <td class="center">${escHtml(r.period)}</td>
+            <td>${r.usage != null ? ton(r.usage) : '—'}</td>
+            <td>${r.daily != null ? r.daily.toFixed(1) : '—'}</td>
+            <td>${r.prevDaily != null ? r.prevDaily.toFixed(1) : '—'}</td>
+            <td class="center">${yoyBadge(r.daily, r.prevDaily)}</td>
+            <td style="font-weight:700;">${r.total != null ? won(r.total) : '—'}</td>
+            <td class="note" style="min-width:140px;">${escHtml(r.note)}</td>
+          </tr>`).join('') : `<tr><td colspan="8" class="center">월별 청구 기록이 없습니다.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;">최근 역무일지 메모 (${recentMemos.length}건)</div>
+      <div class="st-memo-list">
+        ${recentMemos.length
+          ? recentMemos.map(m => `<div class="st-memo-item"><b>${escHtml(m.d)}</b>${escHtml(String(m.n).replace(/\s+/g, ' '))}</div>`).join('')
+          : '<div style="color:var(--text-2);">기록된 역무일지 메모가 없습니다.</div>'}
+      </div>
+    </div>
+  `;
+
+  stationModalEl.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(() => {
+    destroyChart('chartStationDetail');
+    const ctx = document.getElementById('chartStationDetail');
+    if(!ctx || !records.length) return;
+    if(typeof Chart !== 'undefined'){
+      const c = chartColors();
+      const hasPrev = records.some(r => r.prevDaily != null);
+      STATE.charts.chartStationDetail = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: records.map(r => r.month),
+          datasets: [{
+            label: `${STATE.year}년 일평균 (ton/일)`,
+            data: records.map(r => r.daily != null ? Number(r.daily.toFixed(1)) : null),
+            borderColor: c.aqua, backgroundColor: alphaColor(c.aqua, .14), fill: true, tension: .3,
+            borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: c.paper, pointBorderColor: c.aqua
+          }, ...(hasPrev ? [{
+            label: `${STATE.year - 1}년 일평균 (ton/일)`,
+            data: records.map(r => r.prevDaily != null ? Number(r.prevDaily.toFixed(1)) : null),
+            borderColor: c.text, backgroundColor: 'transparent', fill: false, tension: .3,
+            borderDash: [6, 5], borderWidth: 2, pointRadius: 3, pointBackgroundColor: c.paper, pointBorderColor: c.text
+          }] : [])]
+        },
+        options: baseLineOpts('일평균 (ton/일)', hasPrev)
+      });
+    }
+  }, 0);
+}
 
 /* ---------------- INIT ---------------- */
 recalcMonthComparisons();
