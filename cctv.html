@@ -217,7 +217,7 @@
   .ts-pos-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;}
   .ts-pos{display:flex;gap:6px;}
   .ts-pos button{padding:6px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.35);background:transparent;color:inherit;font-size:13px;cursor:pointer;}
-  .ts-pos button.active{background:#3b82f6;border-color:#3b82f6;color:#fff;}
+  .ts-pos button.active{background:var(--blue);border-color:var(--blue);color:#fff;}
   html[data-theme="dark"] .input[type=date]::-webkit-calendar-picker-indicator,
   html[data-theme="dark"] .input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1);}
   .field{display:flex; flex-direction:column; gap:5px; flex:1; min-width:120px;}
@@ -559,36 +559,22 @@
      ===================================================================== */
   .backdrop{position:fixed; inset:0; z-index:10001; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; transition:opacity .18s var(--ease); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);}
   .backdrop.show{opacity:1;}
-  .alert{
-    width:min(380px, 100%); border-radius:18px; background:var(--menu-bg);
-    -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:var(--shadow-pop); overflow:hidden; transform:scale(.96); transition:transform .18s var(--ease);
-  }
+  .alert{width:440px; max-width:100%; border-radius:24px; overflow:hidden; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-pop); transform:scale(.96); transition:transform .18s var(--ease);}
   .backdrop.show .alert{transform:none;}
-  .alert-body{padding:22px 20px 18px; text-align:center;}
-  .alert-body h3{font-size:16px; margin-bottom:6px;}
-  .alert-icon{width:52px; height:52px; margin:2px auto 12px; border-radius:15px; display:flex; align-items:center; justify-content:center; background:var(--blue-tint); color:var(--blue);}
+  .alert-body{padding:34px 28px 22px; text-align:center;}
+  .alert-icon{width:52px; height:52px; margin:0 auto 18px; border-radius:15px; display:flex; align-items:center; justify-content:center; background:var(--blue-tint); color:var(--blue);}
   .alert-icon[hidden]{display:none;}
   .alert-icon .ic{width:28px; height:28px;}
-  .alert-body p{font-size:13px; color:var(--text-2); line-height:1.55; white-space:pre-line;}
-  .alert-actions{display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line);}
-  .alert-actions button{height:46px; border:0; background:transparent; font-size:15px; color:var(--blue); font-weight:500;}
-  .alert-actions button + button{border-left:1px solid var(--line); font-weight:600;}
-  .alert-actions button.danger{color:var(--red);}
-  .alert-actions button:hover{background:var(--fill);}
-  .alert-actions.single{grid-template-columns:1fr;}
-  #addRegionBtn[hidden], #addRevealBtn[hidden]{display:none !important;}
-  .alert{width:440px; max-width:100%; border-radius:24px; overflow:hidden; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-pop);}
-  .alert-body{padding:34px 28px 22px;}
-  .alert-icon{width:52px; height:52px; margin:0 auto 18px; border-radius:15px; background:var(--blue-tint); color:var(--blue);}
   .alert-body h3{font-size:17px; font-weight:700; letter-spacing:-.01em; margin:0 0 9px;}
-  .alert-body p{font-size:13px; font-weight:500; color:var(--text-2); line-height:1.6; margin:0;}
-  .alert-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 27px 27px; border-top:0;}
+  .alert-body p{font-size:13px; font-weight:500; color:var(--text-2); line-height:1.6; margin:0; white-space:pre-line;}
+  .alert-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 27px 27px;}
+  .alert-actions.single{grid-template-columns:1fr;}
   .alert-actions button{height:44px; border:0; border-radius:12px; background:var(--surface-2); color:var(--text); font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; transition:filter .15s;}
-  .alert-actions button + button{border-left:0; background:var(--blue); color:#fff;}
+  .alert-actions button + button{background:var(--blue); color:#fff;}
   .alert-actions button:hover{background:var(--surface-3);}
-  .alert-actions button + button:hover{background:var(--blue);}
+  .alert-actions button + button:hover{background:var(--blue-hover);}
   .alert-actions button.danger{background:var(--red); color:#fff;}
+  #addRegionBtn[hidden], #addRevealBtn[hidden]{display:none !important;}
 
   .sheet{
     width:min(620px, 100%); max-height:min(80vh, 720px); border-radius:18px; background:var(--surface);
@@ -633,8 +619,6 @@
   }
   @media print{ .toolbar, .toast-host{display:none;} }
 </style>
-</head>
-<body>
 <style>
   .pw-gate{position:fixed; inset:0; z-index:20000; display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; color:#f5f5f7; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",sans-serif; background:radial-gradient(circle at 14% 8%, rgba(10,132,255,.38), transparent 42%), radial-gradient(circle at 72% 14%, rgba(48,209,88,.16), transparent 38%), radial-gradient(circle at 86% 92%, rgba(94,92,230,.36), transparent 42%), #0b0b0d; -webkit-font-smoothing:antialiased;}
   .pw-gate.hidden{display:none;}
@@ -655,6 +639,8 @@
   .pw-gate-foot{display:flex; align-items:center; justify-content:center; gap:6px; margin:10px 0 0; font-size:12px; font-weight:500; color:rgba(235,235,245,.36);}
   .pw-gate-foot svg{width:12px; height:12px; flex:0 0 auto;}
 </style>
+</head>
+<body>
 <div id="pwGate" class="pw-gate" role="dialog" aria-modal="true" aria-labelledby="pwGateTitle">
   <div class="pw-gate-card">
     <div class="pw-gate-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-shield"/></svg></div>
@@ -901,33 +887,50 @@
       </div>
       <div class="divider"></div>
       <label class="switch-row between">
-        <span class="label"><strong>움직임 자동 모자이크</strong><span>배경과 다른 움직이는 사람을 찾아 자동으로 가립니다. 고정된 시설물·조명 변화는 배경으로 학습해 무시합니다.</span></span>
+        <span class="label"><strong>자동 사람 모자이크</strong><span>고정형 CCTV에서 에스컬레이터·유리 반사를 걸러내고 <strong>사람 전체(머리~발끝)</strong>를 추적해 가립니다.</span></span>
         <span class="switch"><input type="checkbox" id="autoMotionMosaic"><span class="knob"></span></span>
       </label>
       <div class="auto-settings collapsed" id="autoSettings">
+        <div class="export-quality-row">
+          <span class="export-quality-label">감지 엔진</span>
+          <div class="segmented" id="autoDetectMode" role="radiogroup" aria-label="자동 감지 방식">
+            <button type="button" data-mode="hybrid" class="active">정밀 추적 (AI+배경)</button>
+            <button type="button" data-mode="motion">오프라인 전용</button>
+          </div>
+        </div>
+        <div id="aiModelStatus" class="notice info"><svg class="ic"><use href="#ic-sparkles"/></svg><div>고정 배경 분리(RGB)와 AI 사람 인식을 실시간 결합해 부감 에스컬레이터·복도 보행자 전체를 끊김 없이 추적합니다.</div></div>
         <div class="slider-row">
           <label for="motionSensitivity">감지 민감도</label>
-          <input type="range" id="motionSensitivity" class="slider" min="8" max="60" value="24">
-          <span class="value" id="motionSensitivityLabel">24</span>
+          <input type="range" id="motionSensitivity" class="slider" min="10" max="50" value="22">
+          <span class="value" id="motionSensitivityLabel">22</span>
         </div>
-        <div class="slider-note">값이 낮을수록 작은 변화도 잡습니다. 그림자·반사까지 잡히면 값을 올리세요.</div>
+        <div class="slider-note">값이 낮을수록 유리 너머·어두운 옷 보행자도 잘 잡습니다. 반사가 잡히면 값을 올리세요.</div>
         <div class="slider-row">
-          <label for="motionMinSize">최소 크기</label>
-          <input type="range" id="motionMinSize" class="slider" min="4" max="40" value="8">
-          <span class="value" id="motionMinSizeLabel">8%</span>
+          <label for="aiPadding">전신 여백 확장</label>
+          <input type="range" id="aiPadding" class="slider" min="0" max="30" value="14">
+          <span class="value" id="aiPaddingLabel">14%</span>
         </div>
-        <div class="slider-note">화면 높이 대비 최소 크기. 멀리서 흔들리는 나뭇잎·새 같은 작은 움직임을 거릅니다.</div>
+        <div class="slider-note">머리 위·양옆 여백을 넉넉히 확보해 사람 전체가 모자이크 밖으로 나오지 않게 합니다.</div>
         <div class="slider-row">
-          <label for="motionHold">유지 시간</label>
-          <input type="range" id="motionHold" class="slider" min="3" max="40" value="15">
+          <label for="motionMinSize">최소 사람 크기</label>
+          <input type="range" id="motionMinSize" class="slider" min="3" max="30" value="6">
+          <span class="value" id="motionMinSizeLabel">6%</span>
+        </div>
+        <div class="slider-note">화면 높이 대비 최소 크기. 멀리 걸어가는 보행자까지 잡으려면 5~7%를 권장합니다.</div>
+        <div class="slider-row">
+          <label for="motionHold">추적 유지 시간</label>
+          <input type="range" id="motionHold" class="slider" min="5" max="40" value="15">
           <span class="value" id="motionHoldLabel">1.5초</span>
         </div>
-        <div class="slider-note">사람이 잠시 멈춰도 이 시간 동안은 모자이크를 유지합니다.</div>
-        <label class="switch-row between">
-          <span class="label"><strong>사람 형태만 감지</strong><span>실제로 이동하는 세로로 긴 사람 형태만 가립니다. 차량·그림자·제자리에서 흔들리는 물체·움직이지 않는 사물은 제외합니다.</span></span>
-          <span class="switch"><input type="checkbox" id="motionPersonOnly" checked><span class="knob"></span></span>
-        </label>
-        <div class="notice info"><svg class="ic"><use href="#ic-info"/></svg><div><strong>제외 영역</strong> 안의 움직임은 감지하지 않습니다. 영상 위의 노란 자동 감지 박스를 클릭하면 그 자리를 <strong>제외</strong>하거나 <strong>수동 모자이크로 고정·추적</strong>할 수 있습니다.</div></div>
+        <div class="slider-note">에스컬레이터에서 잠시 멈추거나 난간에 가려져도 이 시간 동안 모자이크를 유지합니다.</div>
+        <div style="display:none;">
+          <input type="range" id="aiConfidence" min="15" max="75" value="22">
+          <span id="aiConfidenceLabel">22%</span>
+          <input type="range" id="aiHold" min="2" max="25" value="12">
+          <span id="aiHoldLabel">1.2초</span>
+          <input type="checkbox" id="motionPersonOnly" checked>
+        </div>
+        <div class="notice info"><svg class="ic"><use href="#ic-info"/></svg><div><strong>제외 영역</strong>은 항상 최상위로 원본을 보여줍니다. 영상 위의 노란 자동 감지 박스를 클릭하면 그 자리를 <strong>제외</strong>하거나 <strong>수동 모자이크로 고정·추적</strong>할 수 있습니다.</div></div>
       </div>
     </div>
 
@@ -1639,17 +1642,22 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
         $('aviResult').innerHTML = `<div class="notice danger">${ico('alert')}<div>진행률이 1분 넘게 바뀌지 않아 멈춘 것 같습니다. 다른 탭을 닫아 메모리를 확보하거나, <strong>변환 취소</strong> 후 다시 시도해 주세요.</div></div>`;
       }
     }, 5000);
+    let activeFF = null;
+    let aviInName = '';
+    const aviProgressHandler = ({progress}) => {
+      lastProgressAt = Date.now();
+      const pct = Math.min(100, Math.max(0, (progress || 0)*100));
+      $('aviProgressBar').style.width = pct + '%';
+    };
     try{
       const libs = await loadFFmpegLibs();
       const ff = await ensureFFmpegLoaded();
-      $('aviCancelBtn').onclick = () => { convCancelled = true; try{ ff.terminate(); }catch(_){} };
-      ff.on('progress', ({progress}) => {
-        lastProgressAt = Date.now();
-        const pct = Math.min(100, Math.max(0, progress*100));
-        $('aviProgressBar').style.width = pct + '%';
-      });
+      activeFF = ff;
+      $('aviCancelBtn').onclick = () => { convCancelled = true; try{ ff.terminate(); ffmpegInstance = null; }catch(_){} };
+      if(ff.on) ff.on('progress', aviProgressHandler);
       $('aviResult').textContent = '변환 중입니다...';
       const inName = 'input' + (aviFile.name.match(/\.[a-zA-Z0-9]+$/) || ['.avi'])[0];
+      aviInName = inName;
       await ff.writeFile(inName, await libs.fetchFile(aviFile));
 
       // MP4의 촬영일시는 원본의 기록 시각으로 맞춥니다(변환 시각이 찍히지 않도록). 기록이 없으면 1970년으로 두어 표시하지 않습니다.
@@ -1680,7 +1688,9 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       }
       const data = await ff.readFile('output.mp4');
       const blob = new Blob([data.buffer], {type:'video/mp4'});
+      if(window.__lastAviUrl){ try{ URL.revokeObjectURL(window.__lastAviUrl); }catch(_){} }
       const url = URL.createObjectURL(blob);
+      window.__lastAviUrl = url;
       const outName = (aviFile.name.replace(/\.[^.]+$/, '') || 'converted') + '.mp4';
 
       // PC에 자동 저장
@@ -1708,6 +1718,13 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
           : '파일이 손상되었거나 지원되지 않는 코덱이거나, 네트워크(방화벽/사내망)에서 변환 엔진(cdn.jsdelivr.net) 접속이 차단되었을 수 있습니다. 다른 프로그램으로 MP4 변환 후 불러오는 방법도 있습니다.'}</span></div></div>`;
     } finally {
       clearInterval(stallTimer);
+      if(activeFF){
+        try{ if(activeFF.off) activeFF.off('progress', aviProgressHandler); }catch(_){}
+        if(!convCancelled && activeFF.deleteFile){
+          if(aviInName){ try{ await activeFF.deleteFile(aviInName); }catch(_){} }
+          try{ await activeFF.deleteFile('output.mp4'); }catch(_){}
+        }
+      }
       $('aviCancelBtn').style.display = 'none';
       $('aviProgressWrap').classList.remove('show');
       convertBtn.disabled = false;
@@ -1779,11 +1796,15 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       },
       settings:{
         mosaicOpacity:Number(mosaicOpacity?.value || 90),
-        motionSensitivity:Number(motionSensitivity?.value || 24),
-        motionMinSize:Number(motionMinSize?.value || 8),
+        motionSensitivity:Number(motionSensitivity?.value || 22),
+        motionMinSize:Number(motionMinSize?.value || 6),
         motionHold:Number(motionHold?.value || 15),
         motionPersonOnly:!!motionPersonOnly?.checked,
-        autoMotionMosaic:!!autoMotionMosaic?.checked
+        autoMotionMosaic:!!autoMotionMosaic?.checked,
+        autoDetectMode:autoDetectMode || 'hybrid',
+        aiConfidence:Number(aiConfidence?.value || 22),
+        aiPadding:Number(aiPadding?.value || 14),
+        aiHold:Number(aiHold?.value || 12)
       },
       regions:regions.map(r => cloneProjectRegion(r, opts)),
       revealRegions:revealRegions.map(r => cloneProjectRegion(r, opts)),
@@ -1879,10 +1900,14 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     const settings=state.settings || {};
     const setSlider = (el, v, min, max) => { if(el && Number.isFinite(Number(v))){ el.value = clampNum(Number(v), min, max); el.dispatchEvent(new Event('input', {bubbles:true})); } };
     setSlider(mosaicOpacity, settings.mosaicOpacity, 50, 100);
-    setSlider(motionSensitivity, settings.motionSensitivity, 8, 60);
-    setSlider(motionMinSize, settings.motionMinSize, 4, 40);
-    setSlider(motionHold, settings.motionHold, 3, 40);
+    setSlider(motionSensitivity, settings.motionSensitivity, 10, 50);
+    setSlider(motionMinSize, settings.motionMinSize, 3, 30);
+    setSlider(motionHold, settings.motionHold, 5, 40);
     if(motionPersonOnly && settings.motionPersonOnly !== undefined) motionPersonOnly.checked = !!settings.motionPersonOnly;
+    if(['ai','motion','hybrid'].includes(settings.autoDetectMode)) setAutoDetectMode(settings.autoDetectMode === 'motion' ? 'motion' : 'hybrid', {silent:true});
+    setSlider(aiConfidence, settings.aiConfidence, 15, 75);
+    setSlider(aiPadding, settings.aiPadding, 0, 30);
+    setSlider(aiHold, settings.aiHold, 2, 25);
     if(autoMotionMosaic){ autoMotionMosaic.checked=!!settings.autoMotionMosaic; autoMotionMosaic.dispatchEvent(new Event('change')); }
 
     const pi=state.packageInfo || {};
@@ -1890,6 +1915,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     if($('pkgDays') && pi.days != null) $('pkgDays').value=pi.days;
     if($('pkgExpireDate') && pi.expireDate != null) $('pkgExpireDate').value=pi.expireDate;
     if($('pkgExpireTime') && pi.expireTime != null) $('pkgExpireTime').value=pi.expireTime;
+    updateExpiryNote();
 
     resetMotion();
     const targetTime=Math.max(0,Math.min(duration||0,Number(state.currentTime)||0));
@@ -1906,9 +1932,21 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       const state=buildProjectState();
       const sourceBlob=currentSourceFile || (lastLoadedURL ? await fetch(lastLoadedURL).then(r => r.blob()) : null);
       if(!sourceBlob) throw new Error('원본 영상 데이터를 찾을 수 없습니다. 영상을 다시 선택해 주세요.');
-      projectStatusMsg('원본 영상과 편집 상태를 함께 저장하는 중입니다...');
+      let embedVideo = true;
+      if(sourceBlob.size >= 150 * 1024 * 1024){
+        const okEmbed = await dialog({
+          title:'대용량 영상 프로젝트 저장',
+          message:`원본 영상 크기가 ${fmtBytes(sourceBlob.size)}입니다.\n영상을 JSON에 함께 포함하면 브라우저 메모리가 부족할 수 있습니다.\n\n[편집 상태만 저장]을 선택하면 가볍게 저장되며, 나중에 원본 영상과 함께 불러올 수 있습니다.`,
+          confirmText:'편집 상태만 저장',
+          cancelText:'영상 포함 저장'
+        });
+        embedVideo = !okEmbed;
+      }
+      projectStatusMsg(embedVideo ? '원본 영상과 편집 상태를 함께 저장하는 중입니다...' : '편집 상태만 저장하는 중입니다...');
       setToolbarStatus('프로젝트 저장 중', 'busy');
-      state.sourceVideoData={mimeType:sourceBlob.type || 'video/mp4', dataUrl:await blobToDataUrl(sourceBlob)};
+      if(embedVideo){
+        state.sourceVideoData={mimeType:sourceBlob.type || 'video/mp4', dataUrl:await blobToDataUrl(sourceBlob)};
+      }
       const json=JSON.stringify(state,null,2);
       const blob=new Blob([json],{type:'application/json;charset=utf-8'});
       const base=((currentSourceMeta?.name || $('pkgName')?.value || 'CCTV_편집프로젝트').replace(/\.[^.]+$/,'') || 'CCTV_편집프로젝트');
@@ -1996,18 +2034,18 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   const regionList = $('regionList');
   const fileMeta = $('fileMeta');
 
-  // 사용하지 않는 저장 방식(ZIP / webarchive / .cctvpkg)은 코드만 보존하고 UI는 없습니다.
-  const savePkgBtn = null;
   const saveHtmlPkgBtn = $('saveHtmlPkgBtn');
-  const saveWebarchiveBtn = null;
-  const saveZipBtn = null;
   const mosaicOpacity = $('mosaicOpacity');
   const mosaicOpacityLabel = $('mosaicOpacityLabel');
   const autoMotionMosaic = $('autoMotionMosaic');
+  const aiConfidence = $('aiConfidence');
+  const aiPadding = $('aiPadding');
+  const aiHold = $('aiHold');
   const motionSensitivity = $('motionSensitivity');
   const motionMinSize = $('motionMinSize');
   const motionHold = $('motionHold');
   const motionPersonOnly = $('motionPersonOnly');
+  let autoDetectMode = 'hybrid';
   const pkgDays = $('pkgDays');
   const pkgExpireDate = $('pkgExpireDate');
   const pkgExpireTime = $('pkgExpireTime');
@@ -2147,23 +2185,72 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     mosaicOpacityLabel.textContent = `${mosaicOpacity.value}%`;
     drawFrame(undefined, {editing:true});
   });
+  const usesAiDetection = () => autoDetectMode === 'hybrid' || autoDetectMode === 'ai';
+  const usesMotionDetection = () => true;
+
+  function setAutoDetectMode(mode, opts = {}){
+    autoDetectMode = (mode === 'motion') ? 'motion' : 'hybrid';
+    $('autoDetectMode')?.querySelectorAll('button[data-mode]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === autoDetectMode);
+    });
+    if(autoDetectMode === 'motion'){
+      setAiStatus('오프라인 전용 모드 — 고정 배경 분리 알고리즘만으로 사람을 추적합니다.', 'info');
+    } else if(aiPerson.model){
+      setAiStatus('정밀 추적 준비 완료 — 고정 배경 분리(RGB)와 AI 사람 인식이 함께 작동합니다.', 'ok');
+    } else if(!aiPerson.failed){
+      setAiStatus('고정 배경 분리(RGB)와 AI 사람 인식을 실시간 결합해 부감 에스컬레이터·복도 보행자 전체를 추적합니다.', 'info');
+    }
+    resetMotion();
+    if(autoMotionMosaic.checked && usesAiDetection() && !opts.silent){
+      ensureAiModelLoaded().then(() => {
+        if(duration){
+          triggerAiPreviewDetect(srcVideo.currentTime || 0, true);
+          drawFrame(undefined, {editing:true});
+        }
+      }).catch(() => {});
+    }
+    if(!opts.silent){
+      drawFrame(undefined, {editing:true});
+      scheduleAutosave();
+    }
+  }
+  $('autoDetectMode')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if(!btn) return;
+    setAutoDetectMode(btn.dataset.mode);
+  });
   function updateAutoSettingsUI(){
     $('autoSettings').classList.toggle('collapsed', !autoMotionMosaic.checked);
     $('motionSensitivityLabel').textContent = motionSensitivity.value;
     $('motionMinSizeLabel').textContent = `${motionMinSize.value}%`;
     $('motionHoldLabel').textContent = `${(Number(motionHold.value)/10).toFixed(1)}초`;
+    if(aiConfidence) $('aiConfidenceLabel').textContent = `${aiConfidence.value}%`;
+    if(aiPadding) $('aiPaddingLabel').textContent = `${aiPadding.value}%`;
+    if(aiHold) $('aiHoldLabel').textContent = `${(Number(aiHold.value)/10).toFixed(1)}초`;
   }
   autoMotionMosaic.addEventListener('change', () => {
     resetMotion();
     updateAutoSettingsUI();
+    if(autoMotionMosaic.checked && usesAiDetection()){
+      ensureAiModelLoaded().then(() => {
+        if(duration){
+          triggerAiPreviewDetect(srcVideo.currentTime || 0, true);
+          drawFrame(undefined, {editing:true});
+        }
+      }).catch(() => {});
+    }
     drawFrame(undefined, {editing:true});
     scheduleAutosave();
   });
-  [motionSensitivity, motionMinSize, motionHold].forEach(el => el.addEventListener('input', () => {
-    updateAutoSettingsUI();
-    drawFrame(undefined, {editing:true});
-  }));
-  [motionSensitivity, motionMinSize, motionHold].forEach(el => el.addEventListener('change', scheduleAutosave));
+  [motionSensitivity, motionMinSize, motionHold, aiConfidence, aiPadding, aiHold].forEach(el => {
+    if(!el) return;
+    el.addEventListener('input', () => {
+      updateAutoSettingsUI();
+      if(el === aiConfidence || el === aiPadding) aiPerson.lastInferT = -1;
+      drawFrame(undefined, {editing:true});
+    });
+    el.addEventListener('change', scheduleAutosave);
+  });
   motionPersonOnly.addEventListener('change', () => { resetMotion(); drawFrame(undefined, {editing:true}); scheduleAutosave(); });
   updateAutoSettingsUI();
 
@@ -2608,7 +2695,9 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
         updateTimeUI(); drawFrame(undefined,{editing:true}); return;
       }
     }
-    updateActiveTrackers(srcVideo.currentTime);
+    if(!drag || drag.type !== 'multi-move'){
+      updateActiveTrackers(srcVideo.currentTime);
+    }
     drawFrame(undefined, {editing:true});
     // 시간 표시는 DOM 갱신이 무거우므로 약 15회/초로 제한합니다.
     const nowMs = performance.now();
@@ -2910,6 +2999,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     ctx.save();
     ctx.beginPath();
     if(shape === 'ellipse') ctx.ellipse(x+w/2, y+h/2, w/2, h/2, 0, 0, Math.PI*2);
+    else if(shape === 'roundrect') roundRectPath(x, y, w, h, Math.min(w, h) * 0.22);
     else ctx.rect(x,y,w,h);
     ctx.clip();
     ctx.imageSmoothingEnabled = true;
@@ -2933,6 +3023,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     ctx.save();
     ctx.beginPath();
     if(shape === 'ellipse') ctx.ellipse(x+w/2, y+h/2, w/2, h/2, 0, 0, Math.PI*2);
+    else if(shape === 'roundrect') roundRectPath(x, y, w, h, Math.min(w, h) * 0.22);
     else ctx.rect(x,y,w,h);
     ctx.clip();
     ctx.drawImage(activeFrameSource || srcVideo, 0, 0, stage.width, stage.height);
@@ -2969,16 +3060,28 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     }
     let autoRects = [];
     if(autoMotionMosaic.checked){
-      autoRects = updateAutoMotion(t);
-      autoRects.forEach(rect => applyGlassMosaic(rect, 'ellipse'));
+      const aiList = usesAiDetection() ? getAiAutoRects(t, editing) : [];
+      const moList = updateAutoMotion(t);
+      autoRects = mergeAutoDetections(aiList, moList, t);
+      lastMergedAutoRects = autoRects;
+      autoRects.forEach(rect => applyGlassMosaic(rect, 'roundrect'));
+    } else {
+      lastMergedAutoRects = [];
     }
     syncLayerSeq();
-    layerOrderedRegions().forEach(r => {
+    // 1) 일반 모자이크 영역을 생성 순서(z)대로 적용
+    regions.slice().sort((a,b) => (a.z||0) - (b.z||0)).forEach(r => {
       if(!regionVisibleAtTime(r, t)) return;
       const rect = getRectAtTime(r, t);
       if(!rect) return;
-      if(r.reveal) revealOriginal(rect, r.shape);
-      else applyGlassMosaic(rect, r.shape);
+      applyGlassMosaic(rect, r.shape);
+    });
+    // 2) 제외 영역(Reveal)은 항상 최상위 레이어로 적용해 모자이크·자동 감지보다 우선
+    revealRegions.slice().sort((a,b) => (a.z||0) - (b.z||0)).forEach(r => {
+      if(!regionVisibleAtTime(r, t)) return;
+      const rect = getRectAtTime(r, t);
+      if(!rect) return;
+      revealOriginal(rect, r.shape);
     });
     try{
       ctx.globalAlpha = 1;
@@ -3039,8 +3142,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       ctx.lineWidth = (autoMenuTrackId === r.id ? 1.5 : 1) * K;
       ctx.setLineDash([2*K,2*K]);
       ctx.globalAlpha = r.hold ? 0.55 : 0.95;
-      ctx.beginPath();
-      ctx.ellipse(r.x+r.w/2, r.y+r.h/2, r.w/2, r.h/2, 0, 0, Math.PI*2);
+      roundRectPath(r.x, r.y, r.w, r.h, Math.min(r.w, r.h) * 0.22);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
@@ -3161,14 +3263,442 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   //  - 감지된 덩어리를 프레임 간 추적해 깜빡임 없이 일정 시간 유지
   //  - 제외 영역 내부는 감지하지 않음
   // =====================================================================
-  const motion = { cols:96, rows:54, bg:null, prev:null, lastT:-1, frames:0, tracks:[], nextId:1, rects:[] };
-  function resetMotion(){ motion.bg = null; motion.prev = null; motion.lastT = -1; motion.frames = 0; motion.tracks = []; motion.rects = []; }
+  // =====================================================================
+  // AI 사람 인식 (TensorFlow.js + COCO-SSD, 지연 로딩)
+  // =====================================================================
+  let lastMergedAutoRects = [];
+  const aiCanvas = document.createElement('canvas');
+  const aiCtx = aiCanvas.getContext('2d', {willReadFrequently:true});
+  const aiCropCanvas = document.createElement('canvas');
+  const aiCropCtx = aiCropCanvas.getContext('2d', {willReadFrequently:true});
+  const aiRoiCanvas = document.createElement('canvas');
+  const aiRoiCtx = aiRoiCanvas.getContext('2d', {willReadFrequently:true});
+
+  const aiPerson = {
+    model: null,
+    loading: null,
+    failed: false,
+    busy: false,
+    lastInferT: -1,
+    lastTrackT: -1,
+    tracks: [],      // { id, x, y, w, h, vx, vy, hits, score, firstSeen, lastSeen, confirmed }
+    nextId: 10000,
+    dismissed: [],   // { x, y, t }
+    roiPrev: null,
+    roiPrevT: -1
+  };
+  function resetAiState(){
+    aiPerson.lastInferT = -1;
+    aiPerson.lastTrackT = -1;
+    aiPerson.tracks = [];
+    aiPerson.dismissed = [];
+    aiPerson.roiPrev = null;
+    aiPerson.roiPrevT = -1;
+  }
+  function loadExternalScript(src, timeoutMs = 25000){
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if(existing && existing.dataset.loaded === '1'){ resolve(); return; }
+      if(existing) existing.remove();
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      const timer = setTimeout(() => { s.remove(); reject(new Error('스크립트 로드 시간 초과')); }, timeoutMs);
+      s.onload = () => { clearTimeout(timer); s.dataset.loaded = '1'; resolve(); };
+      s.onerror = () => { clearTimeout(timer); s.remove(); reject(new Error('스크립트 로드 실패')); };
+      document.head.appendChild(s);
+    });
+  }
+  function setAiStatus(text, kind = 'info'){
+    const el = $('aiModelStatus');
+    if(!el) return;
+    el.className = `notice ${kind}`;
+    const ic = kind === 'ok' ? 'check-circle' : kind === 'danger' ? 'alert' : kind === 'warn' ? 'alert' : 'sparkles';
+    el.innerHTML = `${ico(ic)}<div>${text}</div>`;
+  }
+  async function ensureAiModelLoaded(){
+    if(aiPerson.model) return aiPerson.model;
+    if(aiPerson.loading) return aiPerson.loading;
+    aiPerson.failed = false;
+    setAiStatus('AI 사람 인식 모델을 불러오는 중입니다... (최초 1회 약 7MB)', 'info');
+    setToolbarStatus('AI 모델 로딩 중', 'busy');
+    aiPerson.loading = (async () => {
+      try{
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js', 25000);
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js', 25000);
+        if(window.tf && window.tf.ready){
+          try{ await window.tf.ready(); }catch(_){
+            if(window.tf.setBackend){ try{ await window.tf.setBackend('cpu'); await window.tf.ready(); }catch(__){} }
+          }
+        }
+        if(!window.cocoSsd) throw new Error('COCO-SSD 모듈 초기화 실패');
+        const model = await withTimeout(window.cocoSsd.load({ base: 'mobilenet_v2' }), 45000, 'AI 모델 로딩 시간 초과');
+        aiPerson.model = model;
+        setAiStatus('AI 사람 인식 준비 완료 — 에스컬레이터·출입문은 무시하고 사람만 추적·모자이크합니다.', 'ok');
+        toast('AI 사람 인식 모델이 준비되었습니다.', {type:'success'});
+        return model;
+      } catch(err){
+        aiPerson.failed = true;
+        console.warn('AI 모델 로드 실패 — 움직임 감지 모드로 자동 전환합니다.', err);
+        setAiStatus('AI 모델 연결 불가 (오프라인/사내망) — <strong>움직임 (오프라인)</strong> 모드로 자동 전환되었습니다.', 'warn');
+        if(autoDetectMode === 'ai'){
+          setAutoDetectMode('motion', {silent:true});
+        }
+        toast('오프라인/망 차단 환경으로 움직임 감지 모드로 자동 전환되었습니다.', {type:'warn'});
+        return null;
+      } finally {
+        aiPerson.loading = null;
+        setToolbarStatus();
+      }
+    })();
+    return aiPerson.loading;
+  }
+
+  // 움직임이 집중된 구역(에스컬레이터·복도·출입문)을 저해상도로 빠르게 찾아 확대 추론(ROI) 좌표로 사용합니다.
+  // 주의: 이 ROI는 AI 모델에 확대 이미지를 보여주기 위한 용도일 뿐, 직접 모자이크를 그리지 않습니다.
+  function computeMotionFocusCrop(source, sw, sh, t){
+    const gw = 64, gh = 36;
+    if(aiRoiCanvas.width !== gw) aiRoiCanvas.width = gw;
+    if(aiRoiCanvas.height !== gh) aiRoiCanvas.height = gh;
+    aiRoiCtx.drawImage(source, 0, 0, gw, gh);
+    const px = aiRoiCtx.getImageData(0, 0, gw, gh).data;
+    const n = gw * gh;
+    const cur = new Float32Array(n);
+    for(let i=0, p=0; p<n; i+=4, p++) cur[p] = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
+
+    let crop = null;
+    if(aiPerson.roiPrev && Math.abs(t - aiPerson.roiPrevT) <= 0.8 && Math.abs(t - aiPerson.roiPrevT) >= 0.01){
+      let minX = gw, maxX = -1, minY = gh, maxY = -1, cnt = 0;
+      for(let y=0; y<gh; y++) for(let x=0; x<gw; x++){
+        const idx = y*gw + x;
+        if(Math.abs(cur[idx] - aiPerson.roiPrev[idx]) > 14){
+          cnt++;
+          if(x < minX) minX = x;
+          if(x > maxX) maxX = x;
+          if(y < minY) minY = y;
+          if(y > maxY) maxY = y;
+        }
+      }
+      if(cnt >= 4 && maxX >= minX && maxY >= minY){
+        let rx = (minX / gw) * sw;
+        let ry = (minY / gh) * sh;
+        let rw = ((maxX - minX + 1) / gw) * sw;
+        let rh = ((maxY - minY + 1) / gh) * sh;
+        // 최소 화면의 42% 크기로 여유 있게 확장해 사람 전신이 잘리지 않게 보장
+        const targetW = clampNum(Math.max(rw * 1.6, sw * 0.44), sw * 0.35, sw * 0.72);
+        const targetH = clampNum(Math.max(rh * 1.5, sh * 0.55), sh * 0.45, sh * 0.85);
+        const cx = rx + rw / 2, cy = ry + rh / 2;
+        const x0 = clampNum(Math.round(cx - targetW / 2), 0, Math.max(0, Math.round(sw - targetW)));
+        const y0 = clampNum(Math.round(cy - targetH / 2), 0, Math.max(0, Math.round(sh - targetH)));
+        crop = { x: x0, y: y0, w: Math.round(targetW), h: Math.round(targetH) };
+      }
+    }
+    aiPerson.roiPrev = cur;
+    aiPerson.roiPrevT = t;
+    // 움직임 단서가 없는 정지 장면에서는 상단 중앙(원거리 복도/에스컬레이터 상부)을 확대 검사
+    if(!crop){
+      const cw = Math.round(sw * 0.52), ch = Math.round(sh * 0.65);
+      crop = { x: Math.round((sw - cw) / 2), y: Math.round(sh * 0.05), w: cw, h: ch };
+    }
+    return crop;
+  }
+
+  // 전체 프레임 감지 결과와 확대(ROI) 감지 결과를 IoU 기준 NMS로 중복 제거 병합
+  function mergeRawAiDetections(dets){
+    dets.sort((a, b) => b.score - a.score);
+    const out = [];
+    for(const d of dets){
+      const dup = out.some(kept => {
+        if(iou(kept, d) > 0.38) return true;
+        // 한 박스가 다른 박스의 70% 이상을 포함하면 중복으로 간주
+        const ox = Math.min(kept.x + kept.w, d.x + d.w) - Math.max(kept.x, d.x);
+        const oy = Math.min(kept.y + kept.h, d.y + d.h) - Math.max(kept.y, d.y);
+        if(ox > 0 && oy > 0){
+          const inter = ox * oy;
+          const smaller = Math.min(kept.w * kept.h, d.w * d.h);
+          if(smaller > 0 && inter / smaller > 0.70) return true;
+        }
+        return false;
+      });
+      if(!dup) out.push(d);
+    }
+    return out;
+  }
+
+  // AI 감지 박스를 시간축 추적기(aiPerson.tracks)에 매칭해 떨림·끊김을 제거합니다.
+  function updateAiTracks(dets, t){
+    if(aiPerson.lastTrackT >= 0 && (t < aiPerson.lastTrackT - 0.05 || t - aiPerson.lastTrackT > 1.5)){
+      aiPerson.tracks = [];
+    }
+    const holdSec = clampNum((Number(aiHold?.value) || 8) / 10, 0.2, 3.0);
+    const tracks = aiPerson.tracks;
+    const used = new Set();
+
+    // 1) 기존 트랙을 예측 위치로 이동시킨 뒤 새 AI 감지와 매칭
+    for(const tr of tracks){
+      const dt = Math.max(0, t - tr.lastUpdateT);
+      tr.predX = tr.x + (tr.vx || 0) * dt;
+      tr.predY = tr.y + (tr.vy || 0) * dt;
+      tr.lastUpdateT = t;
+    }
+
+    dets.sort((a, b) => b.score - a.score);
+    for(const d of dets){
+      let best = null, bestScore = 0;
+      for(const tr of tracks){
+        if(used.has(tr)) continue;
+        const predBox = { x: tr.predX, y: tr.predY, w: tr.w, h: tr.h };
+        const ov = iou(predBox, d);
+        const dist = Math.hypot((predBox.x + predBox.w/2) - (d.x + d.w/2), (predBox.y + predBox.h/2) - (d.y + d.h/2));
+        const maxDim = Math.max(predBox.w, predBox.h, d.w, d.h);
+        const sc = ov > 0 ? (0.5 + ov) : (dist < maxDim * 0.75 ? 0.4 * (1 - dist / (maxDim * 0.75)) : 0);
+        if(sc > bestScore){ bestScore = sc; best = tr; }
+      }
+
+      if(best && bestScore > 0.18){
+        used.add(best);
+        const dt = Math.max(0.03, t - best.lastSeen);
+        const prevCx = best.x + best.w / 2, prevCy = best.y + best.h / 2;
+        const detCx = d.x + d.w / 2, detCy = d.y + d.h / 2;
+        // 부드러운 위치·크기 보간 (EMA)
+        const alphaPos = 0.58;
+        const alphaSize = 0.42;
+        const newW = best.w + (d.w - best.w) * alphaSize;
+        const newH = best.h + (d.h - best.h) * alphaSize;
+        const newCx = prevCx + (detCx - prevCx) * alphaPos;
+        const newCy = prevCy + (detCy - prevCy) * alphaPos;
+        // 속도 추정 (급격한 튐 방지 위해 클램프)
+        const rawVx = clampNum((newCx - prevCx) / dt, -stage.width * 0.6, stage.width * 0.6);
+        const rawVy = clampNum((newCy - prevCy) / dt, -stage.height * 0.6, stage.height * 0.6);
+        best.vx = (best.vx || 0) * 0.5 + rawVx * 0.5;
+        best.vy = (best.vy || 0) * 0.5 + rawVy * 0.5;
+        best.x = newCx - newW / 2;
+        best.y = newCy - newH / 2;
+        best.w = newW;
+        best.h = newH;
+        best.predX = best.x;
+        best.predY = best.y;
+        best.hits++;
+        best.score = best.score * 0.4 + d.score * 0.6;
+        best.lastSeen = t;
+        if(best.hits >= 2 || best.score >= 0.42) best.confirmed = true;
+      } else {
+        tracks.push({
+          id: aiPerson.nextId++,
+          x: d.x, y: d.y, w: d.w, h: d.h,
+          predX: d.x, predY: d.y,
+          vx: 0, vy: 0,
+          hits: 1,
+          score: d.score,
+          firstSeen: t,
+          lastSeen: t,
+          lastUpdateT: t,
+          confirmed: d.score >= 0.42 // 신뢰도 42% 이상은 첫 프레임 즉시 확정
+        });
+      }
+    }
+
+    // 2) 미감지된 트랙은 유지 시간(holdSec) 동안 예측 위치로 유지 후 정리
+    for(let i = tracks.length - 1; i >= 0; i--){
+      const tr = tracks[i];
+      const age = t - tr.lastSeen;
+      if(!tr.confirmed && age > 0.25){
+        tracks.splice(i, 1);
+      } else if(tr.confirmed && age > holdSec){
+        tracks.splice(i, 1);
+      } else if(age > 0){
+        // 미감지 구간에는 감쇠된 속도로 부드럽게 이동
+        tr.vx *= 0.85;
+        tr.vy *= 0.85;
+        tr.x = tr.predX;
+        tr.y = tr.predY;
+      }
+    }
+    aiPerson.lastTrackT = t;
+  }
+
+  function aiTracksToRects(t){
+    const padRatio = clampNum((Number(aiPadding?.value) || 10) / 100, 0, 0.35);
+    const out = [];
+    for(const tr of aiPerson.tracks){
+      if(!tr.confirmed) continue;
+      const dt = clampNum(t - tr.lastUpdateT, 0, 0.35);
+      const bx = tr.x + (tr.vx || 0) * dt;
+      const by = tr.y + (tr.vy || 0) * dt;
+      const px = tr.w * padRatio, py = tr.h * padRatio;
+      const rc = clampRect({ x: bx - px, y: by - py, w: tr.w + px * 2, h: tr.h + py * 2 });
+      if(rc.w < 6 || rc.h < 6) continue;
+      const cx = rc.x + rc.w / 2, cy = rc.y + rc.h / 2;
+      const dismissed = aiPerson.dismissed.some(d => Math.abs(t - d.t) < 2.0 && Math.hypot(cx - d.x, cy - d.y) < Math.max(rc.w, rc.h) * 0.45);
+      if(dismissed) continue;
+      out.push({
+        ...rc,
+        block: clampNum(Math.round(Math.max(rc.w, rc.h) / 11), 10, 32),
+        id: tr.id,
+        score: tr.score,
+        hold: (t - tr.lastSeen) > 0.14,
+        isAi: true
+      });
+    }
+    return out;
+  }
+
+  async function runAiInferenceOnSource(source, t){
+    const model = aiPerson.model || await ensureAiModelLoaded();
+    if(!model) return [];
+    const maxW = exporting ? 448 : 512;
+    const sw = source.displayWidth || source.videoWidth || stage.width;
+    const sh = source.displayHeight || source.videoHeight || stage.height;
+    if(!sw || !sh) return [];
+    const minScore = clampNum((Number(aiConfidence?.value) || 24) / 100, 0.12, 0.9);
+
+    // 1차: 전체 화면 추론
+    const scale = sw > maxW ? (maxW / sw) : 1;
+    const cw = Math.max(64, Math.round(sw * scale));
+    const ch = Math.max(64, Math.round(sh * scale));
+    if(aiCanvas.width !== cw) aiCanvas.width = cw;
+    if(aiCanvas.height !== ch) aiCanvas.height = ch;
+    aiCtx.drawImage(source, 0, 0, cw, ch);
+    const fullPreds = await model.detect(aiCanvas, 20, minScore);
+    const sx = stage.width / cw, sy = stage.height / ch;
+    const rawDets = [];
+    for(const p of fullPreds){
+      if(p.class !== 'person' || p.score < minScore) continue;
+      const [bx, by, bw, bh] = p.bbox;
+      rawDets.push({ x: bx * sx, y: by * sy, w: bw * sx, h: bh * sy, score: p.score });
+    }
+
+    // 2차: 활성 구역 확대 추론 (고속 렌더링 중에는 0.30초 간격으로 실행해 속도 향상)
+    const runCrop = !exporting || (aiPerson.lastCropT === undefined || Math.abs(t - aiPerson.lastCropT) >= 0.30);
+    const roi = runCrop ? computeMotionFocusCrop(source, sw, sh, t) : null;
+    if(runCrop) aiPerson.lastCropT = t;
+    if(roi && roi.w >= 48 && roi.h >= 48){
+      const maxCropW = exporting ? 320 : 384;
+      const rScale = roi.w > maxCropW ? (maxCropW / roi.w) : 1;
+      const rw = Math.max(48, Math.round(roi.w * rScale));
+      const rh = Math.max(48, Math.round(roi.h * rScale));
+      if(aiCropCanvas.width !== rw) aiCropCanvas.width = rw;
+      if(aiCropCanvas.height !== rh) aiCropCanvas.height = rh;
+      aiCropCtx.drawImage(source, roi.x, roi.y, roi.w, roi.h, 0, 0, rw, rh);
+      const cropPreds = await model.detect(aiCropCanvas, 20, minScore);
+      const stageScaleX = stage.width / sw, stageScaleY = stage.height / sh;
+      for(const p of cropPreds){
+        if(p.class !== 'person' || p.score < minScore) continue;
+        const [bx, by, bw, bh] = p.bbox;
+        const origX = roi.x + (bx / rScale);
+        const origY = roi.y + (by / rScale);
+        const origW = bw / rScale;
+        const origH = bh / rScale;
+        rawDets.push({
+          x: origX * stageScaleX,
+          y: origY * stageScaleY,
+          w: origW * stageScaleX,
+          h: origH * stageScaleY,
+          score: p.score
+        });
+      }
+    }
+
+    const mergedDets = mergeRawAiDetections(rawDets);
+    updateAiTracks(mergedDets, t);
+    aiPerson.lastInferT = t;
+    return aiTracksToRects(t);
+  }
+
+  async function ensureAiDetectionsAt(t, frameSrc){
+    if(aiPerson.lastInferT >= 0 && Math.abs(t - aiPerson.lastInferT) < 0.15){
+      return aiTracksToRects(t);
+    }
+    try{
+      return await runAiInferenceOnSource(frameSrc || srcVideo, t);
+    } catch(_){
+      return aiTracksToRects(t);
+    }
+  }
+  function triggerAiPreviewDetect(t, force = false){
+    if(aiPerson.failed || !duration || exporting) return;
+    if(aiPerson.busy && !force) return;
+    if(!aiPerson.model && !aiPerson.loading){
+      ensureAiModelLoaded().then((m) => {
+        if(m && duration && autoMotionMosaic.checked && usesAiDetection()){
+          triggerAiPreviewDetect(srcVideo.currentTime || t, true);
+        }
+      }).catch(() => {});
+      return;
+    }
+    if(!aiPerson.model || aiPerson.busy) return;
+    aiPerson.busy = true;
+    runAiInferenceOnSource(srcVideo, t).then(() => {
+      if(!exporting && autoMotionMosaic.checked && usesAiDetection()){
+        drawFrame(undefined, {editing:true});
+      }
+    }).catch(() => {}).finally(() => { aiPerson.busy = false; });
+  }
+  function getAiAutoRects(t, editing){
+    if(editing){
+      if(aiPerson.lastInferT < 0 || Math.abs(t - aiPerson.lastInferT) >= 0.11){
+        triggerAiPreviewDetect(t);
+      }
+    }
+    return aiTracksToRects(t);
+  }
+  function mergeAutoDetections(aiList, moList, t){
+    const combined = moList.map(m => ({...m}));
+    for(const a of aiList){
+      const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+      let matched = null;
+      for(const c of combined){
+        const ccx = c.x + c.w / 2, ccy = c.y + c.h / 2;
+        if(iou(a, c) > 0.18 ||
+           (acx >= c.x && acx <= c.x + c.w && acy >= c.y && acy <= c.y + c.h) ||
+           (ccx >= a.x && ccx <= a.x + a.w && ccy >= a.y && ccy <= a.y + a.h)){
+          matched = c;
+          break;
+        }
+      }
+      if(matched){
+        const u = unionRect(matched, a);
+        if(u.w <= stage.width * 0.30){
+          Object.assign(matched, u);
+        }
+        const tr = motion.tracks.find(x => x.id === matched.id);
+        if(tr){ tr.aiBoosted = true; tr.confirmed = true; }
+      } else {
+        if(a.w <= stage.width * 0.30){
+          combined.push({...a});
+        }
+      }
+    }
+    return combined;
+  }
+
+  const motion = {
+    cols: 160, rows: 90,
+    bgR: null, bgG: null, bgB: null,
+    prevL: null,
+    lastT: -1,
+    frames: 0,
+    tracks: [],
+    nextId: 1,
+    rects: []
+  };
+  function resetMotion(){
+    motion.bgR = null; motion.bgG = null; motion.bgB = null;
+    motion.prevL = null;
+    motion.lastT = -1;
+    motion.frames = 0;
+    motion.tracks = [];
+    motion.rects = [];
+    resetAiState();
+  }
   function motionSettings(){
+    const padPct = clampNum(Number(aiPadding?.value ?? 14), 0, 35) / 100;
     return {
-      thr:Number(motionSensitivity.value) || 24,
-      minSize:(Number(motionMinSize.value) || 8) / 100,
-      hold:(Number(motionHold.value) || 15) / 10,
-      personOnly:motionPersonOnly.checked
+      thr: Number(motionSensitivity.value) || 22,
+      minSize: (Number(motionMinSize.value) || 6) / 100,
+      hold: (Number(motionHold.value) || 15) / 10,
+      pad: padPct,
+      personOnly: motionPersonOnly ? motionPersonOnly.checked : true
     };
   }
   function clampRect(r){
@@ -3192,42 +3722,72 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   function updateAutoMotion(t){
     if(!duration) return [];
     if(motion.lastT >= 0){
-      if(Math.abs(t - motion.lastT) < 0.004) return motion.rects;            // 같은 프레임 다시 그리기
-      if(t < motion.lastT - 0.02 || t - motion.lastT > 0.75) resetMotion(); // 탐색/점프 → 모델 초기화
+      if(Math.abs(t - motion.lastT) < 0.004) return motion.rects;
+      if(t < motion.lastT - 0.03 || t - motion.lastT > 0.85) resetMotion();
     }
     const cols = motion.cols;
-    const rows = Math.max(32, Math.round(cols * stage.height / stage.width));
+    const rows = Math.max(40, Math.round(cols * stage.height / stage.width));
     motion.rows = rows;
     if(motionCanvas.width !== cols) motionCanvas.width = cols;
     if(motionCanvas.height !== rows) motionCanvas.height = rows;
     motionCtx.drawImage(activeFrameSource || srcVideo, 0, 0, cols, rows);
     const px = motionCtx.getImageData(0, 0, cols, rows).data;
     const n = cols * rows;
-    const cur = new Float32Array(n);
-    for(let i=0, p=0; p<n; i+=4, p++) cur[p] = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
+
+    const curR = new Float32Array(n);
+    const curG = new Float32Array(n);
+    const curB = new Float32Array(n);
+    const curL = new Float32Array(n);
+    for(let i = 0, p = 0; p < n; i += 4, p++){
+      const r = px[i], g = px[i+1], b = px[i+2];
+      curR[p] = r; curG[p] = g; curB[p] = b;
+      curL[p] = 0.299*r + 0.587*g + 0.114*b;
+    }
+
     const S = motionSettings();
-    if(!motion.bg || motion.bg.length !== n){
-      motion.bg = Float32Array.from(cur); motion.prev = cur; motion.lastT = t; motion.frames = 1; motion.rects = [];
+    if(!motion.bgR || motion.bgR.length !== n){
+      motion.bgR = Float32Array.from(curR);
+      motion.bgG = Float32Array.from(curG);
+      motion.bgB = Float32Array.from(curB);
+      motion.prevL = curL;
+      motion.lastT = t;
+      motion.frames = 1;
+      motion.rects = [];
       return [];
     }
-    const bg = motion.bg, prev = motion.prev;
+
+    const bgR = motion.bgR, bgG = motion.bgG, bgB = motion.bgB, prevL = motion.prevL;
     const raw = new Uint8Array(n);
-    const mov = new Uint8Array(n);   // 직전 프레임 대비 실제 움직임만
+    const mov = new Uint8Array(n);
     let fgCount = 0;
-    const thrPrev = S.thr * 0.85;
-    for(let p=0; p<n; p++){
-      const c = cur[p];
-      const m = Math.abs(c - prev[p]) > thrPrev;
-      if(m) mov[p] = 1;
-      if(m || Math.abs(c - bg[p]) > S.thr){ raw[p] = 1; fgCount++; }
+    const thrRgb = S.thr;
+    const thrPrev = S.thr * 0.90;
+
+    for(let p = 0; p < n; p++){
+      const dR = Math.abs(curR[p] - bgR[p]);
+      const dG = Math.abs(curG[p] - bgG[p]);
+      const dB = Math.abs(curB[p] - bgB[p]);
+      const maxRgbDiff = dR > dG ? (dR > dB ? dR : dB) : (dG > dB ? dG : dB);
+      const meanRgbDiff = (dR + dG + dB) * 0.3333;
+      const frameDiff = Math.abs(curL[p] - prevL[p]);
+      if(frameDiff > thrPrev) mov[p] = 1;
+      if(maxRgbDiff > thrRgb && meanRgbDiff > thrRgb * 0.62){
+        raw[p] = 1;
+        fgCount++;
+      }
     }
-    // 조명 급변/카메라 흔들림: 화면 대부분이 변하면 배경을 새로 잡고 기존 추적만 유지합니다.
-    if(fgCount > n * 0.5){
-      motion.bg = Float32Array.from(cur); motion.prev = cur; motion.lastT = t; motion.frames++;
-      motion.rects = tracksToRects(t);
+
+    if(fgCount > n * 0.55){
+      motion.bgR = Float32Array.from(curR);
+      motion.bgG = Float32Array.from(curG);
+      motion.bgB = Float32Array.from(curB);
+      motion.prevL = curL;
+      motion.lastT = t;
+      motion.frames++;
+      motion.rects = tracksToRects(t, S);
       return motion.rects;
     }
-    // 제외 영역(현재 시점에 현시) 내부는 감지하지 않습니다.
+
     const sx = stage.width / cols, sy = stage.height / rows;
     revealRegions.forEach(r => {
       if(!regionVisibleAtTime(r, t)) return;
@@ -3235,120 +3795,170 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       if(!rc) return;
       const x0 = clampNum(Math.floor(rc.x/sx), 0, cols-1), x1 = clampNum(Math.ceil((rc.x+rc.w)/sx), 0, cols-1);
       const y0 = clampNum(Math.floor(rc.y/sy), 0, rows-1), y1 = clampNum(Math.ceil((rc.y+rc.h)/sy), 0, rows-1);
-      for(let y=y0; y<=y1; y++) for(let x=x0; x<=x1; x++) raw[y*cols+x] = 0;
+      for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++) raw[y*cols+x] = 0;
     });
-    // 열림 연산(잡음 제거) 후 팽창(팔다리 연결)
-    const er = new Uint8Array(n);
-    for(let y=1; y<rows-1; y++) for(let x=1; x<cols-1; x++){
-      const i = y*cols+x;
-      if(!raw[i]) continue;
-      if(raw[i-1] + raw[i+1] + raw[i-cols] + raw[i+cols] >= 2) er[i] = 1;
-    }
-    const mask = new Uint8Array(n);
-    for(let y=0; y<rows; y++) for(let x=0; x<cols; x++){
-      if(!er[y*cols+x]) continue;
-      for(let dy=-1; dy<=1; dy++){ const ny=y+dy; if(ny<0||ny>=rows) continue;
-        for(let dx=-1; dx<=1; dx++){ const nx=x+dx; if(nx<0||nx>=cols) continue; mask[ny*cols+nx] = 1; } }
-    }
-    // 배경 모델 갱신: 정지 배경은 빠르게, 전경(사람)은 아주 느리게 흡수합니다.
-    // 초기화 직후(약 1초)는 전경도 빠르게 학습해, 첫 프레임에 있던 사람이 떠난 자리가
-    // '유령'으로 남지 않게 합니다.
-    // (실제로 움직이는 셀은 예열 중에도 느리게 학습해, 지나간 자리에 잔상이 남지 않게 합니다.)
-    const warm = motion.frames < 20;
-    const alphaStatic = warm ? 0.08 : 0.004;
-    for(let p=0; p<n; p++){ const a = mask[p] ? (mov[p] ? 0.004 : alphaStatic) : 0.06; bg[p] += (cur[p]-bg[p])*a; }
-    motion.prev = cur; motion.lastT = t; motion.frames++;
 
-    const blobs = connectedComponents(mask, cols, rows, er, mov);
+    // 1) 에스컬레이터 계단 줄무늬(1픽셀 높이 가로 잔물결) 및 고립 잡음 제거
+    const er = new Uint8Array(n);
+    for(let y = 1; y < rows - 1; y++){
+      for(let x = 1; x < cols - 1; x++){
+        const i = y*cols + x;
+        if(!raw[i]) continue;
+        const hNeighbors = raw[i-1] + raw[i+1];
+        const vNeighbors = raw[i-cols] + raw[i+cols];
+        if(vNeighbors === 0) continue;
+        if(hNeighbors + vNeighbors >= 2) er[i] = 1;
+      }
+    }
+
+    // 2) 사람 신체의 머리·몸통·다리를 하나로 연결하는 수직 중심 팽창
+    const mask = new Uint8Array(n);
+    for(let y = 0; y < rows; y++){
+      for(let x = 0; x < cols; x++){
+        if(!er[y*cols+x]) continue;
+        for(let dy = -2; dy <= 2; dy++){
+          const ny = y + dy;
+          if(ny < 0 || ny >= rows) continue;
+          for(let dx = -1; dx <= 1; dx++){
+            const nx = x + dx;
+            if(nx < 0 || nx >= cols) continue;
+            mask[ny*cols+nx] = 1;
+          }
+        }
+      }
+    }
+
+    // 3) 배경 모델 보호 갱신 (전경 마스크 및 추적 영역 내부는 배경 흡수 동결)
+    const protectedMask = new Uint8Array(n);
+    for(const tr of motion.tracks){
+      const px0 = clampNum(Math.floor(tr.x / sx) - 2, 0, cols - 1);
+      const px1 = clampNum(Math.ceil((tr.x + tr.w) / sx) + 2, 0, cols - 1);
+      const py0 = clampNum(Math.floor(tr.y / sy) - 2, 0, rows - 1);
+      const py1 = clampNum(Math.ceil((tr.y + tr.h) / sy) + 2, 0, rows - 1);
+      for(let y = py0; y <= py1; y++){
+        for(let x = px0; x <= px1; x++) protectedMask[y*cols + x] = 1;
+      }
+    }
+    const bgAlpha = motion.frames < 15 ? 0.05 : 0.015;
+    for(let p = 0; p < n; p++){
+      if(mask[p] || protectedMask[p]) continue;
+      bgR[p] += (curR[p] - bgR[p]) * bgAlpha;
+      bgG[p] += (curG[p] - bgG[p]) * bgAlpha;
+      bgB[p] += (curB[p] - bgB[p]) * bgAlpha;
+    }
+    motion.prevL = curL;
+    motion.lastT = t;
+    motion.frames++;
+
+    // 4) 연결 성분 분석 + 유리 반사(투명 휘도 변화) 필터링
+    const blobs = connectedComponents(mask, cols, rows, er, mov, curL, bgR, bgG, bgB);
     const cands = [];
     const minH = stage.height * S.minSize;
     const frameArea = stage.width * stage.height;
+
     for(const b of blobs){
-      // 크기 판정은 팽창 전(실제 변화 셀) 범위로, 박스는 팽창 범위로 잡습니다.
-      const coreW = (b.coreMaxX-b.coreMinX+1)*sx, coreH = (b.coreMaxY-b.coreMinY+1)*sy;
-      let w = (b.maxX-b.minX+1)*sx, h = (b.maxY-b.minY+1)*sy, x = b.minX*sx, y = b.minY*sy;
-      const fill = b.count / ((b.maxX-b.minX+1)*(b.maxY-b.minY+1));
-      // 너무 작음(깜빡이는 등·멀리 흔들리는 나뭇잎). 사람 형태 모드에서는 세로 크기로 판정합니다.
-      if(S.personOnly ? coreH < minH*0.75 : Math.max(coreW, coreH) < minH*0.6) continue;
-      if(w*h > frameArea*0.4) continue;               // 화면 대부분(조명 변화)
+      const coreW = (b.coreMaxX - b.coreMinX + 1) * sx;
+      const coreH = (b.coreMaxY - b.coreMinY + 1) * sy;
+      let w = (b.maxX - b.minX + 1) * sx;
+      let h = (b.maxY - b.minY + 1) * sy;
+      let x = b.minX * sx;
+      let y = b.minY * sy;
+      const fill = b.count / ((b.maxX - b.minX + 1) * (b.maxY - b.minY + 1));
+
+      if(coreH < minH * 0.72) continue;
+      if(w * h > frameArea * 0.28) continue;
+
+      if(b.bgCorr > 0.92 && b.meanContrast < thrRgb * 1.45) continue;
+
       if(S.personOnly){
-        // '움직이는 사람'만: 배경과 달라 보이기만 하는 정지 물체(놓인 짐·열린 문·지나간 자리)는
-        // 이 블롭 안에 실제 프레임 간 움직임이 있어야 후보가 됩니다.
-        if(b.movCount < 3) continue;
         const ratio = h / Math.max(1, w);
         const coreRatio = coreH / Math.max(1, coreW);
-        if(ratio < 1.0) continue;                           // 가로로 넓음 → 차량·자전거·그림자·문
-        if(coreRatio < 0.8) continue;                       // 실제 움직인 부분도 가로로 넓으면 제외
-        if(ratio > 6) continue;                             // 가늘고 긴 선(깜빡임/기둥)
-        if(w > stage.width*0.30) continue;                  // 사람 한 명으로 보기엔 너무 넓음
-        if(fill < 0.14) continue;                           // 매우 흩어진 잡음
+        if(ratio < 0.75) continue;
+        if(coreRatio < 0.65) continue;
+        if(ratio > 5.8) continue;
+        if(w > stage.width * 0.28) continue;
+        if(fill < 0.16) continue;
       }
-      // 신체 전체가 들어오도록 완만하게 확장(머리 쪽 여유)
-      const cx = x + w/2;
-      const nh = Math.max(h*1.12, S.personOnly ? w*1.05 : h);
-      const nw = w*1.22;
-      x = cx - nw/2; y = y - (nh - h)*0.65; w = nw; h = nh;
-      cands.push(clampRect({x, y, w, h}));
+
+      // 사람 전체(머리 끝~발 끝)를 빈틈없이 덮는 전신 여백 확장
+      const cx = x + w / 2;
+      const padX = Math.max(w * (0.14 + S.pad * 0.6), 8);
+      const padTop = Math.max(h * (0.12 + S.pad * 0.6), 10);
+      const padBot = Math.max(h * (0.06 + S.pad * 0.3), 6);
+      const nw = w + padX * 2;
+      const nh = Math.max(h + padTop + padBot, S.personOnly ? nw * 1.15 : h);
+      x = cx - nw / 2;
+      y = y - padTop;
+      cands.push(clampRect({ x, y, w: nw, h: nh }));
     }
+
     matchTracks(mergeCandidates(cands), t, S);
-    pruneStillTracks(t, S, mov, cur, cols, rows, sx, sy);
-    motion.rects = tracksToRects(t);
+    motion.rects = tracksToRects(t, S);
     return motion.rects;
   }
 
-  // 실제 움직임이 전혀 없는 '유령'(사람이 떠난 자리가 배경과 달라 보이는 영역)은
-  // 유지 시간이 지나면 제거하고 그 자리를 배경으로 흡수합니다.
-  function pruneStillTracks(t, S, mov, cur, cols, rows, sx, sy){
-    const bg = motion.bg;
-    for(let i = motion.tracks.length - 1; i >= 0; i--){
-      const tr = motion.tracks[i];
-      const x0 = clampNum(Math.floor(tr.x/sx), 0, cols-1), x1 = clampNum(Math.ceil((tr.x+tr.w)/sx), 0, cols-1);
-      const y0 = clampNum(Math.floor(tr.y/sy), 0, rows-1), y1 = clampNum(Math.ceil((tr.y+tr.h)/sy), 0, rows-1);
-      let moving = 0, total = 0;
-      for(let y=y0; y<=y1; y++) for(let x=x0; x<=x1; x++){ total++; if(mov[y*cols+x]) moving++; }
-      const still = total > 0 && moving / total < 0.006;
-      if(!still){ tr.stillSince = null; continue; }
-      if(tr.stillSince == null){ tr.stillSince = t; continue; }
-      if(t - tr.stillSince > S.hold){
-        for(let y=y0; y<=y1; y++) for(let x=x0; x<=x1; x++){ const p = y*cols+x; bg[p] = cur[p]; }
-        motion.tracks.splice(i, 1);
-      }
-    }
-  }
-
-  function connectedComponents(mask, cols, rows, core, movArr){
-    const n = cols*rows;
+  function connectedComponents(mask, cols, rows, core, movArr, curL, bgR, bgG, bgB){
+    const n = cols * rows;
     const visited = new Uint8Array(n);
     const queue = new Int32Array(n);
     const blobs = [];
-    for(let s=0; s<n; s++){
+    for(let s = 0; s < n; s++){
       if(!mask[s] || visited[s]) continue;
-      let head=0, tail=0; queue[tail++] = s; visited[s] = 1;
-      let minX=cols, maxX=-1, minY=rows, maxY=-1, count=0, movCount=0;
-      let coreMinX=cols, coreMaxX=-1, coreMinY=rows, coreMaxY=-1;
+      let head = 0, tail = 0;
+      queue[tail++] = s;
+      visited[s] = 1;
+      let minX = cols, maxX = -1, minY = rows, maxY = -1, count = 0, movCount = 0;
+      let coreMinX = cols, coreMaxX = -1, coreMinY = rows, coreMaxY = -1;
+      let sumC = 0, sumB = 0, sumCC = 0, sumBB = 0, sumCB = 0, sumDiff = 0;
+
       while(head < tail){
         const i = queue[head++];
         const x = i % cols, y = (i - x) / cols;
         count++;
         if(movArr && movArr[i]) movCount++;
-        if(x<minX) minX=x; if(x>maxX) maxX=x; if(y<minY) minY=y; if(y>maxY) maxY=y;
-        if(core && core[i]){ if(x<coreMinX) coreMinX=x; if(x>coreMaxX) coreMaxX=x; if(y<coreMinY) coreMinY=y; if(y>coreMaxY) coreMaxY=y; }
-        if(x>0 && mask[i-1] && !visited[i-1]){ visited[i-1]=1; queue[tail++]=i-1; }
-        if(x<cols-1 && mask[i+1] && !visited[i+1]){ visited[i+1]=1; queue[tail++]=i+1; }
-        if(y>0 && mask[i-cols] && !visited[i-cols]){ visited[i-cols]=1; queue[tail++]=i-cols; }
-        if(y<rows-1 && mask[i+cols] && !visited[i+cols]){ visited[i+cols]=1; queue[tail++]=i+cols; }
+        if(x < minX) minX = x; if(x > maxX) maxX = x;
+        if(y < minY) minY = y; if(y > maxY) maxY = y;
+        if(core && core[i]){
+          if(x < coreMinX) coreMinX = x; if(x > coreMaxX) coreMaxX = x;
+          if(y < coreMinY) coreMinY = y; if(y > coreMaxY) coreMaxY = y;
+          const cl = curL[i];
+          const bl = 0.299*bgR[i] + 0.587*bgG[i] + 0.114*bgB[i];
+          sumC += cl; sumB += bl;
+          sumCC += cl * cl; sumBB += bl * bl; sumCB += cl * bl;
+          sumDiff += Math.abs(cl - bl);
+        }
+        if(x > 0 && mask[i-1] && !visited[i-1]){ visited[i-1] = 1; queue[tail++] = i-1; }
+        if(x < cols-1 && mask[i+1] && !visited[i+1]){ visited[i+1] = 1; queue[tail++] = i+1; }
+        if(y > 0 && mask[i-cols] && !visited[i-cols]){ visited[i-cols] = 1; queue[tail++] = i-cols; }
+        if(y < rows-1 && mask[i+cols] && !visited[i+cols]){ visited[i+cols] = 1; queue[tail++] = i+cols; }
       }
-      if(coreMaxX < 0){ coreMinX=minX; coreMaxX=maxX; coreMinY=minY; coreMaxY=maxY; }
-      if(count >= 4) blobs.push({minX, maxX, minY, maxY, count, movCount, coreMinX, coreMaxX, coreMinY, coreMaxY});
+      if(coreMaxX < 0){ coreMinX = minX; coreMaxX = maxX; coreMinY = minY; coreMaxY = maxY; }
+      let bgCorr = 0, meanContrast = 999;
+      const cn = (coreMaxX - coreMinX + 1) * (coreMaxY - coreMinY + 1);
+      if(cn >= 6){
+        const mC = sumC / count, mB = sumB / count;
+        const vC = Math.max(0, sumCC / count - mC * mC);
+        const vB = Math.max(0, sumBB / count - mB * mB);
+        const denom = Math.sqrt(vC * vB);
+        bgCorr = denom > 1e-3 ? clampNum((sumCB / count - mC * mB) / denom, -1, 1) : 0;
+        meanContrast = sumDiff / count;
+      }
+      if(count >= 5){
+        blobs.push({ minX, maxX, minY, maxY, count, movCount, coreMinX, coreMaxX, coreMinY, coreMaxY, bgCorr, meanContrast });
+      }
     }
     return blobs;
   }
+
   function shouldMerge(a, b){
     const ox = Math.min(a.x+a.w, b.x+b.w) - Math.max(a.x, b.x);
     const oy = Math.min(a.y+a.h, b.y+b.h) - Math.max(a.y, b.y);
-    if(ox > 0 && oy > 0){ const inter = ox*oy; if(inter/(a.w*a.h + b.w*b.h - inter) > 0.1) return true; }
-    if(ox > Math.min(a.w, b.w)*0.45 && -oy < stage.height*0.06) return true;   // 상하로 나뉜 몸통/다리
-    if(oy > Math.min(a.h, b.h)*0.5 && -ox < stage.width*0.015) return true;    // 좌우로 살짝 떨어진 팔
+    if(ox > 0 && oy > 0){
+      const inter = ox * oy;
+      if(inter / (a.w*a.h + b.w*b.h - inter) > 0.15) return true;
+    }
+    const unionW = Math.max(a.x+a.w, b.x+b.w) - Math.min(a.x, b.x);
+    if(unionW <= stage.width * 0.24 && ox > Math.min(a.w, b.w) * 0.50 && -oy < stage.height * 0.05) return true;
     return false;
   }
   function mergeCandidates(rects){
@@ -3356,8 +3966,15 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     let changed = true;
     while(changed){
       changed = false;
-      outer: for(let i=0; i<list.length; i++) for(let j=i+1; j<list.length; j++){
-        if(shouldMerge(list[i], list[j])){ list[i] = unionRect(list[i], list[j]); list.splice(j,1); changed = true; break outer; }
+      outer: for(let i = 0; i < list.length; i++){
+        for(let j = i + 1; j < list.length; j++){
+          if(shouldMerge(list[i], list[j])){
+            list[i] = unionRect(list[i], list[j]);
+            list.splice(j, 1);
+            changed = true;
+            break outer;
+          }
+        }
       }
     }
     return list;
@@ -3365,85 +3982,125 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   function matchScore(tr, c){
     const i = iou(tr, c);
     if(i > 0) return 0.5 + i;
-    const d = Math.hypot((tr.x+tr.w/2)-(c.x+c.w/2), (tr.y+tr.h/2)-(c.y+c.h/2));
-    const lim = Math.max(tr.w, tr.h, c.w, c.h) * 0.7;
-    return d < lim ? 0.3*(1 - d/lim) : 0;
+    const d = Math.hypot((tr.x+tr.w/2) - (c.x+c.w/2), (tr.y+tr.h/2) - (c.y+c.h/2));
+    const lim = Math.max(tr.w, tr.h, c.w, c.h) * 0.72;
+    return d < lim ? 0.35 * (1 - d / lim) : 0;
   }
   function matchTracks(cands, t, S){
     const tracks = motion.tracks;
     const used = new Set();
-    cands.sort((a,b) => b.w*b.h - a.w*a.h);
+    cands.sort((a, b) => b.w*b.h - a.w*a.h);
     for(const c of cands){
       let best = null, bestScore = 0;
-      for(const tr of tracks){ if(used.has(tr)) continue; const sc = matchScore(tr, c); if(sc > bestScore){ bestScore = sc; best = tr; } }
+      for(const tr of tracks){
+        if(used.has(tr)) continue;
+        const sc = matchScore(tr, c);
+        if(sc > bestScore){ bestScore = sc; best = tr; }
+      }
       if(best && bestScore > 0.2){
         used.add(best);
-        const grow = c.w*c.h > best.w*best.h ? 0.5 : 0.3;
-        best.w += (c.w - best.w)*grow; best.h += (c.h - best.h)*grow;
-        const cx = c.x + c.w/2, cy = c.y + c.h/2, bcx = best.x + best.w/2, bcy = best.y + best.h/2;
-        const ncx = bcx + (cx-bcx)*0.55, ncy = bcy + (cy-bcy)*0.55;
-        best.x = ncx - best.w/2; best.y = ncy - best.h/2;
-        best.hits++; best.lastSeen = t;
-        // 중심 위치 이력을 기록해 '순 이동 거리'를 계산합니다 — 제자리 흔들림(왕복)과 걸어가는 사람을 구분합니다.
+        const dt = Math.max(0.03, t - best.lastSeen);
+        const grow = c.w*c.h > best.w*best.h ? 0.55 : 0.35;
+        best.w += (c.w - best.w) * grow;
+        best.h += (c.h - best.h) * grow;
+        const cx = c.x + c.w/2, cy = c.y + c.h/2;
+        const bcx = best.x + best.w/2, bcy = best.y + best.h/2;
+        const ncx = bcx + (cx - bcx) * 0.62;
+        const ncy = bcy + (cy - bcy) * 0.62;
+        best.vx = clampNum((ncx - bcx) / dt, -stage.width * 0.5, stage.width * 0.5);
+        best.vy = clampNum((ncy - bcy) / dt, -stage.height * 0.5, stage.height * 0.5);
+        best.x = ncx - best.w / 2;
+        best.y = ncy - best.h / 2;
+        best.hits++;
+        best.lastSeen = t;
         const hist = best.hist || (best.hist = []);
-        if(!hist.length || t - hist[hist.length-1].t >= 0.08) hist.push({t, cx:ncx, cy:ncy});
-        while(hist.length && t - hist[0].t > 1.6) hist.shift();
+        if(!hist.length || t - hist[hist.length-1].t >= 0.06) hist.push({ t, cx: ncx, cy: ncy, w: best.w, h: best.h });
+        while(hist.length && t - hist[0].t > 2.5) hist.shift();
         best.travel = netTravel(best, t);
       } else {
-        tracks.push({id:motion.nextId++, x:c.x, y:c.y, w:c.w, h:c.h, hits:1, firstSeen:t, lastSeen:t, confirmed:false,
-          hist:[{t, cx:c.x + c.w/2, cy:c.y + c.h/2}], travel:0});
+        tracks.push({
+          id: motion.nextId++,
+          x: c.x, y: c.y, w: c.w, h: c.h,
+          vx: 0, vy: 0,
+          hits: 1, firstSeen: t, lastSeen: t,
+          confirmed: false, aiBoosted: false,
+          hist: [{ t, cx: c.x + c.w/2, cy: c.y + c.h/2, w: c.w, h: c.h }],
+          travel: 0
+        });
       }
     }
-    for(let i=tracks.length-1; i>=0; i--){
+    for(let i = tracks.length - 1; i >= 0; i--){
       const tr = tracks[i];
       const age = t - tr.lastSeen;
-      if(!tr.confirmed && tr.hits >= 3 && (t - tr.firstSeen) >= 0.08){
-        // '움직이는 사람만' 모드: 몸 폭의 절반 이상 실제로 이동한 대상만 확정합니다.
-        // (나뭇가지·깃발·전광판처럼 제자리에서 흔들리는 물체는 확정되지 않아 모자이크되지 않습니다.)
-        if(!S.personOnly || (tr.travel || 0) >= 1){ tr.confirmed = true; tr.lastTravelT = t; }
+      if(!tr.confirmed && tr.hits >= 2 && (t - tr.firstSeen) >= 0.04){
+        if(!S.personOnly || (tr.travel || 0) >= 1 || tr.aiBoosted){
+          tr.confirmed = true;
+          tr.lastTravelT = t;
+        }
       }
-      if(!tr.confirmed && age > 0.3) tracks.splice(i,1);
-      else if(tr.confirmed && age > S.hold) tracks.splice(i,1);
-      // '움직이는 사람만' 모드: 확정된 뒤에도 유지 시간 동안 이동이 전혀 없이 제자리 움직임만 계속되면
-      // (사람이 떠난 자리에 남은 흔들리는 물체 등) 해제합니다. 사람이 잠시 멈춘 경우는 유지 시간만큼 계속 가립니다.
-      else if(S.personOnly && tr.confirmed && t - (tr.lastTravelT ?? tr.firstSeen) > S.hold + 0.5) tracks.splice(i,1);
-    }
-    for(let i=0; i<tracks.length; i++) for(let j=tracks.length-1; j>i; j--){
-      if(iou(tracks[i], tracks[j]) > 0.55){
-        const a = tracks[i], b = tracks[j];
-        Object.assign(a, unionRect(a, b));
-        a.hits = Math.max(a.hits, b.hits); a.lastSeen = Math.max(a.lastSeen, b.lastSeen); a.firstSeen = Math.min(a.firstSeen, b.firstSeen); a.confirmed = a.confirmed || b.confirmed;
-        tracks.splice(j,1);
+      if(!tr.confirmed && age > 0.35){
+        tracks.splice(i, 1);
+      } else if(tr.confirmed && age > S.hold){
+        tracks.splice(i, 1);
       }
     }
-    if(tracks.length > 16){ tracks.sort((a,b) => b.hits - a.hits); tracks.length = 16; }
+    for(let i = 0; i < tracks.length; i++){
+      for(let j = tracks.length - 1; j > i; j--){
+        if(iou(tracks[i], tracks[j]) > 0.55){
+          const a = tracks[i], b = tracks[j];
+          Object.assign(a, unionRect(a, b));
+          a.hits = Math.max(a.hits, b.hits);
+          a.lastSeen = Math.max(a.lastSeen, b.lastSeen);
+          a.firstSeen = Math.min(a.firstSeen, b.firstSeen);
+          a.confirmed = a.confirmed || b.confirmed;
+          a.aiBoosted = a.aiBoosted || b.aiBoosted;
+          tracks.splice(j, 1);
+        }
+      }
+    }
+    if(tracks.length > 32){ tracks.sort((a, b) => b.hits - a.hits); tracks.length = 32; }
   }
-  // 최근 이력 중 0.4초 이상 지난 위치와 비교한 순 이동 거리가 '사람이 걸어간 정도'면 1, 아니면 0.
-  // 기준: 화면 폭의 4% 이상이면서 몸 폭의 35% 이상 이동. 제자리 왕복(흔들림)은 순 이동이 작아 통과하지 못합니다.
   function netTravel(tr, t){
     const hist = tr.hist || [];
     if(hist.length < 2) return 0;
-    const cur = hist[hist.length-1];
-    const need = Math.max(stage.width*0.04, tr.w*0.35);
-    for(let i=0; i<hist.length-1; i++){
-      if(cur.t - hist[i].t < 0.4) break;
-      if(Math.hypot(cur.cx - hist[i].cx, cur.cy - hist[i].cy) >= need){ tr.lastTravelT = t; return 1; }
+    const cur = hist[hist.length - 1];
+    const needPos = Math.max(stage.width * 0.010, tr.w * 0.12);
+    for(let i = 0; i < hist.length - 1; i++){
+      if(cur.t - hist[i].t < 0.12) break;
+      const dPos = Math.hypot(cur.cx - hist[i].cx, cur.cy - hist[i].cy);
+      const dSize = Math.hypot((cur.w||tr.w) - (hist[i].w||tr.w), (cur.h||tr.h) - (hist[i].h||tr.h));
+      if(dPos >= needPos || dSize >= Math.max(5, tr.h * 0.10)){
+        tr.lastTravelT = t;
+        return 1;
+      }
     }
     return 0;
   }
-  function tracksToRects(t){
+  function tracksToRects(t, S){
     const out = [];
     for(const tr of motion.tracks){
       if(!tr.confirmed) continue;
-      const r = clampRect({x:tr.x, y:tr.y, w:tr.w, h:tr.h});
-      if(r.w < 4 || r.h < 4) continue;
-      out.push({...r, block:clampNum(Math.round(Math.max(r.w, r.h)/12), 10, 30), id:tr.id, hold:(t - tr.lastSeen) > 0.1});
+      const age = Math.max(0, t - tr.lastSeen);
+      const predDt = clampNum(age, 0, 0.35);
+      const r = clampRect({
+        x: tr.x + (tr.vx || 0) * predDt,
+        y: tr.y + (tr.vy || 0) * predDt,
+        w: tr.w,
+        h: tr.h
+      });
+      if(r.w < 6 || r.h < 6) continue;
+      out.push({
+        ...r,
+        block: clampNum(Math.round(Math.max(r.w, r.h) / 11), 10, 32),
+        id: tr.id,
+        hold: age > 0.12
+      });
     }
     return out;
   }
   function hitAutoRect(p){
     if(!autoMotionMosaic.checked) return null;
-    return motion.rects.find(r => p.x >= r.x && p.x <= r.x+r.w && p.y >= r.y && p.y <= r.y+r.h) || null;
+    return lastMergedAutoRects.find(r => p.x >= r.x && p.x <= r.x+r.w && p.y >= r.y && p.y <= r.y+r.h) || null;
   }
 
   // 자동 감지 박스 메뉴
@@ -3472,12 +4129,14 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     const pad = 0.06;
     const padded = clampRect({x:rect.x - rect.w*pad, y:rect.y - rect.h*pad, w:rect.w*(1+2*pad), h:rect.h*(1+2*pad)});
     if(action === 'reveal'){
-      const reg = { id:uid(), color:'#ffffff', shape:'rect', keyframes:[], pendingPlace:false, reveal:true, visibilityKeys:visibilityKeysFromCreateTime(t) };
+      const reg = { id:uid(), z:++layerSeq, color:'#ffffff', shape:'rect', keyframes:[], pendingPlace:false, reveal:true, visibilityKeys:visibilityKeysFromCreateTime(t) };
       upsertKeyframe(reg, t, padded, 18);
       revealRegions.push(reg);
       setSingleSelectedRegion(reg.id);
       motion.tracks = motion.tracks.filter(tr => tr.id !== id);
       motion.rects = tracksToRects(t);
+      aiPerson.tracks = aiPerson.tracks.filter(tr => tr.id !== id);
+      lastMergedAutoRects = lastMergedAutoRects.filter(r => r.id !== id);
       rerender(); commitHistory();
       announceRegionCreated(reg);
     }else if(action === 'fix'){
@@ -3490,6 +4149,11 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     }else if(action === 'dismiss'){
       motion.tracks = motion.tracks.filter(tr => tr.id !== id);
       motion.rects = tracksToRects(t);
+      if(rect.isAi){
+        aiPerson.dismissed.push({ x: rect.x + rect.w/2, y: rect.y + rect.h/2, t });
+        aiPerson.tracks = aiPerson.tracks.filter(tr => tr.id !== id);
+        lastMergedAutoRects = lastMergedAutoRects.filter(r => r.id !== id);
+      }
       drawFrame(undefined, {editing:true});
     }
   });
@@ -3851,16 +4515,25 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       return;
     }
 
-    // 2개 이상 묶음 선택된 상태에서 선택된 영역을 드래그하면 모두 함께 이동합니다.
+    // 2개 이상 묶음 선택된 상태에서 선택된 영역을 드래그하면 영상 재생을 멈추지 않고
+    // 현재 프레임(t)과 마우스 이동에 맞춰 각 영역의 키프레임·추적 위치를 실시간으로 기록합니다.
     if(region && selectedRegionIds.size > 1 && selectedRegionIds.has(region.id)){
       const moving = selectedRegions()
         .filter(r => !isRegionCompleted(r.id) && regionVisibleAtTime(r,t))
         .map(r => ({region:r,rect:getRectAtTime(r,t)}))
         .filter(v => v.rect);
       if(moving.length > 1){
-        // 드래그 중 재생 시간이 흐르면 위치 기준이 어긋나 과하게 움직이므로, 드래그 동안 시간을 고정합니다.
-        srcVideo.pause();
-        drag={type:'multi-pending',items:moving,t0:t,startX:p.x,startY:p.y,startClientX:e.clientX,startClientY:e.clientY};
+        drag={
+          type:'multi-pending',
+          items:moving,
+          t0:t,
+          lastT:t,
+          startX:p.x,
+          startY:p.y,
+          startClientX:e.clientX,
+          startClientY:e.clientY,
+          anchorRects:moving.map(m => ({...m.rect}))
+        };
         return;
       }
     }
@@ -3871,7 +4544,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       if(auto){ drag = { type:'auto-click', rect:auto, startClientX:e.clientX, startClientY:e.clientY }; return; }
       // 빈 영상 위를 드래그하면 바로 새 모자이크 영역을 만듭니다.
       const newRegion = {
-        id:uid(), color:COLORS[regions.length % COLORS.length], shape:'rect', keyframes:[], pendingPlace:false,
+        id:uid(), z:++layerSeq, color:COLORS[regions.length % COLORS.length], shape:'rect', keyframes:[], pendingPlace:false,
         visibilityKeys:visibilityKeysFromCreateTime(t)
       };
       regions.push(newRegion);
@@ -3922,19 +4595,30 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       const moved = Math.hypot((e.clientX||drag.startClientX)-drag.startClientX, (e.clientY||drag.startClientY)-drag.startClientY);
       if(moved < 4) return;
       drag.type = 'multi-move';
-      drawFrame(drag.t0,{editing:true});
     }
     if(drag.type === 'multi-move'){
-      const tt = drag.t0;
+      const tt = clampNum(t, 0, duration || t);
       const dx = p.x - drag.startX, dy = p.y - drag.startY;
       let minDx = -Infinity, maxDx = Infinity, minDy = -Infinity, maxDy = Infinity;
-      drag.items.forEach(({rect}) => {
-        minDx = Math.max(minDx, -rect.x); maxDx = Math.min(maxDx, stage.width - (rect.x + rect.w));
-        minDy = Math.max(minDy, -rect.y); maxDy = Math.min(maxDy, stage.height - (rect.y + rect.h));
+      drag.items.forEach(({rect}, idx) => {
+        const base = (drag.anchorRects && drag.anchorRects[idx]) || rect;
+        minDx = Math.max(minDx, -base.x); maxDx = Math.min(maxDx, stage.width - (base.x + base.w));
+        minDy = Math.max(minDy, -base.y); maxDy = Math.min(maxDy, stage.height - (base.y + base.h));
       });
       const cdx = clampNum(dx, minDx, maxDx), cdy = clampNum(dy, minDy, maxDy);
-      drag.items.forEach(({region, rect:startRect}) => {
-        upsertKeyframe(region, tt, { x:clampNum(startRect.x + cdx, 0, stage.width - startRect.w), y:clampNum(startRect.y + cdy, 0, stage.height - startRect.h), w:startRect.w, h:startRect.h }, currentBlockOf(region, tt));
+      drag.items.forEach(({region, rect:startRect}, idx) => {
+        const base = (drag.anchorRects && drag.anchorRects[idx]) || startRect;
+        const nextRect = {
+          x:clampNum(base.x + cdx, 0, stage.width - base.w),
+          y:clampNum(base.y + cdy, 0, stage.height - base.h),
+          w:base.w,
+          h:base.h
+        };
+        upsertKeyframe(region, tt, nextRect, currentBlockOf(region, tt));
+        if(region.tracking){
+          region.tracking.lastRect = {...nextRect};
+          region.tracking.lastT = tt;
+        }
       });
       drawFrame(tt, {editing:true});
       return;
@@ -4910,7 +5594,7 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
         new Uint8Array(4),
         FastMp4Muxer.ascii('vide'),
         new Uint8Array(12),
-        FastMp4Muxer.ascii('VideoHandler ')
+        new Uint8Array([...FastMp4Muxer.ascii('VideoHandler'), 0])
       );
 
       // vmhd
@@ -5049,6 +5733,10 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     if(!currentSourceFile) return null;
     if(!('VideoDecoder' in window) || !('VideoEncoder' in window) || !('EncodedVideoChunk' in window) || !('VideoFrame' in window)) return null;
 
+    if(autoMotionMosaic.checked && usesAiDetection() && !aiPerson.model && !aiPerson.failed){
+      setExportProgress(1, 'AI 사람 인식 모델 준비 중...');
+      try{ await ensureAiModelLoaded(); }catch(_){}
+    }
     setExportProgress(1, '영상 구조 분석 중 (고속 렌더링)');
     const track = await parseMp4VideoTrack(currentSourceFile);
     if(!track || !track.sampleCount) return null;
@@ -5131,6 +5819,9 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
                 if(srcT > segMaxSrcT) segMaxSrcT = srcT;
 
                 activeFrameSource = frame;
+                if(autoMotionMosaic.checked && usesAiDetection() && aiPerson.model){
+                  await ensureAiDetectionsAt(srcT, frame);
+                }
                 updateActiveTrackers(srcT);
                 drawFrame(srcT, { editing: false });
                 activeFrameSource = null;
@@ -5154,12 +5845,12 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
                 }
                 encodedFrames++;
 
-                while(encoder.encodeQueueSize > 8 && !fatalError && !exportCancelRequested){
-                  await new Promise(r => setTimeout(r, 2));
+                while(encoder.encodeQueueSize > 16 && !fatalError && !exportCancelRequested){
+                  await new Promise(r => setTimeout(r, 1));
                 }
                 if(exportCancelRequested) throw new Error('EXPORT_CANCELLED');
                 const nowMs = performance.now();
-                if(nowMs - lastUiAt > 300){
+                if(nowMs - lastUiAt > 500){
                   lastUiAt = nowMs;
                   const doneSec = elapsedSegDur + Math.max(0, srcT - seg.start);
                   const p = clampNum(doneSec / totalDur, 0, 0.99);
@@ -5168,7 +5859,6 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
                   const remain = p > 0.03 ? wallSec * (1 - p) / p : null;
                   setExportProgress(p * 100, `고속 렌더링 · ${fmt(doneSec)} / ${fmt(totalDur)}${remain != null ? ` · 약 ${Math.ceil(remain)}초 남음` : ''} (${speed.toFixed(1)}x)`);
                   updateTimeUI(srcT);
-                  await new Promise(r => setTimeout(r, 0));
                 }
               } finally {
                 activeFrameSource = null;
@@ -5197,8 +5887,8 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
           }
           const buf = new Uint8Array(await currentSourceFile.slice(bStart, bEnd).arrayBuffer());
           for(let k=idx; k<=j && !fatalError && !exportCancelRequested; k++){
-            while(decoder.decodeQueueSize > 8 && !fatalError && !exportCancelRequested){
-              await new Promise(r => setTimeout(r, 2));
+            while(decoder.decodeQueueSize > 16 && !fatalError && !exportCancelRequested){
+              await new Promise(r => setTimeout(r, 1));
             }
             if(exportCancelRequested) break;
             const rel = track.offsets[k] - bStart;
@@ -5288,10 +5978,12 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
       if(fastRes && fastRes.blob){
         setExportProgress(100, '렌더링 완료');
         const mp4Blob = fastRes.blob;
+        if(window.__lastExportUrl){ try{ URL.revokeObjectURL(window.__lastExportUrl); }catch(_){} }
         const url = URL.createObjectURL(mp4Blob);
+        window.__lastExportUrl = url;
         const speedX = (totalDur / Math.max(0.1, fastRes.elapsedSec)).toFixed(1);
         exportResult.innerHTML = `
-          <div class="notice ok">${ico('check-circle')}<div>고속 렌더링 완료 (${fastRes.presetLabel} · ${fastRes.width}×${fastRes.height}) · ${fmt(totalDur)} · ${fmtBytes(mp4Blob.size)} · ${fastRes.elapsedSec.toFixed(1)}초 소요 (${speedX}x)<br><span class="hint">아래 4단계에서 배부용 HTML을 바로 만들거나, MP4 영상 파일로 즉시 저장할 수 있습니다.</span></div></div>
+          <div class="notice ok">${ico('check-circle')}<div>고속 렌더링 완료 (${fastRes.presetLabel} · ${fastRes.width}×${fastRes.height} · 무음 출력) · ${fmt(totalDur)} · ${fmtBytes(mp4Blob.size)} · ${fastRes.elapsedSec.toFixed(1)}초 소요 (${speedX}x)<br><span class="hint">아래 4단계에서 배부용 HTML을 바로 만들거나, MP4 영상 파일로 즉시 저장할 수 있습니다. (음성은 제외됩니다)</span></div></div>
           <div class="row" style="margin-top:8px;">
             <a class="dl" href="${url}" download="edited_${Date.now()}.mp4">${ico('download')} MP4로 PC 저장</a>
           </div>
@@ -5366,7 +6058,9 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
         $('saveMp4Btn').addEventListener('click', saveLastExportAsMp4);
       } else {
         const blob = new Blob(chunks, {type:'video/webm'});
+        if(window.__lastExportUrl){ try{ URL.revokeObjectURL(window.__lastExportUrl); }catch(_){} }
         const url = URL.createObjectURL(blob);
+        window.__lastExportUrl = url;
         exportResult.innerHTML = `
           <div class="notice ok">${ico('check-circle')}<div>렌더링 완료 · ${fmt(totalDur)} · ${fmtBytes(blob.size)}<br><span class="hint">아래 4단계에서 배부용 HTML을 만들거나, 영상 파일로 바로 저장할 수 있습니다.</span></div></div>
           <div class="row" style="margin-top:8px;">
@@ -5592,6 +6286,10 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
         // 같은 프레임은 다시 처리하지 않습니다. 종료 판단은 아래에서 매번 하므로 영상 끝에서도 멈추지 않습니다.
         if(ct !== lastCt){
           lastCt = ct;
+          if(autoMotionMosaic.checked && usesAiDetection() && aiPerson.model && !aiPerson.busy && (aiPerson.lastInferT < 0 || Math.abs(ct - aiPerson.lastInferT) >= 0.12)){
+            aiPerson.busy = true;
+            runAiInferenceOnSource(srcVideo, ct).catch(() => {}).finally(() => { aiPerson.busy = false; });
+          }
           updateActiveTrackers(ct);
           onProgress(ct);
           drawFrame(ct, {editing:false}); // 편집용 표시선은 녹화되지 않습니다.
@@ -5604,274 +6302,6 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     });
   }
 
-
-  // ---------------- 휴대폰에서 100% 여는 비밀번호 보호 ZIP (자바스크립트 없이 OS 기본 압축 해제만으로 재생) ----------------
-  // 아이폰의 "미리보기(Quick Look)"는 HTML 안의 자바스크립트를 절대 실행하지 않기 때문에,
-  // 어떤 코드를 넣어도 그 화면 자체를 원천적으로 우회할 수 없습니다. 대신 아이폰 파일 앱과
-  // 안드로이드 파일관리자가 자바스크립트 없이 네이티브로 지원하는 "암호 걸린 ZIP 압축 풀기"
-  // 기능을 이용해, 압축을 풀면 영상이 OS 기본 동영상 재생기로 바로 열리게 만듭니다.
-  // (이 방식은 코드가 실행되지 않으므로 "열람기한 자동 만료"는 적용되지 않고, 압축 암호로만
-  //  접근을 제한합니다 — 대신 Quick Look 문제 자체가 생길 여지가 없어 가장 확실하게 열립니다.)
-  const CRC32_TABLE = (function(){
-    const table = new Uint32Array(256);
-    for(let n=0;n<256;n++){
-      let c=n;
-      for(let k=0;k<8;k++){ c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); }
-      table[n]=c>>>0;
-    }
-    return table;
-  })();
-  function crc32Bytes(bytes){
-    let c = 0xFFFFFFFF;
-    for(let i=0;i<bytes.length;i++){ c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); }
-    return (c ^ 0xFFFFFFFF) >>> 0;
-  }
-  function makeZipCryptoKeys(password){
-    let key0=0x12345678, key1=0x23456789, key2=0x34567890;
-    function crcByte(crcVal, b){ return CRC32_TABLE[(crcVal ^ b) & 0xFF] ^ (crcVal >>> 8); }
-    function updateKeys(b){
-      key0 = crcByte(key0, b) >>> 0;
-      key1 = (key1 + (key0 & 0xFF)) >>> 0;
-      key1 = (Math.imul(key1, 134775813) + 1) >>> 0;
-      key2 = crcByte(key2, (key1 >>> 24) & 0xFF) >>> 0;
-    }
-    const pwBytes = new TextEncoder().encode(password);
-    for(let i=0;i<pwBytes.length;i++) updateKeys(pwBytes[i]);
-    return {
-      updateKeys,
-      decryptByte: function(){
-        const temp = (key2 | 2) & 0xFFFF;
-        return (Math.imul(temp, temp ^ 1) >> 8) & 0xFF;
-      }
-    };
-  }
-  function zipCryptoEncrypt(password, plainBytes, crcHighByte){
-    const ks = makeZipCryptoKeys(password);
-    const header = new Uint8Array(12);
-    for(let i=0;i<11;i++) header[i] = Math.floor(Math.random()*256);
-    header[11] = crcHighByte;
-    const out = new Uint8Array(12 + plainBytes.length);
-    for(let i=0;i<12;i++){
-      const p = header[i];
-      out[i] = (p ^ ks.decryptByte()) & 0xFF;
-      ks.updateKeys(p);
-    }
-    for(let i=0;i<plainBytes.length;i++){
-      const p = plainBytes[i];
-      out[12+i] = (p ^ ks.decryptByte()) & 0xFF;
-      ks.updateKeys(p);
-    }
-    return out;
-  }
-  function zipWriteU32(arr, offset, value){
-    arr[offset]=value&0xFF; arr[offset+1]=(value>>>8)&0xFF; arr[offset+2]=(value>>>16)&0xFF; arr[offset+3]=(value>>>24)&0xFF;
-  }
-  function zipWriteU16(arr, offset, value){
-    arr[offset]=value&0xFF; arr[offset+1]=(value>>>8)&0xFF;
-  }
-  function zipDosDateTime(date){
-    const dosTime = ((date.getHours()&0x1F)<<11) | ((date.getMinutes()&0x3F)<<5) | ((date.getSeconds()>>1)&0x1F);
-    const dosDate = (((date.getFullYear()-1980)&0x7F)<<9) | (((date.getMonth()+1)&0xF)<<5) | (date.getDate()&0x1F);
-    return { dosTime, dosDate };
-  }
-  function buildZipEntry(nameBytes, plainBytes, password, dosTime, dosDate, localOffset){
-    const crc = crc32Bytes(plainBytes);
-    const crcHighByte = (crc >>> 24) & 0xFF;
-    const encryptedData = zipCryptoEncrypt(password, plainBytes, crcHighByte);
-    const compressedSize = encryptedData.length;
-    const uncompressedSize = plainBytes.length;
-
-    const localHeader = new Uint8Array(30 + nameBytes.length);
-    zipWriteU32(localHeader, 0, 0x04034b50);
-    zipWriteU16(localHeader, 4, 20);
-    zipWriteU16(localHeader, 6, 0x0001);
-    zipWriteU16(localHeader, 8, 0);
-    zipWriteU16(localHeader, 10, dosTime);
-    zipWriteU16(localHeader, 12, dosDate);
-    zipWriteU32(localHeader, 14, crc);
-    zipWriteU32(localHeader, 18, compressedSize);
-    zipWriteU32(localHeader, 22, uncompressedSize);
-    zipWriteU16(localHeader, 26, nameBytes.length);
-    zipWriteU16(localHeader, 28, 0);
-    localHeader.set(nameBytes, 30);
-
-    const centralHeader = new Uint8Array(46 + nameBytes.length);
-    zipWriteU32(centralHeader, 0, 0x02014b50);
-    zipWriteU16(centralHeader, 4, 20);
-    zipWriteU16(centralHeader, 6, 20);
-    zipWriteU16(centralHeader, 8, 0x0001);
-    zipWriteU16(centralHeader, 10, 0);
-    zipWriteU16(centralHeader, 12, dosTime);
-    zipWriteU16(centralHeader, 14, dosDate);
-    zipWriteU32(centralHeader, 16, crc);
-    zipWriteU32(centralHeader, 20, compressedSize);
-    zipWriteU32(centralHeader, 24, uncompressedSize);
-    zipWriteU16(centralHeader, 28, nameBytes.length);
-    zipWriteU16(centralHeader, 30, 0);
-    zipWriteU16(centralHeader, 32, 0);
-    zipWriteU16(centralHeader, 34, 0);
-    zipWriteU16(centralHeader, 36, 0);
-    zipWriteU32(centralHeader, 38, 0);
-    zipWriteU32(centralHeader, 42, localOffset);
-    centralHeader.set(nameBytes, 46);
-
-    const localBlockSize = localHeader.length + encryptedData.length;
-    return { localHeader, encryptedData, centralHeader, localBlockSize };
-  }
-
-  // entries: [{ name, bytes }, ...] — 모두 같은 암호로 각각 독립 암호화되어 압축됩니다.
-  async function buildPasswordZipMulti(entries, password){
-    const { dosTime, dosDate } = zipDosDateTime(new Date());
-    const parts = [];
-    const centralHeaders = [];
-    let offset = 0;
-    for(const entry of entries){
-      const nameBytes = new TextEncoder().encode(entry.name);
-      const built = buildZipEntry(nameBytes, entry.bytes, password, dosTime, dosDate, offset);
-      parts.push(built.localHeader, built.encryptedData);
-      centralHeaders.push(built.centralHeader);
-      offset += built.localBlockSize;
-    }
-    const centralDirOffset = offset;
-    let centralDirSize = 0;
-    for(const ch of centralHeaders) centralDirSize += ch.length;
-
-    const endRecord = new Uint8Array(22);
-    zipWriteU32(endRecord, 0, 0x06054b50);
-    zipWriteU16(endRecord, 4, 0);
-    zipWriteU16(endRecord, 6, 0);
-    zipWriteU16(endRecord, 8, entries.length);
-    zipWriteU16(endRecord, 10, entries.length);
-    zipWriteU32(endRecord, 12, centralDirSize);
-    zipWriteU32(endRecord, 16, centralDirOffset);
-    zipWriteU16(endRecord, 20, 0);
-
-    return new Blob([...parts, ...centralHeaders, endRecord], { type: 'application/zip' });
-  }
-
-  async function buildPasswordZip(blob, entryName, password){
-    const plainBytes = new Uint8Array(await blob.arrayBuffer());
-    return buildPasswordZipMulti([{ name: entryName, bytes: plainBytes }], password);
-  }
-
-  // ---------------- 아이폰 전용: .webarchive 컨테이너 (Safari가 직접 핸들러라 미리보기를 거치지 않음) ----------------
-  // 아이폰이 .html 파일을 "미리보기"로 처리하는 것과 달리, .webarchive는 Safari 자체 포맷으로
-  // 등록되어 있어 탭하면 Safari가 곧바로 열리고 자바스크립트도 정상 실행됩니다.
-  // 서버 없이, 완성된 자기완결형 HTML 문자열 하나를 그대로 이 컨테이너로 감쌉니다.
-  // (바이너리 plist(bplist00) 포맷을 직접 구현 — 외부 라이브러리/네트워크 불필요)
-  function bplistEncodeIntBytes(value){
-    if(value <= 0xFF) return Uint8Array.from([0x10, value & 0xFF]);
-    if(value <= 0xFFFF) return Uint8Array.from([0x11, (value>>>8)&0xFF, value&0xFF]);
-    if(value <= 0xFFFFFFFF) return Uint8Array.from([0x12, (value>>>24)&0xFF, (value>>>16)&0xFF, (value>>>8)&0xFF, value&0xFF]);
-    const hi = Math.floor(value / 0x100000000), lo = value >>> 0;
-    return Uint8Array.from([0x13, (hi>>>24)&0xFF,(hi>>>16)&0xFF,(hi>>>8)&0xFF,hi&0xFF, (lo>>>24)&0xFF,(lo>>>16)&0xFF,(lo>>>8)&0xFF,lo&0xFF]);
-  }
-  function bplistConcat(chunks){
-    let total = 0;
-    for(const c of chunks) total += c.length;
-    const out = new Uint8Array(total);
-    let pos = 0;
-    for(const c of chunks){ out.set(c, pos); pos += c.length; }
-    return out;
-  }
-  function bplistLengthHeader(highNibble, length){
-    if(length < 15) return Uint8Array.from([(highNibble<<4) | length]);
-    return bplistConcat([Uint8Array.from([(highNibble<<4)|0x0F]), bplistEncodeIntBytes(length)]);
-  }
-  function bplistEncodeRef(index, refSize){
-    if(refSize===1) return Uint8Array.from([index & 0xFF]);
-    if(refSize===2) return Uint8Array.from([(index>>>8)&0xFF, index&0xFF]);
-    return Uint8Array.from([(index>>>24)&0xFF,(index>>>16)&0xFF,(index>>>8)&0xFF,index&0xFF]);
-  }
-  function bplistEncodeObject(obj, refSize){
-    if(obj.type === 'data'){
-      return bplistConcat([bplistLengthHeader(0x4, obj.bytes.length), obj.bytes]);
-    }
-    if(obj.type === 'string'){
-      const strBytes = new TextEncoder().encode(obj.value); // 내부 메타 문자열은 항상 ASCII만 사용
-      return bplistConcat([bplistLengthHeader(0x5, strBytes.length), strBytes]);
-    }
-    if(obj.type === 'dict'){
-      const head = bplistLengthHeader(0xD, obj.entries.length);
-      const keyRefs = obj.entries.map(([k]) => bplistEncodeRef(k, refSize));
-      const valRefs = obj.entries.map(([,v]) => bplistEncodeRef(v, refSize));
-      return bplistConcat([head, ...keyRefs, ...valRefs]);
-    }
-    throw new Error('지원하지 않는 plist 타입');
-  }
-  // rootObj: 문자열이나 {__plistData:true, bytes:Uint8Array} 또는 Map(중첩 dict) 조합
-  function buildBinaryPlist(rootObj){
-    const objects = [];
-    function walk(o){
-      if(o && o.__plistData){
-        const idx = objects.length; objects.push({ type:'data', bytes:o.bytes }); return idx;
-      }
-      if(typeof o === 'string'){
-        const idx = objects.length; objects.push({ type:'string', value:o }); return idx;
-      }
-      if(o instanceof Map){
-        const idx = objects.length; objects.push(null); // 자리 예약 (자식 인덱스가 먼저 필요)
-        const entries = [];
-        for(const [k,v] of o.entries()){
-          entries.push([walk(k), walk(v)]);
-        }
-        objects[idx] = { type:'dict', entries };
-        return idx;
-      }
-      throw new Error('지원하지 않는 plist 값');
-    }
-    const rootIndex = walk(rootObj);
-    const refSize = objects.length <= 0xFF ? 1 : (objects.length <= 0xFFFF ? 2 : 4);
-
-    const header = new TextEncoder().encode('bplist00');
-    const objectBytesList = [];
-    const offsets = [];
-    let cursor = header.length;
-    for(let i=0;i<objects.length;i++){
-      offsets.push(cursor);
-      const bytes = bplistEncodeObject(objects[i], refSize);
-      objectBytesList.push(bytes);
-      cursor += bytes.length;
-    }
-    const offsetTableStart = cursor;
-    const offsetIntSize = offsetTableStart <= 0xFF ? 1 : (offsetTableStart <= 0xFFFF ? 2 : (offsetTableStart <= 0xFFFFFFFF ? 4 : 8));
-    function encodeOffset(off){
-      if(offsetIntSize===1) return Uint8Array.from([off&0xFF]);
-      if(offsetIntSize===2) return Uint8Array.from([(off>>>8)&0xFF, off&0xFF]);
-      if(offsetIntSize===4) return Uint8Array.from([(off>>>24)&0xFF,(off>>>16)&0xFF,(off>>>8)&0xFF,off&0xFF]);
-      const hi = Math.floor(off/0x100000000), lo = off>>>0;
-      return Uint8Array.from([(hi>>>24)&0xFF,(hi>>>16)&0xFF,(hi>>>8)&0xFF,hi&0xFF,(lo>>>24)&0xFF,(lo>>>16)&0xFF,(lo>>>8)&0xFF,lo&0xFF]);
-    }
-    const offsetTableBytesList = offsets.map(encodeOffset);
-
-    function writeBE64(arr, off, value){
-      const hi = Math.floor(value/0x100000000), lo = value>>>0;
-      arr[off]=(hi>>>24)&0xFF; arr[off+1]=(hi>>>16)&0xFF; arr[off+2]=(hi>>>8)&0xFF; arr[off+3]=hi&0xFF;
-      arr[off+4]=(lo>>>24)&0xFF; arr[off+5]=(lo>>>16)&0xFF; arr[off+6]=(lo>>>8)&0xFF; arr[off+7]=lo&0xFF;
-    }
-    const trailer = new Uint8Array(32);
-    trailer[6] = offsetIntSize;
-    trailer[7] = refSize;
-    writeBE64(trailer, 8, objects.length);
-    writeBE64(trailer, 16, rootIndex);
-    writeBE64(trailer, 24, offsetTableStart);
-
-    return bplistConcat([header, ...objectBytesList, ...offsetTableBytesList, trailer]);
-  }
-  function buildWebArchiveFromHtml(htmlString){
-    const htmlBytes = new TextEncoder().encode(htmlString);
-    const mainResource = new Map([
-      ['WebResourceData', { __plistData:true, bytes: htmlBytes }],
-      ['WebResourceMIMEType', 'text/html'],
-      ['WebResourceTextEncodingName', 'UTF-8'],
-      ['WebResourceURL', 'https://localhost/cctv-view.html'],
-    ]);
-    const root = new Map([
-      ['WebMainResource', mainResource],
-    ]);
-    const bytes = buildBinaryPlist(root);
-    return new Blob([bytes], { type: 'application/x-webarchive' });
-  }
 
   // ---------------- Crypto helpers (AES-GCM + PBKDF2) ----------------
   function bytesToBase64(bytes){
@@ -5905,15 +6335,6 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     const cipherBuf = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, buf);
     return { salt, iv, cipherBuf };
   }
-  async function decryptPackage(pkg, password){
-    const salt = base64ToBytes(pkg.salt);
-    const iv = base64ToBytes(pkg.iv);
-    const key = await deriveKey(password, salt, pkg.kdfIterations || 150000);
-    const cipherBytes = base64ToBytes(pkg.cipher);
-    const plainBuf = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, cipherBytes.buffer);
-    return new Blob([plainBuf], {type: pkg.mimeType || 'video/webm'});
-  }
-
   async function buildPrivacyPackage(blob, name, password, expiresAt, mimeType, options){
     options = options || {};
     const now = Date.now();
@@ -5945,67 +6366,6 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
   }
 
 
-  function buildDistributionHtml(pkg){
-    const pkgEncoded = bytesToBase64(new TextEncoder().encode(JSON.stringify(pkg)));
-    return `<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(pkg.name)} 열람</title>
-<style>
-  body{margin:0;background:#101217;color:#e8ecf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-  .wrap{max-width:920px;margin:0 auto;padding:28px 18px;}
-  h1{font-size:20px;margin:0 0 16px;}
-  .panel{background:#181c24;border:1px solid #303746;border-radius:10px;padding:18px;margin-top:14px;}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-  input,button{font-size:14px;border-radius:8px;padding:9px 12px;}
-  input{background:#222833;border:1px solid #3a4352;color:#fff;}
-  button{background:#4fd1c5;border:1px solid #4fd1c5;color:#071717;font-weight:700;cursor:pointer;}
-  button.danger{background:#e2555a;border-color:#e2555a;color:#fff;}
-  button:disabled{opacity:.45;cursor:not-allowed;}
-  .sub{color:#aeb7c7;font-size:13px;line-height:1.6;}
-  .dangerText{color:#ffb2b4;}
-  video{width:100%;max-height:70vh;background:#000;border-radius:8px;margin-top:14px;}
-  video::-internal-media-controls-download-button,
-  video::-webkit-media-controls-download-button {
-    display: none !important;
-  }
-  video::-webkit-media-controls-enclosure {
-    overflow: hidden;
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>CCTV 개인정보 보호 영상 열람</h1>
-  <div id="app" class="panel"></div>
-</div>
-${'<scr' + 'ipt>'}
-const pkg = decodePkg('${pkgEncoded}');
-const app = document.getElementById('app');
-blockPageInspection();
-function blockPageInspection(){
-document.addEventListener('contextmenu',function(e){e.preventDefault();});
-document.addEventListener('selectstart',function(e){if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.preventDefault();});
-document.addEventListener('dragstart',function(e){e.preventDefault();});
-document.addEventListener('copy',function(e){if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault();});
-document.addEventListener('keydown',function(e){const k=e.key.toUpperCase();if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C','K'].includes(k))||(e.ctrlKey&&['U','S'].includes(k))){e.preventDefault();e.stopPropagation();}},true);
-}
-function decodePkg(encoded){const bin=atob(encoded);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes));}
-function b64ToBytes(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes;}
-async function deriveKey(password,salt){const enc=new TextEncoder();const km=await crypto.subtle.importKey('raw',enc.encode(password),{name:'PBKDF2'},false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);}
-async function decrypt(password){const salt=b64ToBytes(pkg.salt);const iv=b64ToBytes(pkg.iv);const key=await deriveKey(password,salt);const cipher=b64ToBytes(pkg.cipher);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher.buffer);return new Blob([plain],{type:pkg.mimeType||'video/mp4'});}
-function render(){if(Date.now()>pkg.expiresAt){renderExpired();return;}const d=Math.ceil((pkg.expiresAt-Date.now())/86400000);app.innerHTML='<strong>'+pkg.name+'</strong><p class="sub">열람 가능 기간: '+new Date(pkg.expiresAt).toLocaleString()+'까지 (D-'+d+')</p><div class="row"><input id="pw" type="password" placeholder="열람 암호"><button id="open">영상 열기</button></div><div id="msg" class="sub" style="margin-top:10px;"></div><div id="player"></div>';document.getElementById('open').onclick=openVideo;document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')openVideo();});}
-async function openVideo(){if(Date.now()>pkg.expiresAt){renderExpired();return;}const msg=document.getElementById('msg');msg.textContent='암호 확인 중...';try{const blob=await decrypt(document.getElementById('pw').value);const url=URL.createObjectURL(blob);msg.textContent='';document.getElementById('player').innerHTML='<video src="'+url+'" controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false;" autoplay playsinline></video>';}catch(e){msg.innerHTML='<span class="dangerText">암호가 올바르지 않습니다.</span>';}}
-function renderExpired(){const expected=pkg.expectedDestroyFileName||pkg.name+'_열람용.html';app.innerHTML='<h1 class="dangerText">열람 기간이 만료되었습니다.</h1><p class="sub">표준 개인정보 보호 지침에 따라 파기 바랍니다.</p><p class="sub">파기 버튼을 누른 뒤 배부받은 HTML 파일을 선택하세요. 선택한 파일 이름이 <strong>'+expected+'</strong>와 다르면 이름 상이 오류가 표시되고 파기하지 않습니다.</p><button id="destroy" class="danger">파기</button><div id="destroyMsg" class="sub" style="margin-top:10px;"></div>';document.getElementById('destroy').onclick=destroyFile;}
-async function destroyFile(){const msg=document.getElementById('destroyMsg');const expected=pkg.expectedDestroyFileName||pkg.name+'_열람용.html';if(!window.showOpenFilePicker){msg.innerHTML='이 브라우저는 파일 직접 파기를 지원하지 않습니다. 파일 이름이 <strong>'+expected+'</strong>인지 확인한 뒤 해당 배부용 HTML 파일을 직접 삭제하고 휴지통을 비워주세요.';return;}try{const [handle]=await showOpenFilePicker({types:[{description:'배부용 HTML 파일',accept:{'text/html':['.html','.htm']}}]});if(handle.name!==expected){msg.innerHTML='<span class="dangerText">이름 상이 오류: 파기 대상 파일 이름이 저장된 배부용 파일 이름과 다릅니다.</span><br>선택한 파일: <strong>'+handle.name+'</strong><br>파기 대상 파일: <strong>'+expected+'</strong>';return;}if(handle.remove){await handle.remove();msg.innerHTML='<span class="dangerText">선택한 파일을 파기했습니다.</span>';}else{msg.innerHTML='파일 이름은 일치하지만 이 브라우저는 삭제 API를 지원하지 않습니다. 선택한 파일을 직접 삭제하고 휴지통을 비워주세요.';}}catch(e){msg.textContent='파기가 취소되었거나 실패했습니다.';}}
-render();
-${'</scr' + 'ipt>'}
-</body>
-</html>`;
-  }
-
   function escapeHtml(value){
     return String(value).replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
@@ -6019,12 +6379,11 @@ ${'</scr' + 'ipt>'}
     }
     const meta = {...pkg};
     delete meta.cipher;
-    meta.mobileFormat = 'cctv-mobile-v10';
-    meta.cipherEncoding = 'base64-binary-div-parts';
+    meta.mobileFormat = 'cctv-mobile-v11';
+    meta.cipherEncoding = 'base64-script-lines';
     meta.cipherPartCount = parts.length;
     meta.cipherByteLength = cipherBytes.length;
     const metaJson = JSON.stringify(meta).replace(/</g,'\u003c').replace(/>/g,'\u003e').replace(/&/g,'\u0026');
-    const partMarkup = parts.map((part,i)=>'<div class="cctvCipherPart" data-index="'+i+'">'+part+'</div>').join('');
     const safeName = escapeHtml(pkg.name || 'CCTV 영상');
     const safeExpiry = new Date(pkg.expiresAt).toLocaleString();
     const expectedDays = Math.max(0, Math.ceil((pkg.expiresAt - Date.now()) / 86400000));
@@ -6036,9 +6395,6 @@ var busy=false;
 function el(id){return document.getElementById(id);}
 function setMsg(text,error){var e=el('msg');if(e){e.textContent=text;e.className=error?'sub dangerText':'sub';}}
 function setBar(n){var e=el('bar');if(e)e.style.width=Math.max(0,Math.min(100,n))+'%';}
-// [추가] 어떤 예외든(자바스크립트 문법을 벗어난 브라우저별 예외 포함) 화면에 반드시 보이도록
-// 전역 에러 핸들러를 등록합니다. 이게 없으면 특정 휴대폰/인앱 브라우저에서
-// 아무 메시지 없이 "그냥 멈춘 것처럼" 보이는 문제를 진단할 방법이 없습니다.
 window.addEventListener('error',function(ev){
   try{ setMsg('예상치 못한 오류: '+(ev&&ev.message?ev.message:'알 수 없는 오류')+' ',true); setBar(0); busy=false; var op=el('open'); if(op)op.disabled=false; }catch(e){}
 });
@@ -6054,25 +6410,39 @@ function togglePassword(){
   if(b)b.textContent=isPw?'숨김':'보기';
   return false;
 }
+// HTTPS 배포 환경에서는 서버 응답 헤더의 Date를 읽어 기기 시계 조작 우회를 차단합니다.
+async function getTrustedNow(){
+  var localNow=Date.now();
+  try{
+    if(location.protocol==='http:'||location.protocol==='https:'){
+      var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+      var t=setTimeout(function(){if(ctrl)ctrl.abort();},3000);
+      try{
+        var res=await fetch(location.href,{method:'HEAD',cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+        var hdr=res.headers&&res.headers.get('date');
+        if(hdr){
+          var srv=Date.parse(hdr);
+          if(isFinite(srv)) return Math.max(localNow,srv);
+        }
+      }finally{ clearTimeout(t); }
+    }
+  }catch(e){}
+  return localNow;
+}
 function restoreCipher(onYield){
   var box=el('cctvCipherStore'),count=Number(META.cipherPartCount)||0,expected=Number(META.cipherByteLength)||0;
   if(!box||count<1||expected<1)throw new Error('암호화 영상 데이터 형식이 올바르지 않습니다.');
-  var nodes=box.querySelectorAll('.cctvCipherPart');
-  if(nodes.length!==count)throw new Error('암호화 영상 데이터 조각 수가 맞지 않습니다.');
-  var chunks=new Array(count),total=0;
-  for(var i=0;i<nodes.length;i++){
-    var idx=Number(nodes[i].getAttribute('data-index'));
-    if(!Number.isInteger(idx)||idx<0||idx>=count)throw new Error('암호화 영상 데이터 순서가 올바르지 않습니다.');
-    chunks[idx]=nodes[i].textContent||'';
-  }
+  var chunks=(box.textContent||'').trim().split('\\n');
+  if(chunks.length!==count)throw new Error('암호화 영상 데이터 조각 수가 맞지 않습니다.');
   var out=new Uint8Array(expected),pos=0;
   return new Promise(function(resolve,reject){
     var j=0;
     function step(){
       try{
-        var batchEnd=Math.min(count, j+40); // 40개 조각씩 처리 후 화면에 양보 (UI가 멈춘 것처럼 보이지 않도록)
+        var batchEnd=Math.min(count, j+40);
         for(; j<batchEnd; j++){
           var q=b64(chunks[j]);
+          chunks[j]=null;
           if(pos+q.length>expected){ reject(new Error('암호화 영상 데이터 크기가 올바르지 않습니다.')); return; }
           out.set(q,pos);
           pos+=q.length;
@@ -6080,7 +6450,7 @@ function restoreCipher(onYield){
         setBar(5+Math.round(pos/expected*30));
         if(onYield) onYield(pos, expected);
         if(j<count){
-          setTimeout(step,0); // 다음 배치 전에 브라우저가 화면을 그릴 수 있도록 양보
+          setTimeout(step,0);
         } else {
           if(pos!==expected){ reject(new Error('암호화 영상 데이터가 일부 누락되었습니다.')); return; }
           resolve(out);
@@ -6102,15 +6472,10 @@ function withTimeout(promise,ms,message){
       function(e){ if(done)return; done=true; clearTimeout(timer); reject(e); });
   });
 }
-function isLikelyInAppBrowser(){
-  var ua=(navigator.userAgent||'').toLowerCase();
-  var markers=['kakaotalk','fban','fbav','instagram','; wv)','naver(inapp','line/','samsungmessages','messengerliteforios','snapchat'];
-  for(var m=0;m<markers.length;m++){ if(ua.indexOf(markers[m])!==-1) return true; }
-  return false;
-}
 async function openVideo(){
   if(busy)return false;
-  if(Date.now()>Number(META.expiresAt)){
+  var nowMs=await getTrustedNow();
+  if(nowMs>Number(META.expiresAt)){
     setMsg('⛔ 열람 가능 기간이 만료되었습니다. 더 이상 영상을 열 수 없습니다.',true);
     var op=el('open');if(op)op.disabled=true;
     return false;
@@ -6120,9 +6485,8 @@ async function openVideo(){
   busy=true;
   var open=el('open');if(open)open.disabled=true;
   var CRYPTO_TIMEOUT_MS=15000;
-  var inAppHint='';
   try{
-    if(!window.crypto||!window.crypto.subtle)throw new Error('이 브라우저에서는 보안 영상 복호화를 지원하지 않습니다.'+inAppHint);
+    if(!window.crypto||!window.crypto.subtle)throw new Error('이 브라우저에서는 보안 영상 복호화를 지원하지 않습니다.');
     setMsg('암호화 영상 데이터를 준비하는 중...');
     setBar(5);
     var cipher=await restoreCipher(function(pos,expected){
@@ -6131,22 +6495,16 @@ async function openVideo(){
     setMsg('보안 키를 생성하는 중...');
     setBar(42);
     var salt=b64(META.salt),iv=b64(META.iv);
-    var km;
-    try{
-      km=await withTimeout(
-        window.crypto.subtle.importKey('raw',new TextEncoder().encode(p.value),{name:'PBKDF2'},false,['deriveKey']),
-        CRYPTO_TIMEOUT_MS,
-        '보안 키 생성이 응답하지 않습니다.'+inAppHint
-      );
-    }catch(e){ throw e; }
-    var key;
-    try{
-      key=await withTimeout(
-        window.crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:Number(META.kdfIterations)||30000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']),
-        CRYPTO_TIMEOUT_MS,
-        '보안 키 생성이 응답하지 않습니다.'+inAppHint
-      );
-    }catch(e){ throw e; }
+    var km=await withTimeout(
+      window.crypto.subtle.importKey('raw',new TextEncoder().encode(p.value),{name:'PBKDF2'},false,['deriveKey']),
+      CRYPTO_TIMEOUT_MS,
+      '보안 키 생성이 응답하지 않습니다.'
+    );
+    var key=await withTimeout(
+      window.crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:Number(META.kdfIterations)||150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']),
+      CRYPTO_TIMEOUT_MS,
+      '보안 키 생성이 응답하지 않습니다.'
+    );
     setMsg('영상 잠금을 해제하는 중...');
     setBar(70);
     var plain;
@@ -6154,7 +6512,7 @@ async function openVideo(){
       plain=await withTimeout(
         window.crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,cipher),
         CRYPTO_TIMEOUT_MS,
-        '영상 복호화가 응답하지 않습니다.'+inAppHint
+        '영상 복호화가 응답하지 않습니다.'
       );
     }catch(e){
       if(/응답하지 않습니다/.test(e&&e.message)) throw e;
@@ -6167,8 +6525,6 @@ async function openVideo(){
     v.setAttribute('controlsList','nodownload');
     v.setAttribute('disablePictureInPicture','');
     v.disablePictureInPicture=true;
-    v.setAttribute('oncontextmenu','return false;');
-    v.oncontextmenu=function(e){ e.preventDefault(); return false; };
     v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
     v.playsInline=true;
     v.setAttribute('playsinline','');
@@ -6187,272 +6543,6 @@ async function openVideo(){
     var started=false;
     try{ await v.play(); started=true; }catch(e){}
     if(!started){
-      // 브라우저가 소리 있는 자동 재생을 막으면 음소거로 먼저 재생하고, 소리 켜기는 영상 컨트롤에서 누르도록 안내합니다.
-      v.muted=true;
-      try{ await v.play(); setMsg('재생 중입니다. 소리를 켜려면 영상의 스피커 아이콘을 누르세요.'); }
-      catch(e){ setMsg('영상 잠금 해제 완료! 재생 버튼을 누르면 재생됩니다.'); }
-    }
-  }catch(e){
-    console.error(e);
-    setBar(0);
-    setMsg(e&&e.message?e.message:'영상 열기에 실패했습니다.'+inAppHint,true);
-  }finally{
-    busy=false;
-    if(open)open.disabled=false;
-  }
-  return false;
-}
-window.cctvTogglePassword=togglePassword;
-window.cctvOpenVideo=openVideo;
-function init(){
-  document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
-  document.addEventListener('dragstart',function(e){ e.preventDefault(); });
-  document.addEventListener('keydown',function(e){
-    var k=(e.key||'').toUpperCase();
-    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C','K'].indexOf(k)!==-1)||(e.ctrlKey&&['U','S','P'].indexOf(k)!==-1)){
-      e.preventDefault(); e.stopPropagation();
-    }
-  },true);
-  var toggleBtn=el('togglePw');
-  if(toggleBtn) toggleBtn.onclick=togglePassword;
-  var openBtn=el('open');
-  if(openBtn){
-    openBtn.onclick=openVideo;
-    openBtn.addEventListener('click',openVideo); // 백업 바인딩(안전장치, busy 플래그로 중복 실행 방지됨)
-  }
-  var pwInput=el('pw');
-  if(pwInput){
-    pwInput.onkeydown=function(e){
-      if(e.key==='Enter'||e.keyCode===13){
-        e.preventDefault();
-        openVideo();
-      }
-    };
-  }
-  if(Date.now()>Number(META.expiresAt)){
-    setMsg('⛔ 열람 가능 기간이 만료되었습니다 ('+new Date(META.expiresAt).toLocaleString()+').',true);
-    var op=el('open');if(op)op.disabled=true;
-  }else if(!window.crypto||!window.crypto.subtle){
-    setMsg('이 화면에서는 보안 기능(암호 해제)을 사용할 수 없습니다.',true);
-    var opB=el('open');if(opB)opB.disabled=true;
-  }else{
-    setMsg('준비 완료 — 암호를 입력하고 「영상 열기」를 눌러 주세요.');
-  }
-}
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',init);
-}else{
-  init();
-}
-})();`;
-    const scriptSafe = mobileScript.replace(/<\/script/gi, '<\\/script');
-    const openScriptTag = '<scr' + 'ipt>';
-    const closeScriptTag = '</scr' + 'ipt>';
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101217"><title>'+safeName+' 열람</title><style>'+
-      '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#101217;color:#e8ecf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}body{min-height:100vh}.wrap{max-width:760px;margin:0 auto;padding:18px 14px 30px}.panel{background:#181c24;border:1px solid #303746;border-radius:12px;padding:16px}h1{font-size:20px;margin:0 0 14px}.sub{color:#aeb7c7;font-size:14px;line-height:1.6}.dangerText{color:#ffb2b4}.hint{margin:14px 0;padding:12px;border-radius:9px;background:#202633;color:#cbd4e3;font-size:13px}.pwBox{display:flex;gap:7px;margin-top:12px}.pwBox input{min-width:0;flex:1;background:#222833;border:1px solid #3a4352;color:#fff;border-radius:9px;padding:13px 12px;font-size:16px}.pwBox button,.openBtn{border:0;border-radius:9px;padding:12px 14px;font-size:16px;font-weight:700;touch-action:manipulation}.pwBox button{background:#303847;color:#fff;min-width:64px}.openBtn{display:block;width:100%;margin-top:9px;background:#4fd1c5;color:#071717}.progress{height:5px;background:#2a303c;border-radius:5px;overflow:hidden;margin-top:12px}.progress #bar{height:100%;width:0%;background:#4fd1c5}.cctvCipherPart{display:none}video::-internal-media-controls-download-button,video::-webkit-media-controls-download-button{display:none!important}video::-webkit-media-controls-enclosure{overflow:hidden}' +
-      '</style></head><body><div class="wrap"><h1>📹 CCTV 개인정보 보호 영상</h1><div class="panel"><strong>'+safeName+'</strong><p class="sub">열람 가능 기간: '+safeExpiry+'까지 (D-'+expectedDays+')</p><div class="hint">암호를 입력한 후 「영상 열기」를 누르세요.</div><div class="pwBox"><input id="pw" type="password" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="열람 암호"><button type="button" id="togglePw" onclick="return window.cctvTogglePassword?window.cctvTogglePassword():false">보기</button></div><button type="button" id="open" class="openBtn" onclick="return window.cctvOpenVideo?window.cctvOpenVideo():false">영상 열기</button><div id="msg" class="sub" style="margin-top:12px">준비 중...</div><div class="progress"><div id="bar"></div></div><div id="player"></div></div></div><div id="cctvCipherStore">'+partMarkup+'</div><noscript><div class="wrap"><div class="panel dangerText">이 파일을 여는 환경에서는 JavaScript를 실행할 수 없습니다.</div></div></noscript>'+openScriptTag+scriptSafe+closeScriptTag+'</body></html>';
-  }
-
-  // ---------------- 휴대폰용: 영상은 암호화하지 않고 암호+열람기한으로만 접근을 제한 ----------------
-  // (PC용 "민원인 배부용 HTML 저장" = buildPrivacyPackage/buildMobileDistributionHtml, AES-GCM 암호화 그대로 유지)
-  // 휴대폰용은 Web Crypto(AES-GCM decrypt)에 대한 일부 모바일 브라우저/인앱 웹뷰의 호환성 문제를
-  // 근본적으로 피하기 위해, 영상 바이트 자체는 암호화 없이 base64로만 담고,
-  // 접근 제한은 비밀번호 확인(가능하면 SHA-256 해시 비교, 안 되면 평문 비교로 자동 전환)과
-  // 만료 시각 검사로만 처리합니다.
-  async function hashPasswordSHA256(password){
-    try{
-      if(!window.crypto || !window.crypto.subtle) return null;
-      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-      return bytesToBase64(new Uint8Array(digest));
-    }catch(e){
-      return null;
-    }
-  }
-
-  async function buildSimpleMobileDistributionHtml(blob, name, password, expiresAt, mimeType){
-    const buf = new Uint8Array(await blob.arrayBuffer());
-    const PART_SIZE = 64 * 1024;
-    const parts = [];
-    for(let offset=0; offset<buf.length; offset += PART_SIZE){
-      parts.push(bytesToBase64(buf.subarray(offset, Math.min(offset + PART_SIZE, buf.length))));
-    }
-    const pwHash = await hashPasswordSHA256(password);
-    const meta = {
-      format: 'cctv-simple-mobile-package',
-      version: 1,
-      name,
-      createdAt: Date.now(),
-      expiresAt,
-      mimeType: mimeType || blob.type || 'video/mp4',
-      pwHash: pwHash, // SHA-256 해시(가능한 브라우저는 이걸로 비교; 실제 영상 접근에는 사용되지 않음)
-      pwPlainB64: bytesToBase64(new TextEncoder().encode(password)), // 해시 비교가 불가능한 극히 일부 브라우저를 위한 대비용(약한 보호)
-      videoPartCount: parts.length,
-      videoByteLength: buf.length,
-      videoEncoding: 'base64-binary-div-parts',
-      expectedDestroyFileName: `${name}_열람용.html`,
-    };
-    const metaJson = JSON.stringify(meta).replace(/</g,'\u003c').replace(/>/g,'\u003e').replace(/&/g,'\u0026');
-    const partMarkup = parts.map((part,i)=>'<div class="cctvVideoPart" data-index="'+i+'">'+part+'</div>').join('');
-    const safeName = escapeHtml(name || 'CCTV 영상');
-    const safeExpiry = new Date(expiresAt).toLocaleString();
-    const expectedDays = Math.max(0, Math.ceil((expiresAt - Date.now()) / 86400000));
-
-    const mobileScript = `(function(){
-'use strict';
-var META=${metaJson};
-var busy=false;
-function el(id){return document.getElementById(id);}
-function setMsg(text,error){var e=el('msg');if(e){e.textContent=text;e.className=error?'sub dangerText':'sub';}}
-function setBar(n){var e=el('bar');if(e)e.style.width=Math.max(0,Math.min(100,n))+'%';}
-window.addEventListener('error',function(ev){
-  try{ setMsg('예상치 못한 오류: '+(ev&&ev.message?ev.message:'알 수 없는 오류')+' ',true); setBar(0); busy=false; var op=el('open'); if(op)op.disabled=false; }catch(e){}
-});
-window.addEventListener('unhandledrejection',function(ev){
-  try{ var r=ev&&ev.reason; setMsg('예상치 못한 오류: '+(r&&r.message?r.message:String(r))+' ',true); setBar(0); busy=false; var op=el('open'); if(op)op.disabled=false; }catch(e){}
-});
-function b64(s){var bin=atob(String(s||'').trim()),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
-function bytesToB64(bytes){var binary='';var chunk=0x8000;for(var i=0;i<bytes.length;i+=chunk){binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));}return btoa(binary);}
-function isLikelyInAppBrowser(){
-  var ua=(navigator.userAgent||'').toLowerCase();
-  var markers=['kakaotalk','fban','fbav','instagram','; wv)','naver(inapp','line/','samsungmessages','messengerliteforios','snapchat'];
-  for(var m=0;m<markers.length;m++){ if(ua.indexOf(markers[m])!==-1) return true; }
-  return false;
-}
-function restoreVideo(onYield){
-  var box=el('cctvVideoStore'),count=Number(META.videoPartCount)||0,expected=Number(META.videoByteLength)||0;
-  if(!box||count<1||expected<1)throw new Error('영상 데이터 형식이 올바르지 않습니다.');
-  var nodes=box.querySelectorAll('.cctvVideoPart');
-  if(nodes.length!==count)throw new Error('영상 데이터 조각 수가 맞지 않습니다.');
-  var chunksText=new Array(count);
-  for(var i=0;i<nodes.length;i++){
-    var idx=Number(nodes[i].getAttribute('data-index'));
-    if(!Number.isInteger(idx)||idx<0||idx>=count)throw new Error('영상 데이터 순서가 올바르지 않습니다.');
-    chunksText[idx]=nodes[i].textContent||'';
-  }
-  // [수정] 전체 크기만큼 큰 연속 메모리 배열을 미리 하나로 합치지 않습니다.
-  // 64KB 조각을 그대로 모아뒀다가 Blob 생성자에 배열째로 넘겨서, 브라우저가
-  // 내부적으로 이어붙이게 합니다. 이렇게 하면 큰 영상에서 "연속된 메모리 한
-  // 덩어리"를 한 번에 할당하다 실패(=아무 에러 없이 그냥 멈춤)하는 문제를 피할 수 있습니다.
-  var byteChunks=new Array(count);
-  var totalBytes=0;
-  return new Promise(function(resolve,reject){
-    var j=0;
-    function step(){
-      try{
-        var batchEnd=Math.min(count, j+40);
-        for(; j<batchEnd; j++){
-          var q=b64(chunksText[j]);
-          byteChunks[j]=q;
-          chunksText[j]=null; // base64 텍스트는 즉시 해제 (메모리 절약)
-          totalBytes+=q.length;
-        }
-        setBar(10+Math.round(totalBytes/expected*80));
-        if(onYield) onYield(totalBytes, expected, count>200);
-        if(j<count){
-          setTimeout(step,0);
-        } else {
-          if(totalBytes!==expected){ reject(new Error('영상 데이터 크기가 올바르지 않습니다.')); return; }
-          resolve(byteChunks);
-        }
-      }catch(e){ reject(e); }
-    }
-    step();
-  });
-}
-function withTimeout(promise, ms){
-  return new Promise(function(resolve, reject){
-    var done=false;
-    var t=setTimeout(function(){ if(done)return; done=true; reject(new Error('timeout')); }, ms);
-    promise.then(
-      function(v){ if(done)return; done=true; clearTimeout(t); resolve(v); },
-      function(e){ if(done)return; done=true; clearTimeout(t); reject(e); }
-    );
-  });
-}
-async function checkPassword(input){
-  if(META.pwHash){
-    try{
-      if(window.crypto && window.crypto.subtle){
-        // [수정] 일부 모바일 인앱 웹뷰에서는 crypto.subtle.digest()가 에러 없이
-        // 그냥 응답하지 않고 멈추는 경우가 있습니다. 5초 안에 응답이 없으면
-        // 포기하고 아래 평문 비교로 넘어가서, 화면이 영영 멈추는 일이 없게 합니다.
-        var digest=await withTimeout(window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input)), 5000);
-        var hashB64=bytesToB64(new Uint8Array(digest));
-        return hashB64===META.pwHash;
-      }
-    }catch(e){ /* 실패/타임아웃 시 아래 평문 비교로 전환 */ }
-  }
-  if(META.pwPlainB64){
-    try{
-      var bytes=b64(META.pwPlainB64);
-      var decoded=new TextDecoder().decode(bytes);
-      return decoded===input;
-    }catch(e){ return false; }
-  }
-  return false;
-}
-function togglePassword(){
-  var p=el('pw'); if(!p) return false;
-  p.type = p.type==='password' ? 'text' : 'password';
-  return false;
-}
-async function openVideo(){
-  if(busy)return false;
-  if(Date.now()>Number(META.expiresAt)){
-    setMsg('⛔ 열람 가능 기간이 만료되었습니다. 더 이상 영상을 열 수 없습니다.',true);
-    var op=el('open');if(op)op.disabled=true;
-    return false;
-  }
-  var p=el('pw');
-  if(!p||!p.value){setMsg('열람 암호를 입력해 주세요.',true);if(p)p.focus();return false;}
-  busy=true;
-  var open=el('open');if(open)open.disabled=true;
-  try{
-    setMsg('암호를 확인하는 중...');
-    setBar(5);
-    var ok=await checkPassword(p.value);
-    if(!ok){ throw new Error('암호가 올바르지 않습니다.'); }
-    setMsg('영상 데이터를 준비하는 중...');
-    var isLarge=false;
-    var videoChunks=await restoreVideo(function(pos,expected,large){
-      isLarge=large;
-      var pct=Math.round(pos/expected*100);
-      setMsg('영상 데이터를 준비하는 중... ('+pct+'%)'+(large?' — 대용량 영상입니다. 화면을 벗어나지 말고 잠시만 기다려주세요.':''));
-    });
-    setMsg('영상 플레이어를 준비하는 중...');
-    setBar(95);
-    var v=document.createElement('video');
-    v.controls=true;
-    v.setAttribute('controlsList','nodownload');
-    v.setAttribute('disablePictureInPicture','');
-    v.disablePictureInPicture=true;
-    v.setAttribute('oncontextmenu','return false;');
-    v.oncontextmenu=function(e){ e.preventDefault(); return false; };
-    v.addEventListener('contextmenu',function(e){ e.preventDefault(); });
-    v.playsInline=true;
-    v.setAttribute('playsinline','');
-    v.setAttribute('webkit-playsinline','');
-    v.preload='metadata';
-    v.style.cssText='width:100%;max-height:72vh;background:#000;border-radius:10px;margin-top:14px;display:block';
-    v.onerror=function(){
-      setMsg('영상 파일 형식을 재생할 수 없습니다.',true);
-    };
-    var videoBlob;
-    try{
-      videoBlob=new Blob(videoChunks,{type:META.mimeType||'video/mp4'});
-    }catch(e){
-      throw new Error('영상 용량이 너무 커서 이 기기의 메모리로 처리할 수 없습니다. 영상 구간을 더 짧게 나눠서 다시 만들어 주세요.');
-    }
-    v.src=URL.createObjectURL(videoBlob);
-    var pl=el('player');
-    if(pl){ pl.innerHTML=''; pl.appendChild(v); }
-    v.load();
-    setBar(100);
-    setMsg('영상 잠금 해제 완료. 재생을 시작합니다.');
-    var started=false;
-    try{ await v.play(); started=true; }catch(e){}
-    if(!started){
-      // 브라우저가 소리 있는 자동 재생을 막으면 음소거로 먼저 재생하고, 소리 켜기는 영상 컨트롤에서 누르도록 안내합니다.
       v.muted=true;
       try{ await v.play(); setMsg('재생 중입니다. 소리를 켜려면 영상의 스피커 아이콘을 누르세요.'); }
       catch(e){ setMsg('영상 잠금 해제 완료! 재생 버튼을 누르면 재생됩니다.'); }
@@ -6467,9 +6557,7 @@ async function openVideo(){
   }
   return false;
 }
-window.cctvOpenVideo=openVideo;
-window.cctvTogglePassword=togglePassword;
-function init(){
+async function init(){
   document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
   document.addEventListener('dragstart',function(e){ e.preventDefault(); });
   document.addEventListener('keydown',function(e){
@@ -6478,26 +6566,26 @@ function init(){
       e.preventDefault(); e.stopPropagation();
     }
   },true);
-  var openBtn=el('open');
-  if(openBtn){
-    openBtn.disabled=false; // 스크립트가 실제로 실행됐다는 뜻이므로 여기서 활성화
-    openBtn.onclick=openVideo;
-    openBtn.addEventListener('click',openVideo);
-  }
   var toggleBtn=el('togglePw');
-  if(toggleBtn) toggleBtn.onclick=togglePassword;
+  if(toggleBtn) toggleBtn.addEventListener('click',togglePassword);
+  var openBtn=el('open');
+  if(openBtn) openBtn.addEventListener('click',openVideo);
   var pwInput=el('pw');
   if(pwInput){
-    pwInput.onkeydown=function(e){
+    pwInput.addEventListener('keydown',function(e){
       if(e.key==='Enter'||e.keyCode===13){
         e.preventDefault();
         openVideo();
       }
-    };
+    });
   }
-  if(Date.now()>Number(META.expiresAt)){
+  var nowMs=await getTrustedNow();
+  if(nowMs>Number(META.expiresAt)){
     setMsg('⛔ 열람 가능 기간이 만료되었습니다 ('+new Date(META.expiresAt).toLocaleString()+').',true);
-    var op=el('open');if(op)op.disabled=true;
+    if(openBtn)openBtn.disabled=true;
+  }else if(!window.crypto||!window.crypto.subtle){
+    setMsg('이 화면에서는 보안 기능(암호 해제)을 사용할 수 없습니다.',true);
+    if(openBtn)openBtn.disabled=true;
   }else{
     setMsg('준비 완료 — 암호를 입력하고 「영상 열기」를 눌러 주세요.');
   }
@@ -6511,36 +6599,10 @@ if(document.readyState==='loading'){
     const scriptSafe = mobileScript.replace(/<\/script/gi, '<\\/script');
     const openScriptTag = '<scr' + 'ipt>';
     const closeScriptTag = '</scr' + 'ipt>';
+    const openDataTag = '<scr' + 'ipt type="text/plain" id="cctvCipherStore">';
     return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101217"><title>'+safeName+' 열람</title><style>'+
-      '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#101217;color:#e8ecf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}body{min-height:100vh}.wrap{max-width:760px;margin:0 auto;padding:18px 14px 30px}.panel{background:#181c24;border:1px solid #303746;border-radius:12px;padding:16px}h1{font-size:20px;margin:0 0 14px}.sub{color:#aeb7c7;font-size:14px;line-height:1.6}.dangerText{color:#ffb2b4}.hint{margin:14px 0;padding:12px;border-radius:9px;background:#202633;color:#cbd4e3;font-size:13px}.pwBox{display:flex;gap:7px;margin-top:12px}.pwBox input{min-width:0;flex:1;background:#222833;border:1px solid #3a4352;color:#fff;border-radius:9px;padding:13px 12px;font-size:16px}.pwBox button,.openBtn{border:0;border-radius:9px;padding:12px 14px;font-size:16px;font-weight:700;touch-action:manipulation}.pwBox button{background:#303847;color:#fff;min-width:64px}.openBtn{display:block;width:100%;margin-top:9px;background:#4fd1c5;color:#071717}.openBtn:disabled{background:#3a4150;color:#8a93a3;filter:grayscale(1)}.progress{height:5px;background:#2a303c;border-radius:5px;overflow:hidden;margin-top:12px}.progress #bar{height:100%;width:0%;background:#4fd1c5}.cctvVideoPart{display:none}video::-internal-media-controls-download-button,video::-webkit-media-controls-download-button{display:none!important}video::-webkit-media-controls-enclosure{overflow:hidden}' +
-      '</style></head><body><div class="wrap"><h1>📹 CCTV 개인정보 보호 영상</h1><div class="panel"><strong>'+safeName+'</strong><p class="sub">열람 가능 기간: '+safeExpiry+'까지 (D-'+expectedDays+')</p><div class="hint">암호를 입력한 후 「영상 열기」를 누르세요.</div><div class="pwBox"><input id="pw" type="password" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="열람 암호"><button type="button" id="togglePw" onclick="return window.cctvTogglePassword?window.cctvTogglePassword():false">보기</button></div><button type="button" id="open" class="openBtn" disabled onclick="return window.cctvOpenVideo?window.cctvOpenVideo():false">영상 열기</button><div id="msg" class="sub" style="margin-top:12px">준비 중...</div><div class="progress"><div id="bar"></div></div><div id="player"></div></div></div><div id="cctvVideoStore">'+partMarkup+'</div><noscript><div class="wrap"><div class="panel dangerText">이 파일을 여는 환경에서는 JavaScript를 실행할 수 없습니다.</div></div></noscript>'+openScriptTag+scriptSafe+closeScriptTag+'</body></html>';
-  }
-
-  // ---------------- Save as encrypted + expiring package (PC download) ----------------
-  if(savePkgBtn){
-  savePkgBtn.addEventListener('click', async () => {
-    const blob = window.__lastExportBlob;
-    if(!blob){ alert('먼저 "선택 구간 렌더링 시작"으로 영상을 렌더링하세요.'); return; }
-    savePkgBtn.disabled = true;
-    $('savePkgMsg').textContent = '암호화 패키지를 만드는 중...';
-    try{
-      const { name, pw, expiresAt } = getPackageFormValues();
-      const pkg = await buildPrivacyPackage(blob, name, pw, expiresAt);
-      const jsonStr = JSON.stringify(pkg);
-      const outBlob = new Blob([jsonStr], {type:'application/json'});
-      const url = URL.createObjectURL(outBlob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `${name}.cctvpkg`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      $('savePkgMsg').innerHTML = `<span style="color:var(--accent)">PC에 저장되었습니다. 만료일: ${new Date(pkg.expiresAt).toLocaleString()}</span>`;
-    } catch(err){
-      console.error(err);
-      $('savePkgMsg').innerHTML = `<span style="color:var(--danger)">${err.message || '암호화 저장에 실패했습니다.'}</span>`;
-    } finally {
-      savePkgBtn.disabled = false;
-    }
-  });
+      '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#101217;color:#e8ecf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}body{min-height:100vh}.wrap{max-width:760px;margin:0 auto;padding:18px 14px 30px}.panel{background:#181c24;border:1px solid #303746;border-radius:12px;padding:16px}h1{font-size:20px;margin:0 0 14px}.sub{color:#aeb7c7;font-size:14px;line-height:1.6}.dangerText{color:#ffb2b4}.hint{margin:14px 0;padding:12px;border-radius:9px;background:#202633;color:#cbd4e3;font-size:13px}.pwBox{display:flex;gap:7px;margin-top:12px}.pwBox input{min-width:0;flex:1;background:#222833;border:1px solid #3a4352;color:#fff;border-radius:9px;padding:13px 12px;font-size:16px}.pwBox button,.openBtn{border:0;border-radius:9px;padding:12px 14px;font-size:16px;font-weight:700;touch-action:manipulation}.pwBox button{background:#303847;color:#fff;min-width:64px}.openBtn{display:block;width:100%;margin-top:9px;background:#4fd1c5;color:#071717}.progress{height:5px;background:#2a303c;border-radius:5px;overflow:hidden;margin-top:12px}.progress #bar{height:100%;width:0%;background:#4fd1c5}video::-internal-media-controls-download-button,video::-webkit-media-controls-download-button{display:none!important}video::-webkit-media-controls-enclosure{overflow:hidden}' +
+      '</style></head><body><div class="wrap"><h1>📹 CCTV 개인정보 보호 영상</h1><div class="panel"><strong>'+safeName+'</strong><p class="sub">열람 가능 기간: '+safeExpiry+'까지 (D-'+expectedDays+')</p><div class="hint">암호를 입력한 후 「영상 열기」를 누르세요.</div><div class="pwBox"><input id="pw" type="password" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="열람 암호"><button type="button" id="togglePw">보기</button></div><button type="button" id="open" class="openBtn">영상 열기</button><div id="msg" class="sub" style="margin-top:12px">준비 중...</div><div class="progress"><div id="bar"></div></div><div id="player"></div></div></div>'+openDataTag+parts.join('\n')+closeScriptTag+'<noscript><div class="wrap"><div class="panel dangerText">이 파일을 여는 환경에서는 JavaScript를 실행할 수 없습니다.</div></div></noscript>'+openScriptTag+scriptSafe+closeScriptTag+'</body></html>';
   }
 
   saveHtmlPkgBtn.addEventListener('click', async () => {
@@ -6610,204 +6672,6 @@ if(document.readyState==='loading'){
       }
     }
     return { mobileVideoBlob, mimeType };
-  }
-
-  if(saveWebarchiveBtn){
-    saveWebarchiveBtn.addEventListener('click', async () => {
-      const blob = window.__lastExportBlob;
-      if(!blob){ alert('먼저 "선택 구간 렌더링 시작"으로 영상을 렌더링하세요.'); return; }
-      const progressWrap = $('webarchiveProgressWrap');
-      const progressBar = $('webarchiveProgressBar');
-      const progressText = $('webarchiveProgressText');
-      let currentProgress = 0;
-      const setProgress = (percent, label) => {
-        currentProgress = Math.max(currentProgress, Math.max(0, Math.min(100, percent)));
-        if(progressWrap) progressWrap.style.display = 'block';
-        if(progressBar) progressBar.style.width = `${currentProgress}%`;
-        if(progressText) progressText.textContent = `${currentProgress}% ${label || ''}`.trim();
-      };
-      const addProgress = (line, percent) => {
-        if(Number.isFinite(percent)) setProgress(percent, line);
-        else if(progressText) progressText.textContent = `${currentProgress}% ${line}`;
-      };
-      saveWebarchiveBtn.disabled = true;
-      if(progressBar) progressBar.style.width = '0%';
-      if(progressText){ progressText.textContent = '0%'; progressText.style.color = ''; }
-      if(progressWrap) progressWrap.style.display = 'block';
-      currentProgress = 0;
-      addProgress('아이폰용 webarchive 저장을 시작합니다.', 5);
-      try{
-        const { name, pw, expiresAt } = getPackageFormValues();
-        const { mobileVideoBlob, mimeType } = await getMobileCompatibleMp4Blob(blob, name, addProgress);
-        addProgress('암호/열람기한이 적용된 페이지를 생성합니다...', 85);
-        const html = await buildSimpleMobileDistributionHtml(mobileVideoBlob, name, pw, expiresAt, mimeType);
-        addProgress('Safari 자동실행 파일(.webarchive)로 감쌉니다...', 93);
-        const archiveBlob = buildWebArchiveFromHtml(html);
-        const url = URL.createObjectURL(archiveBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${name}_아이폰용.webarchive`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        const mb = (archiveBlob.size/1024/1024).toFixed(1);
-        addProgress(`완료: webarchive 저장 완료! (${mb}MB, 암호+열람기한 그대로 적용됨) 아이폰에서 탭하면 Safari가 바로 열립니다. 실제 기기에서 꼭 확인해 보세요. 만료일: ${new Date(expiresAt).toLocaleString()}`, 100);
-      } catch(err){
-        console.error(err);
-        if(progressText){
-          progressText.textContent = `${currentProgress}% 실패: ${err.message || 'webarchive 저장에 실패했습니다.'}`;
-          progressText.style.color = 'var(--danger)';
-        }
-      } finally {
-        saveWebarchiveBtn.disabled = false;
-      }
-    });
-  }
-
-  if(saveZipBtn){
-    saveZipBtn.addEventListener('click', async () => {
-      const blob = window.__lastExportBlob;
-      if(!blob){ alert('먼저 "선택 구간 렌더링 시작"으로 영상을 렌더링하세요.'); return; }
-      const { name, pw, expiresAt } = getPackageFormValues();
-      if(!pw){ alert('암호를 입력해 주세요.'); return; }
-      const expiryStr = new Date(expiresAt).toLocaleString();
-      const confirmed = confirm(
-        `⚠ 중요 안내\n\n` +
-        `이 ZIP 파일은 압축 암호로만 접근을 제한하며, "열람기한(만료일)"이 지나도 자동으로 잠기지 않습니다.\n` +
-        `(파일 자체에 코드가 실행되지 않는 방식이라 기술적으로 기한 강제가 불가능합니다.)\n\n` +
-        `설정된 열람기한: ${expiryStr}\n\n` +
-        `개인정보 보호를 위해, 이 기한이 지나면 민원인에게 별도로 파일 삭제를 요청하셔야 합니다.\n` +
-        `이 내용을 확인했고, 그래도 ZIP으로 저장하시겠습니까?`
-      );
-      if(!confirmed) return;
-
-      const progressWrap = $('zipProgressWrap');
-      const progressBar = $('zipProgressBar');
-      const progressText = $('zipProgressText');
-      let currentProgress = 0;
-      const setProgress = (percent, label) => {
-        currentProgress = Math.max(currentProgress, Math.max(0, Math.min(100, percent)));
-        if(progressWrap) progressWrap.style.display = 'block';
-        if(progressBar) progressBar.style.width = `${currentProgress}%`;
-        if(progressText) progressText.textContent = `${currentProgress}% ${label || ''}`.trim();
-      };
-      const addProgress = (line, percent) => {
-        if(Number.isFinite(percent)) setProgress(percent, line);
-        else if(progressText) progressText.textContent = `${currentProgress}% ${line}`;
-      };
-      saveZipBtn.disabled = true;
-      if(progressBar) progressBar.style.width = '0%';
-      if(progressText){ progressText.textContent = '0%'; progressText.style.color = ''; }
-      if(progressWrap) progressWrap.style.display = 'block';
-      currentProgress = 0;
-      addProgress('암호 압축 ZIP 저장을 시작합니다.', 5);
-      try{
-        const { mobileVideoBlob } = await getMobileCompatibleMp4Blob(blob, name, addProgress);
-        addProgress('열람기한 안내문을 포함해 암호가 걸린 ZIP 파일을 생성합니다...', 90);
-        const noticeText =
-          `[열람기한 안내 / Notice of Viewing Deadline]\n\n` +
-          `이 영상(${name})은 ${expiryStr} 까지만 열람하도록 안내된 자료입니다.\n` +
-          `이 압축파일에는 자동 만료 기능이 적용되지 않으니, 위 날짜가 지나면\n` +
-          `반드시 이 압축파일과 압축을 푼 영상 파일을 직접 삭제해 주시기 바랍니다.\n\n` +
-          `본 안내문은 개인정보(CCTV 영상) 보호를 위해 함께 제공됩니다.\n`;
-        const noticeBytes = new TextEncoder().encode(noticeText);
-        const videoBytes = new Uint8Array(await mobileVideoBlob.arrayBuffer());
-        const zipBlob = await buildPasswordZipMulti(
-          [
-            { name: `${name}.mp4`, bytes: videoBytes },
-            { name: '열람기한_안내.txt', bytes: noticeBytes },
-          ],
-          pw
-        );
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${name}.zip`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        const mb = (zipBlob.size/1024/1024).toFixed(1);
-        addProgress(`완료: ZIP 저장 완료! (${mb}MB, 압축 암호로만 접근 제한 — 자동 열람기한 만료는 적용되지 않음, 안내문 동봉) 아이폰: 파일 앱에서 열면 암호 입력 후 압축 해제 / 안드로이드: 파일관리자에서 압축 해제 후 재생`, 100);
-      } catch(err){
-        console.error(err);
-        if(progressText){
-          progressText.textContent = `${currentProgress}% 실패: ${err.message || 'ZIP 저장에 실패했습니다.'}`;
-          progressText.style.color = 'var(--danger)';
-        }
-      } finally {
-        saveZipBtn.disabled = false;
-      }
-    });
-  }
-
-  // ---------------- Open a received package ----------------
-  const openPkgInput = $('openPkgInput');
-  const openPkgStatus = $('openPkgStatus');
-
-  if(openPkgInput && openPkgStatus){
-  openPkgInput.addEventListener('change', async (e) => {
-    const f = e.target.files[0];
-    if(!f) return;
-    openPkgStatus.innerHTML = '<span class="sub">읽는 중...</span>';
-    try{
-      const text = await f.text();
-      const pkg = JSON.parse(text);
-      if(pkg.format !== 'cctv-privacy-package') throw new Error('invalid format');
-      renderPkgInfo(pkg);
-    } catch(err){
-      openPkgStatus.innerHTML = '<div class="notice danger">올바른 패키지 파일(.cctvpkg)이 아닙니다.</div>';
-    }
-  });
-  }
-
-  function renderPkgInfo(pkg){
-    const now = Date.now();
-    const expired = now > pkg.expiresAt;
-    if(expired){
-      openPkgStatus.innerHTML = `
-        <div class="notice danger">
-          ⛔ <strong>보관기간이 만료되었습니다.</strong><br>
-          이 영상은 더 이상 열 수 없습니다.<br>
-          <span class="sub">만료일: ${new Date(pkg.expiresAt).toLocaleString()}</span>
-        </div>`;
-      return;
-    }
-    const dday = Math.max(0, Math.ceil((pkg.expiresAt-now)/86400000));
-    openPkgStatus.innerHTML = `
-      <div class="notice ok">
-        <strong>${pkg.name}</strong><br>
-        <span class="sub">만료일: ${new Date(pkg.expiresAt).toLocaleString()} (D-${dday})</span>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <input type="password" id="unlockPw" placeholder="열람 암호">
-        <button id="unlockBtn">잠금 해제</button>
-      </div>
-      <div id="unlockMsg" class="hint" style="margin-top:6px;"></div>
-      <div id="unlockPlayer" style="margin-top:8px;"></div>
-    `;
-    $('unlockBtn').addEventListener('click', async () => {
-      if(Date.now() > pkg.expiresAt){
-        renderPkgInfo(pkg); // re-render as expired
-        return;
-      }
-      const pw = $('unlockPw').value;
-      $('unlockMsg').textContent = '확인 중...';
-      try{
-        const blob = await decryptPackage(pkg, pw);
-        $('unlockMsg').textContent = '';
-        const url = URL.createObjectURL(blob);
-        $('unlockPlayer').innerHTML = `
-          <video src="${url}" controls style="width:100%; border-radius:8px; background:#000;"></video>
-          <div class="row" style="margin-top:6px;">
-            <a class="dl" href="${url}" download="${pkg.name}.webm">⬇ 이 PC에 영상 저장</a>
-          </div>
-        `;
-      } catch(err){
-        $('unlockMsg').innerHTML = '<span style="color:var(--danger)">암호가 올바르지 않습니다.</span>';
-      }
-    });
   }
 
   // =====================================================================
