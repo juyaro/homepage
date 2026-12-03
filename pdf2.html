@@ -1053,6 +1053,20 @@
       </div>
     </div>
   </div>
+  <div id="resumeModal" class="fixed inset-0 z-[9000] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+    <div class="w-full max-w-[440px] rounded-[24px] bg-[#1C1C1E] border border-white/10 shadow-2xl p-7 text-center text-white">
+      <div class="mx-auto w-16 h-16 rounded-[18px] bg-[#0A2A4A] flex items-center justify-center">
+        <svg class="w-8 h-8 text-[#0A84FF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <h3 id="resumeTitle" class="mt-5 text-[20px] font-bold tracking-tight">이전 작업을 이어서 할까요?</h3>
+      <p id="resumeTime" class="mt-3 text-[14px] text-[#C7C7CC]"></p>
+      <p id="resumeDesc" class="mt-1 text-[14px] leading-relaxed text-[#C7C7CC] break-all"></p>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" id="resumeNewBtn" class="py-3 rounded-[14px] bg-[#2C2C2E] hover:bg-[#3A3A3C] text-[15px] font-semibold transition-colors">새로 시작</button>
+        <button type="button" id="resumeContinueBtn" class="py-3 rounded-[14px] bg-[#0A84FF] hover:bg-[#2A94FF] text-[15px] font-bold transition-colors">이어서 하기</button>
+      </div>
+    </div>
+  </div>
   <div id="progressOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-[20px] bg-white dark:bg-apple-darkSurface p-6 shadow-2xl border border-gray-200 dark:border-white/15 space-y-4">
       <div class="flex items-center justify-between">
@@ -1260,8 +1274,15 @@
         return (bytes / 1048576).toFixed(2) + ' MB';
       }
 
+      function withDatePrefix(name) {
+        if (!/\.(pdf|zip)$/i.test(name) || /^\d{8}_/.test(name)) return name;
+        const d = new Date();
+        const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        return `${tag}_${name}`;
+      }
       let saveTarget = null;
       async function downloadBlob(blob, filename) {
+        filename = withDatePrefix(filename);
         if (saveTarget) {
           try {
             if (saveTarget.kind === 'zip') {
@@ -3130,9 +3151,9 @@
               '}',
               '',
               'function Convert-HwpFileToPdf([string]$inPath, [string]$outPath) {',
-              '  $hwp = New-Object -ComObject HWPFrame.HwpObject',
+              '  $hwp = $script:hwpSession; if ($hwp -ne $null) { try { $null = $hwp.XHwpWindows.Count } catch { $hwp = $null } }; if ($hwp -eq $null) { $hwp = New-Object -ComObject HWPFrame.HwpObject; $script:hwpSession = $hwp }',
               '  try {',
-              '    try { $hwp.XHwpWindows.Item(0).Visible = $true } catch {}',
+              '    try { $hwp.XHwpWindows.Item(0).Visible = $false } catch {}',
               '    try { $hwp.RegisterModule("FilePathCheckDLL", "FilePathCheckerModule") | Out-Null } catch {}',
               '    try { $hwp.RegisterModule("FilePathCheckDLL", "SecurityModule") | Out-Null } catch {}',
               '    try { $hwp.SetMessageBoxMode(0x00020001) | Out-Null } catch {}',
@@ -3154,16 +3175,16 @@
               '      $hwp.HParameterSet.HFileOpenSave.Attributes = 1',
               '      $hwp.HAction.Execute("FileSaveAs_S", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null',
               '    } catch {}',
-              '    for ($w = 0; $w -lt 15; $w++) {',
+              '    for ($w = 0; $w -lt 60; $w++) {',
               '      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }',
-              '      Start-Sleep -Milliseconds 150',
+              '      Start-Sleep -Milliseconds 40',
               '    }',
               '',
               '    # 2) Direct SaveAs',
               '    try { $hwp.SaveAs($outPath, "PDF", "") | Out-Null } catch {}',
-              '    for ($w = 0; $w -lt 15; $w++) {',
+              '    for ($w = 0; $w -lt 60; $w++) {',
               '      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }',
-              '      Start-Sleep -Milliseconds 150',
+              '      Start-Sleep -Milliseconds 40',
               '    }',
               '',
               '    # 3) HAction FileSaveAsPdf',
@@ -3173,15 +3194,15 @@
               '      $hwp.HParameterSet.HFileOpenSave.Format = "PDF"',
               '      $hwp.HAction.Execute("FileSaveAsPdf", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null',
               '    } catch {}',
-              '    for ($w = 0; $w -lt 15; $w++) {',
+              '    for ($w = 0; $w -lt 60; $w++) {',
               '      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }',
-              '      Start-Sleep -Milliseconds 150',
+              '      Start-Sleep -Milliseconds 40',
               '    }',
               '    throw "PDF 파일이 생성되지 않았습니다. 한글 보안 창에서 [모두 허용]을 눌렀는지 확인해 주세요."',
               '  } finally {',
               '    try { $hwp.Clear(1) | Out-Null } catch {}',
-              '    try { $hwp.Quit() } catch {}',
-              '    try { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($hwp) | Out-Null } catch {}',
+              '    # session kept: Hangul app stays open',
+              '    # session released on engine exit',
               '  }',
               '}',
               '',
@@ -3291,7 +3312,7 @@
         const downloadAutoInstallBtn = document.getElementById('downloadAutoInstallBtn');
         if (downloadAutoInstallBtn) {
           downloadAutoInstallBtn.addEventListener('click', () => {
-            const content = "@echo off\r\nchcp 65001 >nul\r\ntitle PDF Pro Web - Hangul Engine Auto-Start Installer\r\nset \"SELF_BAT=%~f0\"\r\nset \"PS_TMP=%TEMP%\\pdfpro_install_%RANDOM%_%RANDOM%.ps1\"\r\n\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"$lines = [System.IO.File]::ReadAllLines($env:SELF_BAT, [System.Text.Encoding]::UTF8); $s = [Array]::IndexOf($lines, '###PS_INSTALL###'); $e = [Array]::IndexOf($lines, '###PS_ENGINE###'); if ($s -lt 0 -or $e -le $s) { exit 2 }; [System.IO.File]::WriteAllLines($env:PS_TMP, $lines[($s+1)..($e-1)], (New-Object System.Text.UTF8Encoding($true)))\"\r\n\r\nif not exist \"%PS_TMP%\" (\r\n  echo [ERROR] Installer script extraction failed.\r\n  pause\r\n  exit /b 1\r\n)\r\n\r\npowershell -NoProfile -ExecutionPolicy Bypass -STA -File \"%PS_TMP%\"\r\ndel /f /q \"%PS_TMP%\" >nul 2>&1\r\necho.\r\npause\r\nexit /b\r\n\r\n###PS_INSTALL###\r\n$OutputEncoding = [System.Text.Encoding]::UTF8\r\n[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\r\n$Host.UI.RawUI.WindowTitle = \"PDF Pro Web - \ud55c\uae00 \uc6d0\ubcf8 \uc5d4\uc9c4 \uc790\ub3d9\uc2e4\ud589 \uc124\uce58\"\r\n\r\nWrite-Host \"\"\r\nWrite-Host \"================================================================\" -ForegroundColor Cyan\r\nWrite-Host \"  PDF Pro Web - \uc544\ub798\uc544\ud55c\uae00 \uc6d0\ubcf8 \ubcc0\ud658 \uc5d4\uc9c4 \uc790\ub3d9\uc2e4\ud589 \uc124\uce58 (v2)\" -ForegroundColor Cyan\r\nWrite-Host \"================================================================\" -ForegroundColor Cyan\r\nWrite-Host \"  * \uad00\ub9ac\uc790 \uad8c\ud55c \ubd88\ud544\uc694 / \ub0b4 PC \ub0b4\ubd80(127.0.0.1:18492) \uc804\uc6a9\" -ForegroundColor DarkGray\r\nWrite-Host \"\"\r\n\r\n$installDir = Join-Path $env:LOCALAPPDATA \"PDFProWebEngine\"\r\n$enginePs1  = Join-Path $installDir \"hwp_engine.ps1\"\r\n$logFile    = Join-Path $installDir \"engine.log\"\r\n$startupDir = [Environment]::GetFolderPath(\"Startup\")\r\n$startupLnk = Join-Path $startupDir \"PDFProWeb_HwpEngine.lnk\"\r\n$oldVbs     = Join-Path $startupDir \"PDFProWeb_HwpEngine.vbs\"\r\n\r\n# 1. Stop any previously running engine instance\r\nWrite-Host \"[1/4] \uae30\uc874 \uc2e4\ud589 \uc911\uc778 \uc5d4\uc9c4 \ud655\uc778 \ubc0f \uc815\ub9ac...\" -ForegroundColor White\r\ntry {\r\n  $procs = Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction Stop |\r\n    Where-Object { $_.CommandLine -like \"*PDFProWebEngine*hwp_engine.ps1*\" -or $_.CommandLine -like \"*hwp_local_bridge*\" }\r\n} catch {\r\n  $procs = Get-WmiObject Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction SilentlyContinue |\r\n    Where-Object { $_.CommandLine -like \"*PDFProWebEngine*hwp_engine.ps1*\" -or $_.CommandLine -like \"*hwp_local_bridge*\" }\r\n}\r\nforeach ($p in $procs) {\r\n  try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch {}\r\n}\r\nStart-Sleep -Milliseconds 500\r\n\r\n# 2. Create install folder and extract engine script from $env:SELF_BAT\r\nWrite-Host \"[2/4] \uc6d0\ubcf8 \ubcc0\ud658 \uc5d4\uc9c4 \ud30c\uc77c \uc124\uce58 \uc911...\" -ForegroundColor White\r\nif (-not (Test-Path -LiteralPath $installDir)) {\r\n  New-Item -ItemType Directory -Path $installDir -Force | Out-Null\r\n}\r\n\r\n$allLines = [System.IO.File]::ReadAllLines($env:SELF_BAT, [System.Text.Encoding]::UTF8)\r\n$engIdx = [Array]::IndexOf($allLines, '###PS_ENGINE###')\r\nif ($engIdx -lt 0) {\r\n  Write-Host \"[\uc624\ub958] \uc5d4\uc9c4 \uc2a4\ud06c\ub9bd\ud2b8 \ucd94\ucd9c\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4.\" -ForegroundColor Red\r\n  exit 1\r\n}\r\n$engineLines = $allLines[($engIdx + 1)..($allLines.Length - 1)]\r\n[System.IO.File]::WriteAllLines($enginePs1, $engineLines, (New-Object System.Text.UTF8Encoding($true)))\r\n\r\n# 3. Register to Windows Startup folder via .lnk shortcut (NO .vbs needed!)\r\nWrite-Host \"[3/4] Windows \uc2dc\uc791\ud504\ub85c\uadf8\ub7a8 \uc790\ub3d9\uc2e4\ud589 \ub4f1\ub85d \uc911...\" -ForegroundColor White\r\nif (Test-Path -LiteralPath $oldVbs) {\r\n  Remove-Item -LiteralPath $oldVbs -Force -ErrorAction SilentlyContinue\r\n}\r\ntry {\r\n  $wsh = New-Object -ComObject WScript.Shell\r\n  $sc = $wsh.CreateShortcut($startupLnk)\r\n  $sc.TargetPath = \"powershell.exe\"\r\n  $sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File \"' + $enginePs1 + '\"'\r\n  $sc.WorkingDirectory = $installDir\r\n  $sc.WindowStyle = 7\r\n  $sc.Description = \"PDF Pro Web Hangul Native PDF Engine\"\r\n  $sc.Save()\r\n} catch {\r\n  Write-Host (\"[\uacbd\uace0] \uc2dc\uc791\ud504\ub85c\uadf8\ub7a8 \ubc14\ub85c\uac00\uae30 \uc0dd\uc131 \uc2e4\ud328: \" + $_.Exception.Message) -ForegroundColor Yellow\r\n}\r\n\r\n# 4. Launch background engine directly via PowerShell & verify health\r\nWrite-Host \"[4/4] \ubc31\uadf8\ub77c\uc6b4\ub4dc \uc5d4\uc9c4 \uc989\uc2dc \uc2e4\ud589 \ubc0f \uc5f0\uacb0 \ud655\uc778 \uc911...\" -ForegroundColor White\r\n$psArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File \"' + $enginePs1 + '\"'\r\nStart-Process -FilePath \"powershell.exe\" -ArgumentList $psArgs -WindowStyle Hidden\r\n\r\n$ok = $false\r\nfor ($i = 0; $i -lt 20; $i++) {\r\n  Start-Sleep -Milliseconds 300\r\n  try {\r\n    $res = Invoke-RestMethod -Uri \"http://127.0.0.1:18492/health\" -Method Get -TimeoutSec 2 -ErrorAction Stop\r\n    if ($res -and $res.ok) { $ok = $true; break }\r\n  } catch {}\r\n}\r\n\r\nWrite-Host \"\"\r\nif ($ok) {\r\n  Write-Host \"================================================================\" -ForegroundColor Green\r\n  Write-Host \"  [\uc124\uce58 \ubc0f \uc2e4\ud589 \uc644\ub8cc!]\" -ForegroundColor Green\r\n  Write-Host \"  - \uc774\uc81c PC\ub97c \ucf24 \ub54c\ub9c8\ub2e4 \ud55c\uae00 \uc6d0\ubcf8 \uc5d4\uc9c4\uc774 \uc790\ub3d9\uc73c\ub85c \ubc31\uadf8\ub77c\uc6b4\ub4dc \uc2e4\ud589\ub429\ub2c8\ub2e4.\" -ForegroundColor White\r\n  Write-Host \"  - \uc9c1\uc6d0\uc740 PDF Pro Web \ud654\uba74\ub9cc \uc5f4\uba74 \ubc14\ub85c \uc5f0\uacb0\ub428 \uc0c1\ud0dc\ub85c \uc0ac\uc6a9 \uac00\ub2a5\ud569\ub2c8\ub2e4.\" -ForegroundColor White\r\n  Write-Host \"  - \ucd5c\ucd08 1\ud68c \ud55c\uae00 \ubcc0\ud658 \uc2dc \ubcf4\uc548 \ud31d\uc5c5\uc774 \ub728\uba74 [\ubaa8\ub450 \ud5c8\uc6a9]\uc744 \ub20c\ub7ec\uc8fc\uc138\uc694.\" -ForegroundColor Yellow\r\n  Write-Host \"================================================================\" -ForegroundColor Green\r\n} else {\r\n  Write-Host \"================================================================\" -ForegroundColor Yellow\r\n  Write-Host \"  [\uc124\uce58\ub294 \uc644\ub8cc\ub418\uc5c8\uc73c\ub098 \uc5d4\uc9c4 \uc751\ub2f5\uc774 \ud655\uc778\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4]\" -ForegroundColor Yellow\r\n  Write-Host \"  - \uc0ac\ub0b4 \ubcf4\uc548 \ud504\ub85c\uadf8\ub7a8(\ubc31\uc2e0)\uc774 \ud3ec\ud2b8 18492 \ub610\ub294 PowerShell\uc744 \ucc28\ub2e8\ud588\ub294\uc9c0 \ud655\uc778\ud558\uc138\uc694.\" -ForegroundColor White\r\n  if (Test-Path -LiteralPath $logFile) {\r\n    Write-Host \"  --- \ucd5c\uadfc \ub85c\uadf8 ---\" -ForegroundColor DarkGray\r\n    Get-Content -LiteralPath $logFile -Tail 5 | ForEach-Object { Write-Host (\"  \" + $_) -ForegroundColor DarkGray }\r\n  }\r\n  Write-Host \"================================================================\" -ForegroundColor Yellow\r\n}\r\nexit 0\r\n\r\n###PS_ENGINE###\r\n$OutputEncoding = [System.Text.Encoding]::UTF8\r\n$logFile = Join-Path $env:LOCALAPPDATA \"PDFProWebEngine\\engine.log\"\r\n\r\nfunction Write-Log([string]$msg) {\r\n  try {\r\n    $line = \"[\" + (Get-Date -Format \"yyyy-MM-dd HH:mm:ss\") + \"] \" + $msg\r\n    Add-Content -LiteralPath $logFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue\r\n  } catch {}\r\n}\r\n\r\ntry { Set-Content -LiteralPath $logFile -Value (\"[\" + (Get-Date -Format \"yyyy-MM-dd HH:mm:ss\") + \"] Engine starting...\") -Encoding UTF8 } catch {}\r\n\r\n$port = 18492\r\n$listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $port)\r\ntry {\r\n  $listener.Start()\r\n  Write-Log (\"Listening on 127.0.0.1:\" + $port)\r\n} catch {\r\n  Write-Log (\"Port \" + $port + \" already in use or blocked: \" + $_.Exception.Message)\r\n  exit 0\r\n}\r\n\r\nfunction Send-HttpResponse($stream, [int]$code, [string]$status, [string]$contentType, [byte[]]$bodyBytes) {\r\n  $len = if ($bodyBytes) { $bodyBytes.Length } else { 0 }\r\n  $hdr = \"HTTP/1.1 $code $status`r`n\" +\r\n         \"Access-Control-Allow-Origin: *`r`n\" +\r\n         \"Access-Control-Allow-Methods: GET, POST, OPTIONS`r`n\" +\r\n         \"Access-Control-Allow-Headers: Content-Type, X-Filename-B64`r`n\" +\r\n         \"Access-Control-Allow-Private-Network: true`r`n\" +\r\n         \"Content-Type: $contentType`r`n\" +\r\n         \"Content-Length: $len`r`n\" +\r\n         \"Connection: close`r`n`r`n\"\r\n  $hdrBytes = [System.Text.Encoding]::ASCII.GetBytes($hdr)\r\n  $stream.Write($hdrBytes, 0, $hdrBytes.Length)\r\n  if ($len -gt 0) { $stream.Write($bodyBytes, 0, $len) }\r\n  $stream.Flush()\r\n}\r\n\r\nfunction Convert-HwpFileToPdf([string]$inPath, [string]$outPath) {\r\n  $hwp = New-Object -ComObject HWPFrame.HwpObject\r\n  try {\r\n    try { $hwp.XHwpWindows.Item(0).Visible = $true } catch {}\r\n    try { $hwp.RegisterModule(\"FilePathCheckDLL\", \"FilePathCheckerModule\") | Out-Null } catch {}\r\n    try { $hwp.RegisterModule(\"FilePathCheckDLL\", \"SecurityModule\") | Out-Null } catch {}\r\n    try { $hwp.SetMessageBoxMode(0x00020001) | Out-Null } catch {}\r\n\r\n    $extFmt = if ($inPath.ToLower().EndsWith(\".hwpx\")) { \"HWPX\" } else { \"HWP\" }\r\n    $opened = $false\r\n    try { $opened = $hwp.Open($inPath, $extFmt, \"forceopen:true;versionwarning:false\") } catch {}\r\n    if (-not $opened) { try { $opened = $hwp.Open($inPath, \"\", \"forceopen:true\") } catch {} }\r\n    if (-not $opened) { try { $opened = $hwp.Open($inPath) } catch {} }\r\n    if (-not $opened) { throw \"\uc544\ub798\uc544\ud55c\uae00\uc5d0\uc11c \ud30c\uc77c\uc744 \uc5f4 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4 (\uc554\ud638/\ubc30\ud3ec\uc6a9/\uc190\uc0c1 \ud655\uc778).\" }\r\n\r\n    if (Test-Path -LiteralPath $outPath) { Remove-Item -LiteralPath $outPath -Force -ErrorAction SilentlyContinue }\r\n\r\n    # 1) HAction FileSaveAs_S\r\n    try {\r\n      $hwp.HAction.GetDefault(\"FileSaveAs_S\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n      $hwp.HParameterSet.HFileOpenSave.filename = $outPath\r\n      $hwp.HParameterSet.HFileOpenSave.Format = \"PDF\"\r\n      $hwp.HParameterSet.HFileOpenSave.Attributes = 1\r\n      $hwp.HAction.Execute(\"FileSaveAs_S\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n    } catch {}\r\n    for ($w = 0; $w -lt 15; $w++) {\r\n      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }\r\n      Start-Sleep -Milliseconds 150\r\n    }\r\n\r\n    # 2) Direct SaveAs\r\n    try { $hwp.SaveAs($outPath, \"PDF\", \"\") | Out-Null } catch {}\r\n    for ($w = 0; $w -lt 15; $w++) {\r\n      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }\r\n      Start-Sleep -Milliseconds 150\r\n    }\r\n\r\n    # 3) HAction FileSaveAsPdf\r\n    try {\r\n      $hwp.HAction.GetDefault(\"FileSaveAsPdf\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n      $hwp.HParameterSet.HFileOpenSave.filename = $outPath\r\n      $hwp.HParameterSet.HFileOpenSave.Format = \"PDF\"\r\n      $hwp.HAction.Execute(\"FileSaveAsPdf\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n    } catch {}\r\n    for ($w = 0; $w -lt 15; $w++) {\r\n      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }\r\n      Start-Sleep -Milliseconds 150\r\n    }\r\n\r\n    throw \"PDF \ud30c\uc77c\uc774 \uc0dd\uc131\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \ud55c\uae00 \ubcf4\uc548 \ucc3d\uc5d0\uc11c [\ubaa8\ub450 \ud5c8\uc6a9]\uc744 \ub20c\ub800\ub294\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694.\"\r\n  } finally {\r\n    try { $hwp.Clear(1) | Out-Null } catch {}\r\n    try { $hwp.Quit() } catch {}\r\n    try { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($hwp) | Out-Null } catch {}\r\n  }\r\n}\r\n\r\ntry {\r\n  while ($true) {\r\n    $client = $listener.AcceptTcpClient()\r\n    try {\r\n      $client.ReceiveTimeout = 30000\r\n      $client.SendTimeout = 30000\r\n      $stream = $client.GetStream()\r\n      $ms = New-Object System.IO.MemoryStream\r\n      $buf = New-Object byte[] 8192\r\n      $headerEnd = -1\r\n      while ($headerEnd -lt 0) {\r\n        $n = $stream.Read($buf, 0, $buf.Length)\r\n        if ($n -le 0) { break }\r\n        $ms.Write($buf, 0, $n)\r\n        $arr = $ms.ToArray()\r\n        for ($i = 0; $i -le $arr.Length - 4; $i++) {\r\n          if ($arr[$i] -eq 13 -and $arr[$i+1] -eq 10 -and $arr[$i+2] -eq 13 -and $arr[$i+3] -eq 10) {\r\n            $headerEnd = $i + 4\r\n            break\r\n          }\r\n        }\r\n        if ($ms.Length -gt 65536) { break }\r\n      }\r\n      if ($headerEnd -lt 0) { continue }\r\n      $allBytes = $ms.ToArray()\r\n      $headerText = [System.Text.Encoding]::ASCII.GetString($allBytes, 0, $headerEnd)\r\n      $headerLines = $headerText -split \"`r`n\"\r\n      $reqParts = $headerLines[0] -split \" \"\r\n      $method = $reqParts[0]\r\n      $path = if ($reqParts.Length -gt 1) { $reqParts[1] } else { \"/\" }\r\n\r\n      $headers = @{}\r\n      for ($i = 1; $i -lt $headerLines.Length; $i++) {\r\n        $line = $headerLines[$i]\r\n        $colon = $line.IndexOf(\":\")\r\n        if ($colon -gt 0) {\r\n          $k = $line.Substring(0, $colon).Trim().ToLower()\r\n          $v = $line.Substring($colon + 1).Trim()\r\n          $headers[$k] = $v\r\n        }\r\n      }\r\n\r\n      if ($method -eq \"OPTIONS\") {\r\n        Send-HttpResponse $stream 204 \"No Content\" \"text/plain\" $null\r\n      } elseif ($method -eq \"GET\" -and $path -eq \"/health\") {\r\n        $json = [System.Text.Encoding]::UTF8.GetBytes('{\"ok\":true,\"engine\":\"hwp\"}')\r\n        Send-HttpResponse $stream 200 \"OK\" \"application/json; charset=utf-8\" $json\r\n      } elseif ($method -eq \"POST\" -and $path -eq \"/convert\") {\r\n        $contentLength = 0\r\n        if ($headers.ContainsKey(\"content-length\")) { $contentLength = [int]$headers[\"content-length\"] }\r\n        $bodyMs = New-Object System.IO.MemoryStream\r\n        $already = $allBytes.Length - $headerEnd\r\n        if ($already -gt 0) { $bodyMs.Write($allBytes, $headerEnd, $already) }\r\n        while ($bodyMs.Length -lt $contentLength) {\r\n          $need = [Math]::Min($buf.Length, $contentLength - $bodyMs.Length)\r\n          $n = $stream.Read($buf, 0, $need)\r\n          if ($n -le 0) { break }\r\n          $bodyMs.Write($buf, 0, $n)\r\n        }\r\n\r\n        $origName = \"document.hwp\"\r\n        if ($headers.ContainsKey(\"x-filename-b64\")) {\r\n          try { $origName = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($headers[\"x-filename-b64\"])) } catch {}\r\n        }\r\n        $ext = [System.IO.Path]::GetExtension($origName)\r\n        if ($ext -notmatch \"^\\.(hwp|hwpx)$\") { $ext = \".hwp\" }\r\n\r\n        $workDir = Join-Path $env:TEMP (\"hwp_web_\" + [Guid]::NewGuid().ToString(\"N\"))\r\n        New-Item -ItemType Directory -Path $workDir -Force | Out-Null\r\n        $inFile = Join-Path $workDir (\"input\" + $ext)\r\n        $outPdf = Join-Path $workDir \"output.pdf\"\r\n\r\n        try {\r\n          [System.IO.File]::WriteAllBytes($inFile, $bodyMs.ToArray())\r\n          Convert-HwpFileToPdf $inFile $outPdf | Out-Null\r\n          $pdfBytes = [System.IO.File]::ReadAllBytes($outPdf)\r\n          Send-HttpResponse $stream 200 \"OK\" \"application/pdf\" $pdfBytes\r\n          Write-Log (\"Converted OK: \" + $origName + \" (\" + [Math]::Round($pdfBytes.Length / 1024, 1) + \" KB)\")\r\n        } catch {\r\n          $errMsg = $_.Exception.Message\r\n          Write-Log (\"Convert FAIL: \" + $origName + \" -> \" + $errMsg)\r\n          Send-HttpResponse $stream 500 \"Internal Server Error\" \"text/plain; charset=utf-8\" ([System.Text.Encoding]::UTF8.GetBytes($errMsg))\r\n        } finally {\r\n          Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue\r\n        }\r\n      } else {\r\n        Send-HttpResponse $stream 404 \"Not Found\" \"text/plain\" ([System.Text.Encoding]::UTF8.GetBytes(\"Not Found\"))\r\n      }\r\n    } catch {\r\n      Write-Log (\"Socket error: \" + $_.Exception.Message)\r\n    } finally {\r\n      try { $client.Close() } catch {}\r\n    }\r\n  }\r\n} finally {\r\n  try { $listener.Stop() } catch {}\r\n}\r\n";
+            const content = "@echo off\r\nchcp 65001 >nul\r\ntitle PDF Pro Web - Hangul Engine Auto-Start Installer\r\nset \"SELF_BAT=%~f0\"\r\nset \"PS_TMP=%TEMP%\\pdfpro_install_%RANDOM%_%RANDOM%.ps1\"\r\n\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"$lines = [System.IO.File]::ReadAllLines($env:SELF_BAT, [System.Text.Encoding]::UTF8); $s = [Array]::IndexOf($lines, '###PS_INSTALL###'); $e = [Array]::IndexOf($lines, '###PS_ENGINE###'); if ($s -lt 0 -or $e -le $s) { exit 2 }; [System.IO.File]::WriteAllLines($env:PS_TMP, $lines[($s+1)..($e-1)], (New-Object System.Text.UTF8Encoding($true)))\"\r\n\r\nif not exist \"%PS_TMP%\" (\r\n  echo [ERROR] Installer script extraction failed.\r\n  pause\r\n  exit /b 1\r\n)\r\n\r\npowershell -NoProfile -ExecutionPolicy Bypass -STA -File \"%PS_TMP%\"\r\ndel /f /q \"%PS_TMP%\" >nul 2>&1\r\necho.\r\npause\r\nexit /b\r\n\r\n###PS_INSTALL###\r\n$OutputEncoding = [System.Text.Encoding]::UTF8\r\n[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\r\n$Host.UI.RawUI.WindowTitle = \"PDF Pro Web - \ud55c\uae00 \uc6d0\ubcf8 \uc5d4\uc9c4 \uc790\ub3d9\uc2e4\ud589 \uc124\uce58\"\r\n\r\nWrite-Host \"\"\r\nWrite-Host \"================================================================\" -ForegroundColor Cyan\r\nWrite-Host \"  PDF Pro Web - \uc544\ub798\uc544\ud55c\uae00 \uc6d0\ubcf8 \ubcc0\ud658 \uc5d4\uc9c4 \uc790\ub3d9\uc2e4\ud589 \uc124\uce58 (v2)\" -ForegroundColor Cyan\r\nWrite-Host \"================================================================\" -ForegroundColor Cyan\r\nWrite-Host \"  * \uad00\ub9ac\uc790 \uad8c\ud55c \ubd88\ud544\uc694 / \ub0b4 PC \ub0b4\ubd80(127.0.0.1:18492) \uc804\uc6a9\" -ForegroundColor DarkGray\r\nWrite-Host \"\"\r\n\r\n$installDir = Join-Path $env:LOCALAPPDATA \"PDFProWebEngine\"\r\n$enginePs1  = Join-Path $installDir \"hwp_engine.ps1\"\r\n$logFile    = Join-Path $installDir \"engine.log\"\r\n$startupDir = [Environment]::GetFolderPath(\"Startup\")\r\n$startupLnk = Join-Path $startupDir \"PDFProWeb_HwpEngine.lnk\"\r\n$oldVbs     = Join-Path $startupDir \"PDFProWeb_HwpEngine.vbs\"\r\n\r\n# 1. Stop any previously running engine instance\r\nWrite-Host \"[1/4] \uae30\uc874 \uc2e4\ud589 \uc911\uc778 \uc5d4\uc9c4 \ud655\uc778 \ubc0f \uc815\ub9ac...\" -ForegroundColor White\r\ntry {\r\n  $procs = Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction Stop |\r\n    Where-Object { $_.CommandLine -like \"*PDFProWebEngine*hwp_engine.ps1*\" -or $_.CommandLine -like \"*hwp_local_bridge*\" }\r\n} catch {\r\n  $procs = Get-WmiObject Win32_Process -Filter \"Name='powershell.exe'\" -ErrorAction SilentlyContinue |\r\n    Where-Object { $_.CommandLine -like \"*PDFProWebEngine*hwp_engine.ps1*\" -or $_.CommandLine -like \"*hwp_local_bridge*\" }\r\n}\r\nforeach ($p in $procs) {\r\n  try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch {}\r\n}\r\nStart-Sleep -Milliseconds 500\r\n\r\n# 2. Create install folder and extract engine script from $env:SELF_BAT\r\nWrite-Host \"[2/4] \uc6d0\ubcf8 \ubcc0\ud658 \uc5d4\uc9c4 \ud30c\uc77c \uc124\uce58 \uc911...\" -ForegroundColor White\r\nif (-not (Test-Path -LiteralPath $installDir)) {\r\n  New-Item -ItemType Directory -Path $installDir -Force | Out-Null\r\n}\r\n\r\n$allLines = [System.IO.File]::ReadAllLines($env:SELF_BAT, [System.Text.Encoding]::UTF8)\r\n$engIdx = [Array]::IndexOf($allLines, '###PS_ENGINE###')\r\nif ($engIdx -lt 0) {\r\n  Write-Host \"[\uc624\ub958] \uc5d4\uc9c4 \uc2a4\ud06c\ub9bd\ud2b8 \ucd94\ucd9c\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4.\" -ForegroundColor Red\r\n  exit 1\r\n}\r\n$engineLines = $allLines[($engIdx + 1)..($allLines.Length - 1)]\r\n[System.IO.File]::WriteAllLines($enginePs1, $engineLines, (New-Object System.Text.UTF8Encoding($true)))\r\n\r\n# 3. Register to Windows Startup folder via .lnk shortcut (NO .vbs needed!)\r\nWrite-Host \"[3/4] Windows \uc2dc\uc791\ud504\ub85c\uadf8\ub7a8 \uc790\ub3d9\uc2e4\ud589 \ub4f1\ub85d \uc911...\" -ForegroundColor White\r\nif (Test-Path -LiteralPath $oldVbs) {\r\n  Remove-Item -LiteralPath $oldVbs -Force -ErrorAction SilentlyContinue\r\n}\r\ntry {\r\n  $wsh = New-Object -ComObject WScript.Shell\r\n  $sc = $wsh.CreateShortcut($startupLnk)\r\n  $sc.TargetPath = \"powershell.exe\"\r\n  $sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File \"' + $enginePs1 + '\"'\r\n  $sc.WorkingDirectory = $installDir\r\n  $sc.WindowStyle = 7\r\n  $sc.Description = \"PDF Pro Web Hangul Native PDF Engine\"\r\n  $sc.Save()\r\n} catch {\r\n  Write-Host (\"[\uacbd\uace0] \uc2dc\uc791\ud504\ub85c\uadf8\ub7a8 \ubc14\ub85c\uac00\uae30 \uc0dd\uc131 \uc2e4\ud328: \" + $_.Exception.Message) -ForegroundColor Yellow\r\n}\r\n\r\n# 4. Launch background engine directly via PowerShell & verify health\r\nWrite-Host \"[4/4] \ubc31\uadf8\ub77c\uc6b4\ub4dc \uc5d4\uc9c4 \uc989\uc2dc \uc2e4\ud589 \ubc0f \uc5f0\uacb0 \ud655\uc778 \uc911...\" -ForegroundColor White\r\n$psArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File \"' + $enginePs1 + '\"'\r\nStart-Process -FilePath \"powershell.exe\" -ArgumentList $psArgs -WindowStyle Hidden\r\n\r\n$ok = $false\r\nfor ($i = 0; $i -lt 20; $i++) {\r\n  Start-Sleep -Milliseconds 300\r\n  try {\r\n    $res = Invoke-RestMethod -Uri \"http://127.0.0.1:18492/health\" -Method Get -TimeoutSec 2 -ErrorAction Stop\r\n    if ($res -and $res.ok) { $ok = $true; break }\r\n  } catch {}\r\n}\r\n\r\nWrite-Host \"\"\r\nif ($ok) {\r\n  Write-Host \"================================================================\" -ForegroundColor Green\r\n  Write-Host \"  [\uc124\uce58 \ubc0f \uc2e4\ud589 \uc644\ub8cc!]\" -ForegroundColor Green\r\n  Write-Host \"  - \uc774\uc81c PC\ub97c \ucf24 \ub54c\ub9c8\ub2e4 \ud55c\uae00 \uc6d0\ubcf8 \uc5d4\uc9c4\uc774 \uc790\ub3d9\uc73c\ub85c \ubc31\uadf8\ub77c\uc6b4\ub4dc \uc2e4\ud589\ub429\ub2c8\ub2e4.\" -ForegroundColor White\r\n  Write-Host \"  - \uc9c1\uc6d0\uc740 PDF Pro Web \ud654\uba74\ub9cc \uc5f4\uba74 \ubc14\ub85c \uc5f0\uacb0\ub428 \uc0c1\ud0dc\ub85c \uc0ac\uc6a9 \uac00\ub2a5\ud569\ub2c8\ub2e4.\" -ForegroundColor White\r\n  Write-Host \"  - \ucd5c\ucd08 1\ud68c \ud55c\uae00 \ubcc0\ud658 \uc2dc \ubcf4\uc548 \ud31d\uc5c5\uc774 \ub728\uba74 [\ubaa8\ub450 \ud5c8\uc6a9]\uc744 \ub20c\ub7ec\uc8fc\uc138\uc694.\" -ForegroundColor Yellow\r\n  Write-Host \"================================================================\" -ForegroundColor Green\r\n} else {\r\n  Write-Host \"================================================================\" -ForegroundColor Yellow\r\n  Write-Host \"  [\uc124\uce58\ub294 \uc644\ub8cc\ub418\uc5c8\uc73c\ub098 \uc5d4\uc9c4 \uc751\ub2f5\uc774 \ud655\uc778\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4]\" -ForegroundColor Yellow\r\n  Write-Host \"  - \uc0ac\ub0b4 \ubcf4\uc548 \ud504\ub85c\uadf8\ub7a8(\ubc31\uc2e0)\uc774 \ud3ec\ud2b8 18492 \ub610\ub294 PowerShell\uc744 \ucc28\ub2e8\ud588\ub294\uc9c0 \ud655\uc778\ud558\uc138\uc694.\" -ForegroundColor White\r\n  if (Test-Path -LiteralPath $logFile) {\r\n    Write-Host \"  --- \ucd5c\uadfc \ub85c\uadf8 ---\" -ForegroundColor DarkGray\r\n    Get-Content -LiteralPath $logFile -Tail 5 | ForEach-Object { Write-Host (\"  \" + $_) -ForegroundColor DarkGray }\r\n  }\r\n  Write-Host \"================================================================\" -ForegroundColor Yellow\r\n}\r\nexit 0\r\n\r\n###PS_ENGINE###\r\n$OutputEncoding = [System.Text.Encoding]::UTF8\r\n$logFile = Join-Path $env:LOCALAPPDATA \"PDFProWebEngine\\engine.log\"\r\n\r\nfunction Write-Log([string]$msg) {\r\n  try {\r\n    $line = \"[\" + (Get-Date -Format \"yyyy-MM-dd HH:mm:ss\") + \"] \" + $msg\r\n    Add-Content -LiteralPath $logFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue\r\n  } catch {}\r\n}\r\n\r\ntry { Set-Content -LiteralPath $logFile -Value (\"[\" + (Get-Date -Format \"yyyy-MM-dd HH:mm:ss\") + \"] Engine starting...\") -Encoding UTF8 } catch {}\r\n\r\n$port = 18492\r\n$listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $port)\r\ntry {\r\n  $listener.Start()\r\n  Write-Log (\"Listening on 127.0.0.1:\" + $port)\r\n} catch {\r\n  Write-Log (\"Port \" + $port + \" already in use or blocked: \" + $_.Exception.Message)\r\n  exit 0\r\n}\r\n\r\nfunction Send-HttpResponse($stream, [int]$code, [string]$status, [string]$contentType, [byte[]]$bodyBytes) {\r\n  $len = if ($bodyBytes) { $bodyBytes.Length } else { 0 }\r\n  $hdr = \"HTTP/1.1 $code $status`r`n\" +\r\n         \"Access-Control-Allow-Origin: *`r`n\" +\r\n         \"Access-Control-Allow-Methods: GET, POST, OPTIONS`r`n\" +\r\n         \"Access-Control-Allow-Headers: Content-Type, X-Filename-B64`r`n\" +\r\n         \"Access-Control-Allow-Private-Network: true`r`n\" +\r\n         \"Content-Type: $contentType`r`n\" +\r\n         \"Content-Length: $len`r`n\" +\r\n         \"Connection: close`r`n`r`n\"\r\n  $hdrBytes = [System.Text.Encoding]::ASCII.GetBytes($hdr)\r\n  $stream.Write($hdrBytes, 0, $hdrBytes.Length)\r\n  if ($len -gt 0) { $stream.Write($bodyBytes, 0, $len) }\r\n  $stream.Flush()\r\n}\r\n\r\nfunction Convert-HwpFileToPdf([string]$inPath, [string]$outPath) {\r\n  $hwp = $script:hwpSession; if ($hwp -ne $null) { try { $null = $hwp.XHwpWindows.Count } catch { $hwp = $null } }; if ($hwp -eq $null) { $hwp = New-Object -ComObject HWPFrame.HwpObject; $script:hwpSession = $hwp }\r\n  try {\r\n    try { $hwp.XHwpWindows.Item(0).Visible = $false } catch {}\r\n    try { $hwp.RegisterModule(\"FilePathCheckDLL\", \"FilePathCheckerModule\") | Out-Null } catch {}\r\n    try { $hwp.RegisterModule(\"FilePathCheckDLL\", \"SecurityModule\") | Out-Null } catch {}\r\n    try { $hwp.SetMessageBoxMode(0x00020001) | Out-Null } catch {}\r\n\r\n    $extFmt = if ($inPath.ToLower().EndsWith(\".hwpx\")) { \"HWPX\" } else { \"HWP\" }\r\n    $opened = $false\r\n    try { $opened = $hwp.Open($inPath, $extFmt, \"forceopen:true;versionwarning:false\") } catch {}\r\n    if (-not $opened) { try { $opened = $hwp.Open($inPath, \"\", \"forceopen:true\") } catch {} }\r\n    if (-not $opened) { try { $opened = $hwp.Open($inPath) } catch {} }\r\n    if (-not $opened) { throw \"\uc544\ub798\uc544\ud55c\uae00\uc5d0\uc11c \ud30c\uc77c\uc744 \uc5f4 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4 (\uc554\ud638/\ubc30\ud3ec\uc6a9/\uc190\uc0c1 \ud655\uc778).\" }\r\n\r\n    if (Test-Path -LiteralPath $outPath) { Remove-Item -LiteralPath $outPath -Force -ErrorAction SilentlyContinue }\r\n\r\n    # 1) HAction FileSaveAs_S\r\n    try {\r\n      $hwp.HAction.GetDefault(\"FileSaveAs_S\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n      $hwp.HParameterSet.HFileOpenSave.filename = $outPath\r\n      $hwp.HParameterSet.HFileOpenSave.Format = \"PDF\"\r\n      $hwp.HParameterSet.HFileOpenSave.Attributes = 1\r\n      $hwp.HAction.Execute(\"FileSaveAs_S\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n    } catch {}\r\n    for ($w = 0; $w -lt 60; $w++) {\r\n      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }\r\n      Start-Sleep -Milliseconds 40\r\n    }\r\n\r\n    # 2) Direct SaveAs\r\n    try { $hwp.SaveAs($outPath, \"PDF\", \"\") | Out-Null } catch {}\r\n    for ($w = 0; $w -lt 60; $w++) {\r\n      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }\r\n      Start-Sleep -Milliseconds 40\r\n    }\r\n\r\n    # 3) HAction FileSaveAsPdf\r\n    try {\r\n      $hwp.HAction.GetDefault(\"FileSaveAsPdf\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n      $hwp.HParameterSet.HFileOpenSave.filename = $outPath\r\n      $hwp.HParameterSet.HFileOpenSave.Format = \"PDF\"\r\n      $hwp.HAction.Execute(\"FileSaveAsPdf\", $hwp.HParameterSet.HFileOpenSave.HSet) | Out-Null\r\n    } catch {}\r\n    for ($w = 0; $w -lt 60; $w++) {\r\n      if ((Test-Path -LiteralPath $outPath) -and ((Get-Item -LiteralPath $outPath).Length -gt 0)) { return $true }\r\n      Start-Sleep -Milliseconds 40\r\n    }\r\n\r\n    throw \"PDF \ud30c\uc77c\uc774 \uc0dd\uc131\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. \ud55c\uae00 \ubcf4\uc548 \ucc3d\uc5d0\uc11c [\ubaa8\ub450 \ud5c8\uc6a9]\uc744 \ub20c\ub800\ub294\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694.\"\r\n  } finally {\r\n    try { $hwp.Clear(1) | Out-Null } catch {}\r\n    # session kept: Hangul app stays open\r\n    # session released on engine exit\r\n  }\r\n}\r\n\r\ntry {\r\n  while ($true) {\r\n    $client = $listener.AcceptTcpClient()\r\n    try {\r\n      $client.ReceiveTimeout = 30000\r\n      $client.SendTimeout = 30000\r\n      $stream = $client.GetStream()\r\n      $ms = New-Object System.IO.MemoryStream\r\n      $buf = New-Object byte[] 8192\r\n      $headerEnd = -1\r\n      while ($headerEnd -lt 0) {\r\n        $n = $stream.Read($buf, 0, $buf.Length)\r\n        if ($n -le 0) { break }\r\n        $ms.Write($buf, 0, $n)\r\n        $arr = $ms.ToArray()\r\n        for ($i = 0; $i -le $arr.Length - 4; $i++) {\r\n          if ($arr[$i] -eq 13 -and $arr[$i+1] -eq 10 -and $arr[$i+2] -eq 13 -and $arr[$i+3] -eq 10) {\r\n            $headerEnd = $i + 4\r\n            break\r\n          }\r\n        }\r\n        if ($ms.Length -gt 65536) { break }\r\n      }\r\n      if ($headerEnd -lt 0) { continue }\r\n      $allBytes = $ms.ToArray()\r\n      $headerText = [System.Text.Encoding]::ASCII.GetString($allBytes, 0, $headerEnd)\r\n      $headerLines = $headerText -split \"`r`n\"\r\n      $reqParts = $headerLines[0] -split \" \"\r\n      $method = $reqParts[0]\r\n      $path = if ($reqParts.Length -gt 1) { $reqParts[1] } else { \"/\" }\r\n\r\n      $headers = @{}\r\n      for ($i = 1; $i -lt $headerLines.Length; $i++) {\r\n        $line = $headerLines[$i]\r\n        $colon = $line.IndexOf(\":\")\r\n        if ($colon -gt 0) {\r\n          $k = $line.Substring(0, $colon).Trim().ToLower()\r\n          $v = $line.Substring($colon + 1).Trim()\r\n          $headers[$k] = $v\r\n        }\r\n      }\r\n\r\n      if ($method -eq \"OPTIONS\") {\r\n        Send-HttpResponse $stream 204 \"No Content\" \"text/plain\" $null\r\n      } elseif ($method -eq \"GET\" -and $path -eq \"/health\") {\r\n        $json = [System.Text.Encoding]::UTF8.GetBytes('{\"ok\":true,\"engine\":\"hwp\"}')\r\n        Send-HttpResponse $stream 200 \"OK\" \"application/json; charset=utf-8\" $json\r\n      } elseif ($method -eq \"POST\" -and $path -eq \"/convert\") {\r\n        $contentLength = 0\r\n        if ($headers.ContainsKey(\"content-length\")) { $contentLength = [int]$headers[\"content-length\"] }\r\n        $bodyMs = New-Object System.IO.MemoryStream\r\n        $already = $allBytes.Length - $headerEnd\r\n        if ($already -gt 0) { $bodyMs.Write($allBytes, $headerEnd, $already) }\r\n        while ($bodyMs.Length -lt $contentLength) {\r\n          $need = [Math]::Min($buf.Length, $contentLength - $bodyMs.Length)\r\n          $n = $stream.Read($buf, 0, $need)\r\n          if ($n -le 0) { break }\r\n          $bodyMs.Write($buf, 0, $n)\r\n        }\r\n\r\n        $origName = \"document.hwp\"\r\n        if ($headers.ContainsKey(\"x-filename-b64\")) {\r\n          try { $origName = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($headers[\"x-filename-b64\"])) } catch {}\r\n        }\r\n        $ext = [System.IO.Path]::GetExtension($origName)\r\n        if ($ext -notmatch \"^\\.(hwp|hwpx)$\") { $ext = \".hwp\" }\r\n\r\n        $workDir = Join-Path $env:TEMP (\"hwp_web_\" + [Guid]::NewGuid().ToString(\"N\"))\r\n        New-Item -ItemType Directory -Path $workDir -Force | Out-Null\r\n        $inFile = Join-Path $workDir (\"input\" + $ext)\r\n        $outPdf = Join-Path $workDir \"output.pdf\"\r\n\r\n        try {\r\n          [System.IO.File]::WriteAllBytes($inFile, $bodyMs.ToArray())\r\n          Convert-HwpFileToPdf $inFile $outPdf | Out-Null\r\n          $pdfBytes = [System.IO.File]::ReadAllBytes($outPdf)\r\n          Send-HttpResponse $stream 200 \"OK\" \"application/pdf\" $pdfBytes\r\n          Write-Log (\"Converted OK: \" + $origName + \" (\" + [Math]::Round($pdfBytes.Length / 1024, 1) + \" KB)\")\r\n        } catch {\r\n          $errMsg = $_.Exception.Message\r\n          Write-Log (\"Convert FAIL: \" + $origName + \" -> \" + $errMsg)\r\n          Send-HttpResponse $stream 500 \"Internal Server Error\" \"text/plain; charset=utf-8\" ([System.Text.Encoding]::UTF8.GetBytes($errMsg))\r\n        } finally {\r\n          Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue\r\n        }\r\n      } else {\r\n        Send-HttpResponse $stream 404 \"Not Found\" \"text/plain\" ([System.Text.Encoding]::UTF8.GetBytes(\"Not Found\"))\r\n      }\r\n    } catch {\r\n      Write-Log (\"Socket error: \" + $_.Exception.Message)\r\n    } finally {\r\n      try { $client.Close() } catch {}\r\n    }\r\n  }\r\n} finally {\r\n  try { $listener.Stop() } catch {}\r\n}\r\n";
             downloadBlob(new Blob([content], { type: 'application/octet-stream' }), '최초1회_한글원본엔진_설치.bat');
             showToast('최초1회_한글원본엔진_설치.bat 다운로드 완료! 실행하면 PC 켤 때마다 자동 연결됩니다.', 'success');
           });
@@ -3322,6 +3343,7 @@
         // --- 4-Tab Switcher ---
         const allTabBtns = document.querySelectorAll('.nav-tab, .nav-tab-mobile');
         function switchTab(tabId) {
+          window.dispatchEvent(new Event('work:changed'));
           document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
           const target = document.getElementById(`panel-${tabId}`);
           if (target) target.classList.remove('hidden');
@@ -3478,6 +3500,7 @@
         const hwpClearBtn = document.getElementById('hwpClearBtn');
 
         function renderHwpList() {
+          window.dispatchEvent(new Event('work:changed'));
           if (!hwpList) return;
           hwpList.innerHTML = '';
           hwpState.items.forEach((it, idx) => {
@@ -3533,7 +3556,7 @@
             if (hwpOutputIsMerge()) {
               const now = new Date();
               const tag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-              await exportMergedPdfCore([...hwpState.items], `한글_변환문서_${tag}`);
+              await exportMergedPdfCore([...hwpState.items], `한글_변환문서`);
             } else {
               try { for (const it of [...hwpState.items]) await convertHwpItem(it); } finally { await finishZipSave(); }
             }
@@ -3600,7 +3623,7 @@
           let picker;
           try {
             picker = window.showSaveFilePicker({
-              suggestedName: info.name,
+              suggestedName: withDatePrefix(info.name),
               types: info.multi ? [{ description: 'ZIP 압축 파일', accept: { 'application/zip': ['.zip'] } }] : types
             });
           } catch (err) {
@@ -3616,6 +3639,153 @@
             runPassThrough(btn);
           });
         }, true);
+
+        // --- 작업 자동 저장 · 이어서 하기 ---
+        const SESSION_DB = 'docToolSession';
+        let restoringSession = false;
+        let autosaveTimer = null;
+        function sessDb() {
+          return new Promise((res, rej) => {
+            const r = indexedDB.open(SESSION_DB, 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('kv');
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => rej(r.error);
+          });
+        }
+        async function sessPut(val) {
+          const db = await sessDb();
+          await new Promise((res, rej) => {
+            const tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(val, 'session');
+            tx.oncomplete = res;
+            tx.onerror = () => rej(tx.error);
+          });
+          db.close();
+        }
+        async function sessGet() {
+          const db = await sessDb();
+          const val = await new Promise((res, rej) => {
+            const tx = db.transaction('kv', 'readonly');
+            const q = tx.objectStore('kv').get('session');
+            q.onsuccess = () => res(q.result || null);
+            q.onerror = () => rej(q.error);
+          });
+          db.close();
+          return val;
+        }
+        async function sessClear() {
+          try {
+            const db = await sessDb();
+            await new Promise((res) => {
+              const tx = db.transaction('kv', 'readwrite');
+              tx.objectStore('kv').delete('session');
+              tx.oncomplete = res;
+              tx.onerror = res;
+            });
+            db.close();
+          } catch (e) { /* 저장소를 쓸 수 없으면 무시 */ }
+        }
+        function buildSnapshot() {
+          const snap = { savedAt: Date.now(), tab: activeTabId() };
+          if (mergeState.items.length) {
+            snap.merge = {
+              files: mergeState.items.map((i) => i.file),
+              splitIdx: mergeState.items.map((it, i) => (mergeState.splitIds.has(it.id) ? i : -1)).filter((i) => i >= 0),
+              name: mergeOutputName ? mergeOutputName.value : '',
+              mode: (document.getElementById('mergeOutputMode') || {}).value || 'merge'
+            };
+          }
+          if (cmpState.items.length) snap.compress = { files: cmpState.items.map((i) => i.file) };
+          if (hwpState.items.length) snap.hwp = { files: hwpState.items.map((i) => i.file), mode: (document.getElementById('hwpOutputMode') || {}).value || 'each' };
+          if (editState.file) snap.edit = { file: editState.file, pages: editState.pages.map((p) => ({ o: p.origIndex, r: p.rotation })) };
+          if (maskState.file) snap.mask = { file: maskState.file, boxes: maskState.boxes, pageNum: maskState.pageNum, style: maskState.style, zoom: maskState.zoom };
+          return snap;
+        }
+        function hasWork(snap) { return !!(snap && (snap.merge || snap.compress || snap.hwp || snap.edit || snap.mask)); }
+        function scheduleAutosave() {
+          if (restoringSession) return;
+          clearTimeout(autosaveTimer);
+          autosaveTimer = setTimeout(async () => {
+            try {
+              const snap = buildSnapshot();
+              if (hasWork(snap)) await sessPut(snap); else await sessClear();
+            } catch (e) { /* 자동 저장 실패는 작업을 막지 않음 */ }
+          }, 900);
+        }
+        window.addEventListener('work:changed', scheduleAutosave);
+
+        function describeSnap(snap) {
+          const parts = [];
+          if (snap.merge) parts.push(`병합 ${snap.merge.files.length}개`);
+          if (snap.compress) parts.push(`압축 ${snap.compress.files.length}개`);
+          if (snap.hwp) parts.push(`한글 변환 ${snap.hwp.files.length}개`);
+          if (snap.edit) parts.push(`분리·편집 ${snap.edit.file.name}`);
+          if (snap.mask) parts.push(`마스킹 ${snap.mask.file.name}`);
+          return parts.join(' · ');
+        }
+        function closeResume() {
+          const m = document.getElementById('resumeModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        }
+        function showResumeDialog(snap) {
+          const m = document.getElementById('resumeModal');
+          document.getElementById('resumeTime').textContent = `마지막 자동 저장: ${new Date(snap.savedAt).toLocaleString('ko-KR')}`;
+          document.getElementById('resumeDesc').textContent = `${describeSnap(snap)} 작업이 보관되어 있습니다.`;
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          document.getElementById('resumeNewBtn').onclick = async () => { closeResume(); await sessClear(); };
+          document.getElementById('resumeContinueBtn').onclick = async () => { closeResume(); await restoreSession(snap); };
+        }
+        async function restoreSession(snap) {
+          restoringSession = true;
+          try {
+            if (snap.merge) {
+              await addMergeFiles(snap.merge.files);
+              mergeState.items.forEach((it, i) => { if (snap.merge.splitIdx.includes(i)) mergeState.splitIds.add(it.id); });
+              if (mergeOutputName) mergeOutputName.value = snap.merge.name || '';
+              const modeEl = document.getElementById('mergeOutputMode');
+              if (modeEl) modeEl.value = snap.merge.mode;
+              renderMergeList();
+            }
+            if (snap.compress) loadCmpFiles(snap.compress.files);
+            if (snap.hwp) {
+              await loadHwpFiles(snap.hwp.files);
+              const hm = document.getElementById('hwpOutputMode');
+              if (hm) hm.value = snap.hwp.mode;
+            }
+            if (snap.edit) {
+              await loadEditPdf([snap.edit.file]);
+              const byO = new Map(editState.pages.map((p) => [p.origIndex, p]));
+              editState.pages = snap.edit.pages.map((q) => { const p = byO.get(q.o); if (p) p.rotation = q.r; return p; }).filter(Boolean);
+              renderEditGrid();
+            }
+            if (snap.mask) {
+              await loadMaskPdf([snap.mask.file]);
+              maskState.boxes = snap.mask.boxes || {};
+              maskState.style = snap.mask.style || 'black';
+              maskState.zoom = snap.mask.zoom || 1;
+              const zs = document.getElementById('maskZoomSelect');
+              if (zs) zs.value = String(maskState.zoom);
+              maskState.pageNum = snap.mask.pageNum || 1;
+              await renderMaskPage();
+            }
+            switchTab(snap.tab || 'merge');
+            showToast('이전 작업을 이어서 불러왔습니다.', 'success');
+          } catch (err) {
+            showToast(`이전 작업을 모두 불러오지 못했습니다: ${friendlyError(err)}`, 'error');
+          } finally {
+            restoringSession = false;
+            scheduleAutosave();
+          }
+        }
+        // 암호 확인 후 호출 (초기화로 다시 불러온 경우에는 이전 작업을 지움)
+        window.__docToolAfterUnlock = async function (fromReset) {
+          if (fromReset) { await sessClear(); return; }
+          let snap = null;
+          try { snap = await sessGet(); } catch (e) { snap = null; }
+          if (hasWork(snap)) showResumeDialog(snap);
+        };
 
         // --- 한글 연동 popup ---
         const hwpModalEl = document.getElementById('hwpModal');
@@ -3785,6 +3955,7 @@
         }
 
         function renderMergeList() {
+          window.dispatchEvent(new Event('work:changed'));
           const count = mergeState.items.length;
           for (const id of [...mergeState.splitIds]) if (!mergeState.items.some((x) => x.id === id)) mergeState.splitIds.delete(id);
           if (mergeCountBadge) mergeCountBadge.textContent = `${count}개`;
@@ -3910,10 +4081,18 @@
           }
         }
 
+        const hangulResultCache = new Map();
         async function getNativeHangulPdfBytes(item) {
           if (item.nativePdfBytes) return item.nativePdfBytes;
+          const key = `${item.file.name}|${item.file.size}|${item.file.lastModified}`;
+          if (hangulResultCache.has(key)) {
+            item.nativePdfBytes = hangulResultCache.get(key);
+            return item.nativePdfBytes;
+          }
           const pdfBuf = await convertHangulViaLocalEngine(item.file);
           item.nativePdfBytes = pdfBuf;
+          if (hangulResultCache.size >= 20) hangulResultCache.delete(hangulResultCache.keys().next().value);
+          hangulResultCache.set(key, pdfBuf);
           return pdfBuf;
         }
 
@@ -4126,7 +4305,7 @@
             const outBytes = await outPdf.save();
             const now = new Date();
             const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-            const rawName = nameBase || (mergeOutputName ? mergeOutputName.value.trim() : '') || `통합문서_${dateTag}`;
+            const rawName = nameBase || (mergeOutputName ? mergeOutputName.value.trim() : '') || `통합문서`;
             const fileName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
             downloadBlob(new Blob([outBytes], { type: 'application/pdf' }), fileName);
             hideProgress();
@@ -4184,7 +4363,7 @@
           if (groups.length <= 1) return exportMergedPdfCore(mergeState.items, null);
           const now = new Date();
           const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-          const base = (mergeOutputName ? mergeOutputName.value.trim() : '') || `통합문서_${dateTag}`;
+          const base = (mergeOutputName ? mergeOutputName.value.trim() : '') || `통합문서`;
           showToast(`분할 지점에 따라 ${groups.length}개 PDF를 차례로 저장합니다.`, 'info');
           for (let k = 0; k < groups.length; k++) {
             await exportMergedPdfCore(groups[k], `${base.replace(/\.pdf$/i, '')}_${k + 1}`);
@@ -4276,6 +4455,7 @@
         }
 
         function renderEditGrid() {
+          window.dispatchEvent(new Event('work:changed'));
           if (!editPagesGrid) return;
           editPagesGrid.innerHTML = '';
           updateEditCounts();
@@ -4783,6 +4963,7 @@
         }
 
         function renderCmpList() {
+          window.dispatchEvent(new Event('work:changed'));
           if (!cmpList) return;
           const items = cmpState.items;
           if (cmpWorkspace) cmpWorkspace.classList.toggle('hidden', items.length === 0);
@@ -5015,6 +5196,7 @@
         }
 
         function updateMaskSidebar() {
+          window.dispatchEvent(new Event('work:changed'));
           const pageBoxes = maskState.boxes[maskState.pageNum] || [];
           const total = Object.values(maskState.boxes).reduce((s, arr) => s + arr.length, 0);
           const vis = maskState.visible || [maskState.pageNum];
@@ -5462,6 +5644,7 @@
       function unlock() {
         gate.classList.add('is-hidden');
         document.body.classList.remove('is-locked');
+        if (window.__docToolAfterUnlock) window.__docToolAfterUnlock(resetPending);
       }
       // 초기화 버튼에서 다시 불러온 경우에만 암호 화면을 건너뜀 (F5 새로고침은 항상 암호 화면)
       var resetPending = false;
