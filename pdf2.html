@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>문서 도구 — 병합 · 분리 · 압축 · 변환 · 마스킹</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="naverbot" content="noindex, nofollow" />
+  <meta name="yeti" content="noindex, nofollow" />
+  <title>문서 편집 도구 (PDF · HWP 등)</title>
 
   <!-- Pretendard Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -318,10 +323,56 @@
     #mergeFileList > li.split-after { border-bottom: 2px dashed #0071E3 !important; }
       footer #primaryActionBtn { min-height: 44px !important; height: 44px; font-size: 15px; border-radius: 9999px !important; }
     footer #primaryActionBtn:active:not(:disabled) { transform: scale(0.97); }
+
+    /* ===== v24: 잠금 화면 ===== */
+    #lockGate { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0A0B0F; overflow: hidden; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+    #lockGate::before { content: ""; position: absolute; inset: 0; background:
+      radial-gradient(900px 600px at 12% 8%, rgba(20,90,180,0.42), transparent 60%),
+      radial-gradient(800px 560px at 88% 12%, rgba(30,110,70,0.28), transparent 60%),
+      radial-gradient(900px 640px at 85% 92%, rgba(70,55,160,0.38), transparent 60%),
+      radial-gradient(700px 500px at 20% 95%, rgba(12,40,70,0.5), transparent 60%); }
+    #lockGate.is-hidden { display: none; }
+    .lock-card { position: relative; width: 100%; max-width: 430px; padding: 44px 40px 30px; border-radius: 26px; background: linear-gradient(180deg, rgba(38,38,42,0.94) 0%, rgba(24,24,27,0.94) 100%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 46px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.07); text-align: center; color: #F5F5F7; }
+    .lock-icon { width: 76px; height: 76px; margin: 0 auto 22px; border-radius: 22px; background: linear-gradient(145deg, #3D9BFF, #0A63E0); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(10,132,255,0.45); }
+    .lock-title { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
+    .lock-sub { margin-top: 8px; font-size: 15px; color: #C7C7CC; }
+    .lock-field { position: relative; margin-top: 30px; }
+    .lock-input { width: 100%; height: 60px; padding: 0 64px; border-radius: 999px; background: linear-gradient(180deg, #3B3B40 0%, #2A2A2E 55%, #232327 100%); border: 2px solid #0A84FF; box-shadow: 0 0 0 4px rgba(10,132,255,0.2), 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08); color: #FFFFFF; font-size: 17px; text-align: center; outline: none; }
+    .lock-input::placeholder { color: #8E8E93; text-align: center; }
+    .lock-input.is-error { border-color: #FF453A; box-shadow: 0 0 0 4px rgba(255,69,58,0.22); animation: lockShake 0.4s; }
+    .lock-go { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 999px; background: #F5F5F7; color: #0A0B0F; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: transform 0.12s ease; }
+    .lock-go:active { transform: translateY(-50%) scale(0.94); }
+    .lock-error { min-height: 22px; margin-top: 12px; font-size: 14px; font-weight: 600; color: #FF6961; }
+    .lock-foot { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: #8E8E93; }
+    @keyframes lockShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    body.is-locked { overflow: hidden; }
   </style>
 </head>
 
 <body class="bg-apple-canvas dark:bg-apple-darkCanvas text-apple-ink dark:text-apple-darkInk min-h-screen flex flex-col transition-colors duration-200 selection:bg-apple-blue/20">
+  <!-- ===== 잠금 화면 ===== -->
+  <div id="lockGate" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg class="w-9 h-9" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 8.3-7 9.5-4.1-1.2-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+      </div>
+      <h1 id="lockTitle" class="lock-title">문서 편집 도구 (PDF · HWP 등)</h1>
+      <p class="lock-sub">계속하려면 암호를 입력하세요.</p>
+      <form id="lockForm" autocomplete="off" class="lock-field" onsubmit="return false;">
+        <input id="lockInput" type="password" class="lock-input" placeholder="암호 입력" aria-label="암호" />
+        <button type="submit" id="lockSubmit" class="lock-go" aria-label="확인">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p id="lockError" class="lock-error" aria-live="polite"></p>
+      <div class="lock-foot">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 018 0v4" stroke-linecap="round"/></svg>
+        이 기기에서만 처리되며 외부로 전송되지 않습니다
+      </div>
+    </div>
+  </div>
+
+  <!-- ============
 
   <!-- =========================================================
        TOP HEADER (Apple + Mockup Fusion)
@@ -336,7 +387,7 @@
           <span class="rounded-[3px] bg-[#2563EB]"></span>
           <span class="rounded-[3px] bg-[#10B981]"></span>
         </div>
-        <span class="font-bold text-[18px] tracking-tight text-apple-ink dark:text-white">문서 도구</span>
+        <span class="font-bold text-[18px] tracking-tight text-apple-ink dark:text-white">문서 편집 도구</span>
       </div>
 
       <!-- Center 5 Tabs (Mockup 4 tabs + Masking) -->
@@ -1213,6 +1264,10 @@
       async function downloadBlob(blob, filename) {
         if (saveTarget) {
           try {
+            if (saveTarget.kind === 'zip') {
+              saveTarget.entries.push({ name: filename, blob });
+              return;
+            }
             if (saveTarget.kind === 'dir') {
               const fh = await saveTarget.handle.getFileHandle(filename, { create: true });
               const w = await fh.createWritable();
@@ -3480,7 +3535,7 @@
               const tag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
               await exportMergedPdfCore([...hwpState.items], `한글_변환문서_${tag}`);
             } else {
-              for (const it of [...hwpState.items]) await convertHwpItem(it);
+              try { for (const it of [...hwpState.items]) await convertHwpItem(it); } finally { await finishZipSave(); }
             }
           });
         }
@@ -3494,14 +3549,17 @@
         function saveInfoFor(btn) {
           const strip = (n) => (n || '문서').replace(/\.[^.]+$/, '');
           if (btn.classList.contains('hwp-row-btn')) return { name: '문서.pdf', type: 'pdf', multi: false };
-          if (btn.id === 'hwpConvertAllBtn') return { name: '한글_변환문서.pdf', type: 'pdf', multi: !hwpOutputIsMerge() && hwpState.items.length > 1 };
+          if (btn.id === 'hwpConvertAllBtn') {
+            const hm = !hwpOutputIsMerge() && hwpState.items.length > 1;
+            return { name: hm ? '한글_변환문서_PDF_묶음.zip' : '한글_변환문서.pdf', type: hm ? 'zip' : 'pdf', multi: hm };
+          }
           if (btn.classList.contains('merge-single-pdf-btn')) return { name: '한글_변환문서.pdf', type: 'pdf', multi: false };
           const tab = activeTabId();
           if (tab === 'merge') {
             const each = (document.getElementById('mergeOutputMode') || {}).value === 'each';
-            const isMulti = (each && mergeState.items.length > 1) || (!each && mergeGroups().length > 1);
-            const firstName = each && mergeState.items[0] ? `${strip(mergeState.items[0].file.name)}.pdf` : `${(mergeOutputName && mergeOutputName.value.trim()) || '통합문서'}.pdf`;
-            return { name: firstName, type: 'pdf', multi: isMulti };
+            const mBase = (mergeOutputName && mergeOutputName.value.trim()) || '통합문서';
+            const mMulti = each || mergeGroups().length > 1;
+            return { name: mMulti ? `${mBase}_PDF_묶음.zip` : `${mBase}.pdf`, type: mMulti ? 'zip' : 'pdf', multi: mMulti };
           }
           if (tab === 'edit') return { name: `${strip(editFileNameLabel.textContent)}_편집.pdf`, type: 'pdf', multi: false };
           if (tab === 'compress') {
@@ -3512,7 +3570,8 @@
           if (tab === 'mask') return { name: `${strip(maskState.file && maskState.file.name)}_마스킹.pdf`, type: 'pdf', multi: false };
           if (tab === 'convert') {
             if (!document.getElementById('subpanel-hwp2pdf').classList.contains('hidden')) {
-              return { name: '한글_변환문서.pdf', type: 'pdf', multi: !hwpOutputIsMerge() && hwpState.items.length > 1 };
+              const hm2 = !hwpOutputIsMerge() && hwpState.items.length > 1;
+              return { name: hm2 ? '한글_변환문서_PDF_묶음.zip' : '한글_변환문서.pdf', type: hm2 ? 'zip' : 'pdf', multi: hm2 };
             }
             if (!document.getElementById('subpanel-img2pdf').classList.contains('hidden')) return { name: '이미지_변환문서.pdf', type: 'pdf', multi: false };
             return { name: `${strip(document.getElementById('p2iFileName').textContent)}_images.zip`, type: 'zip', multi: false };
@@ -3540,15 +3599,16 @@
             : [{ description: 'PDF 문서', accept: { 'application/pdf': ['.pdf'] } }];
           let picker;
           try {
-            picker = info.multi && typeof window.showDirectoryPicker === 'function'
-              ? window.showDirectoryPicker({ mode: 'readwrite' })
-              : window.showSaveFilePicker({ suggestedName: info.name, types });
+            picker = window.showSaveFilePicker({
+              suggestedName: info.name,
+              types: info.multi ? [{ description: 'ZIP 압축 파일', accept: { 'application/zip': ['.zip'] } }] : types
+            });
           } catch (err) {
             runPassThrough(btn);
             return;
           }
           picker.then((handle) => {
-            saveTarget = info.multi ? { kind: 'dir', handle } : { kind: 'file', handle, used: false };
+            saveTarget = info.multi ? { kind: 'zip', handle, entries: [] } : { kind: 'file', handle, used: false };
             runPassThrough(btn);
           }).catch((err) => {
             if (err && err.name === 'AbortError') { showToast('저장이 취소되었습니다.', 'info'); return; }
@@ -4087,19 +4147,36 @@
           }
         }
 
+        async function finishZipSave() {
+          const t = saveTarget;
+          if (!t || t.kind !== 'zip') return;
+          saveTarget = null;
+          if (!t.entries.length) return;
+          try {
+            const entries = [];
+            for (const e of t.entries) entries.push({ name: e.name, data: new Uint8Array(await e.blob.arrayBuffer()) });
+            const w = await t.handle.createWritable();
+            await w.write(createZipBlob(entries));
+            await w.close();
+            showToast(`${entries.length}개 PDF를 ZIP 파일 하나로 저장했습니다.`, 'success');
+          } catch (err) {
+            showToast(`ZIP 저장 실패: ${friendlyError(err)}`, 'error');
+          }
+        }
+
         async function exportMergedPdf() {
+          try { return await exportMergedPdfInner(); } finally { await finishZipSave(); }
+        }
+
+        async function exportMergedPdfInner() {
           if (mergeState.items.length === 0) {
             showToast('변환할 파일을 먼저 추가해 주세요.', 'warning');
             return;
           }
           const modeEl = document.getElementById('mergeOutputMode');
           if (modeEl && modeEl.value === 'each') {
-            try {
-              for (const it of [...mergeState.items]) {
-                await exportMergedPdfCore([it], it.file.name.replace(/\.[^.]+$/, ''));
-              }
-            } finally {
-              saveTarget = null;
+            for (const it of [...mergeState.items]) {
+              await exportMergedPdfCore([it], it.file.name.replace(/\.[^.]+$/, ''));
             }
             return;
           }
@@ -4109,12 +4186,8 @@
           const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
           const base = (mergeOutputName ? mergeOutputName.value.trim() : '') || `통합문서_${dateTag}`;
           showToast(`분할 지점에 따라 ${groups.length}개 PDF를 차례로 저장합니다.`, 'info');
-          try {
-            for (let k = 0; k < groups.length; k++) {
-              await exportMergedPdfCore(groups[k], `${base.replace(/\.pdf$/i, '')}_${k + 1}`);
-            }
-          } finally {
-            saveTarget = null;
+          for (let k = 0; k < groups.length; k++) {
+            await exportMergedPdfCore(groups[k], `${base.replace(/\.pdf$/i, '')}_${k + 1}`);
           }
         }
 
@@ -4136,8 +4209,6 @@
           el.textContent = `원본 ${formatBytesSafe(total)} → 약 ${formatBytesSafe(total * factor)}`;
         }
         if (mergeQualitySelect) mergeQualitySelect.addEventListener('change', updateMergeEstimate);
-        const mergeOutputModeEl = document.getElementById('mergeOutputMode');
-        if (mergeOutputModeEl) mergeOutputModeEl.addEventListener('change', refreshBottomBar);
         if (mergeSortSelect) {
           mergeSortSelect.addEventListener('change', () => {
             const v = mergeSortSelect.value;
@@ -5364,9 +5435,64 @@
       if (!btn) return;
       btn.addEventListener('click', () => {
         if (window.confirm('작업 중인 파일과 설정을 모두 지우고 처음 상태로 돌아갈까요?')) {
+          try { sessionStorage.setItem('docTool.resetPending', '1'); } catch (e) {}
           window.location.reload();
         }
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var EXPECTED = 'd7f827820f3dc4fbcff762778388998735e640a934f24db77462cdba050fd8a1';
+      var gate = document.getElementById('lockGate');
+      var input = document.getElementById('lockInput');
+      var err = document.getElementById('lockError');
+      var form = document.getElementById('lockForm');
+      document.body.classList.add('is-locked');
+
+      function sha256Hex(text) {
+        var enc = new TextEncoder().encode(text);
+        return crypto.subtle.digest('SHA-256', enc).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ('0' + b.toString(16)).slice(-2);
+          }).join('');
+        });
+      }
+      function unlock() {
+        gate.classList.add('is-hidden');
+        document.body.classList.remove('is-locked');
+      }
+      // 초기화 버튼에서 다시 불러온 경우에만 암호 화면을 건너뜀 (F5 새로고침은 항상 암호 화면)
+      var resetPending = false;
+      try { resetPending = sessionStorage.getItem('docTool.resetPending') === '1'; sessionStorage.removeItem('docTool.resetPending'); } catch (e) {}
+      if (resetPending) unlock();
+
+      form.addEventListener('submit', function () {
+        var v = input.value;
+        if (!v) return;
+        if (!(window.crypto && crypto.subtle)) {
+          err.textContent = '이 환경에서는 암호 확인을 할 수 없습니다. HTTPS 주소로 접속해 주세요.';
+          return;
+        }
+        sha256Hex(v).then(function (h) {
+          if (h === EXPECTED) {
+            err.textContent = '';
+            unlock();
+          } else {
+            err.textContent = '암호가 올바르지 않습니다.';
+            input.classList.remove('is-error');
+            void input.offsetWidth;
+            input.classList.add('is-error');
+            input.select();
+          }
+        });
+      });
+      input.addEventListener('input', function () {
+        input.classList.remove('is-error');
+        err.textContent = '';
+      });
+      setTimeout(function () { if (!gate.classList.contains('is-hidden')) input.focus(); }, 50);
     })();
   </script>
 </body>
