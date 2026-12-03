@@ -3499,7 +3499,9 @@
           const tab = activeTabId();
           if (tab === 'merge') {
             const each = (document.getElementById('mergeOutputMode') || {}).value === 'each';
-            return { name: `${(mergeOutputName && mergeOutputName.value.trim()) || '통합문서'}.pdf`, type: 'pdf', multi: each || mergeGroups().length > 1 };
+            const isMulti = (each && mergeState.items.length > 1) || (!each && mergeGroups().length > 1);
+            const firstName = each && mergeState.items[0] ? `${strip(mergeState.items[0].file.name)}.pdf` : `${(mergeOutputName && mergeOutputName.value.trim()) || '통합문서'}.pdf`;
+            return { name: firstName, type: 'pdf', multi: isMulti };
           }
           if (tab === 'edit') return { name: `${strip(editFileNameLabel.textContent)}_편집.pdf`, type: 'pdf', multi: false };
           if (tab === 'compress') {
@@ -4092,8 +4094,12 @@
           }
           const modeEl = document.getElementById('mergeOutputMode');
           if (modeEl && modeEl.value === 'each') {
-            for (const it of [...mergeState.items]) {
-              await exportMergedPdfCore([it], it.file.name.replace(/\.[^.]+$/, ''));
+            try {
+              for (const it of [...mergeState.items]) {
+                await exportMergedPdfCore([it], it.file.name.replace(/\.[^.]+$/, ''));
+              }
+            } finally {
+              saveTarget = null;
             }
             return;
           }
@@ -4103,8 +4109,12 @@
           const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
           const base = (mergeOutputName ? mergeOutputName.value.trim() : '') || `통합문서_${dateTag}`;
           showToast(`분할 지점에 따라 ${groups.length}개 PDF를 차례로 저장합니다.`, 'info');
-          for (let k = 0; k < groups.length; k++) {
-            await exportMergedPdfCore(groups[k], `${base.replace(/\.pdf$/i, '')}_${k + 1}`);
+          try {
+            for (let k = 0; k < groups.length; k++) {
+              await exportMergedPdfCore(groups[k], `${base.replace(/\.pdf$/i, '')}_${k + 1}`);
+            }
+          } finally {
+            saveTarget = null;
           }
         }
 
@@ -4126,6 +4136,8 @@
           el.textContent = `원본 ${formatBytesSafe(total)} → 약 ${formatBytesSafe(total * factor)}`;
         }
         if (mergeQualitySelect) mergeQualitySelect.addEventListener('change', updateMergeEstimate);
+        const mergeOutputModeEl = document.getElementById('mergeOutputMode');
+        if (mergeOutputModeEl) mergeOutputModeEl.addEventListener('change', refreshBottomBar);
         if (mergeSortSelect) {
           mergeSortSelect.addEventListener('change', () => {
             const v = mergeSortSelect.value;
