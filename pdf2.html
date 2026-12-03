@@ -299,14 +299,18 @@
     #mergeFileList > li.dragging-item { opacity: 0.45; }
       /* v18: 상단 메뉴 시인성 */
     .glass-header { border-bottom-width: 1.5px !important; }
-    .nav-tab { font-size: 18px !important; font-weight: 600 !important; letter-spacing: -0.01em; border-radius: 12px; margin: 10px 2px; height: 44px !important; padding-left: 18px !important; padding-right: 18px !important; color: #1C1C1E !important; }
+    .nav-tab { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 15.5px !important; font-weight: 600 !important; letter-spacing: -0.015em; border-radius: 12px; margin: 10px 1px; height: 42px !important; padding-left: 12px !important; padding-right: 14px !important; color: #1C1C1E !important; }
+    @media (min-width: 1280px) { .nav-tab { font-size: 16.5px !important; padding-left: 14px !important; padding-right: 16px !important; gap: 8px; } }
     .dark .nav-tab { color: #F2F2F7 !important; }
     .nav-tab:hover { background: rgba(0,0,0,0.05); }
     .dark .nav-tab:hover { background: rgba(255,255,255,0.08); }
     .nav-tab.tab-active { color: #0071E3 !important; background: rgba(0,113,227,0.12) !important; font-weight: 700 !important; }
     .dark .nav-tab.tab-active { color: #64B5FF !important; background: rgba(10,132,255,0.2) !important; }
     .nav-tab.tab-active::after { display: none !important; }
-    .nav-tab-mobile { font-size: 14px !important; font-weight: 600 !important; }
+    .nav-tab-icon { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nav-tab-mobile { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px !important; font-weight: 600 !important; transition: all 0.15s ease; }
+    .nav-tab-mobile.tab-active { background: #FFFFFF; color: #0071E3; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .dark .nav-tab-mobile.tab-active { background: #353947; color: #64B5FF; }
     span.font-bold.text-\[18px\] { font-size: 20px !important; }
       /* v19: 오른쪽 옵션 압축 (한 화면에 보이도록) */
     aside h2 { font-size: 17px !important; }
@@ -389,13 +393,38 @@
         <span class="font-bold text-[18px] tracking-tight text-apple-ink dark:text-white">문서 편집 도구</span>
       </div>
 
-      <!-- Center 5 Tabs (Mockup 4 tabs + Masking) -->
-      <nav class="hidden md:flex items-center gap-2 h-16" role="tablist">
-        <button type="button" data-tab="merge" class="nav-tab tab-active h-16 px-5 text-[17px] font-semibold">병합</button>
-        <button type="button" data-tab="edit" class="nav-tab h-16 px-5 text-[17px] font-medium text-apple-sub dark:text-apple-darkSub hover:text-apple-ink dark:hover:text-white">분리</button>
-        <button type="button" data-tab="compress" class="nav-tab h-16 px-5 text-[17px] font-medium text-apple-sub dark:text-apple-darkSub hover:text-apple-ink dark:hover:text-white">압축</button>
-        <button type="button" data-tab="convert" class="nav-tab h-16 px-5 text-[17px] font-medium text-apple-sub dark:text-apple-darkSub hover:text-apple-ink dark:hover:text-white">변환</button>
-        <button type="button" data-tab="mask" class="nav-tab h-16 px-5 text-[17px] font-medium text-apple-sub dark:text-apple-darkSub hover:text-apple-ink dark:hover:text-white">마스킹</button>
+      <!-- Center 5 Tabs (Intuitive Icon Badges + Clear Labels) -->
+      <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 h-16" role="tablist">
+        <button type="button" data-tab="merge" title="여러 PDF·한글·이미지를 하나로 합치기" class="nav-tab tab-active font-semibold">
+          <span class="nav-tab-icon bg-blue-500/15 text-[#0071E3] dark:text-[#64B5FF]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="14" rx="2"/><path d="M10 10h9a2 2 0 012 2v8a2 2 0 01-2 2h-9a2 2 0 01-2-2v-2"/><path d="M14.5 14v4M12.5 16h4"/></svg>
+          </span>
+          <span>파일 병합</span>
+        </button>
+        <button type="button" data-tab="edit" title="원하는 페이지만 골라 분리하거나 순서·회전 편집" class="nav-tab font-medium">
+          <span class="nav-tab-icon bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.8"/><circle cx="6" cy="18" r="2.8"/><path d="M8.5 8.5L20 20M8.5 15.5L20 4"/></svg>
+          </span>
+          <span>개별 분리</span>
+        </button>
+        <button type="button" data-tab="compress" title="화질은 유지하면서 PDF 파일 용량 줄이기" class="nav-tab font-medium">
+          <span class="nav-tab-icon bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>
+          </span>
+          <span>용량 최적화</span>
+        </button>
+        <button type="button" data-tab="convert" title="PDF ↔ 이미지, 한글 → PDF 포맷 변환" class="nav-tab font-medium">
+          <span class="nav-tab-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </span>
+          <span>파일 형식 변환</span>
+        </button>
+        <button type="button" data-tab="mask" title="개인정보·민감 내용을 검정·모자이크로 가리기" class="nav-tab font-medium">
+          <span class="nav-tab-icon bg-rose-500/15 text-rose-600 dark:text-rose-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/></svg>
+          </span>
+          <span>내용 마스킹</span>
+        </button>
       </nav>
 
       <!-- Right Controls: Hangul Engine + Pill Theme Switch -->
@@ -425,14 +454,29 @@
       </div>
     </div>
 
-    <!-- Mobile Tabs -->
-    <div class="md:hidden px-3 pb-2.5 overflow-x-auto">
+    <!-- Mobile / Tablet Tabs -->
+    <div class="lg:hidden px-3 pb-2.5 overflow-x-auto">
       <div class="inline-flex min-w-full p-1 rounded-[12px] bg-gray-200/80 dark:bg-[#242731] gap-1">
-        <button type="button" data-tab="merge" class="nav-tab-mobile flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-[9px] text-[13px] font-bold bg-white dark:bg-[#353947] text-apple-ink dark:text-white shadow-sm">병합</button>
-        <button type="button" data-tab="edit" class="nav-tab-mobile flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-[9px] text-[13px] font-medium text-apple-sub dark:text-apple-darkSub">분리</button>
-        <button type="button" data-tab="compress" class="nav-tab-mobile flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-[9px] text-[13px] font-medium text-apple-sub dark:text-apple-darkSub">압축</button>
-        <button type="button" data-tab="convert" class="nav-tab-mobile flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-[9px] text-[13px] font-medium text-apple-sub dark:text-apple-darkSub">변환</button>
-        <button type="button" data-tab="mask" class="nav-tab-mobile flex-1 whitespace-nowrap px-2.5 py-1.5 rounded-[9px] text-[13px] font-medium text-apple-sub dark:text-apple-darkSub">마스킹</button>
+        <button type="button" data-tab="merge" class="nav-tab-mobile tab-active flex-1 whitespace-nowrap px-3 py-1.5 rounded-[9px] text-apple-sub dark:text-apple-darkSub">
+          <svg class="w-3.5 h-3.5 text-[#0071E3] dark:text-[#64B5FF] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="14" rx="2"/><path d="M10 10h9a2 2 0 012 2v8a2 2 0 01-2 2h-9a2 2 0 01-2-2v-2"/></svg>
+          <span>파일 병합</span>
+        </button>
+        <button type="button" data-tab="edit" class="nav-tab-mobile flex-1 whitespace-nowrap px-3 py-1.5 rounded-[9px] text-apple-sub dark:text-apple-darkSub">
+          <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.8"/><circle cx="6" cy="18" r="2.8"/><path d="M8.5 8.5L20 20M8.5 15.5L20 4"/></svg>
+          <span>개별 분리</span>
+        </button>
+        <button type="button" data-tab="compress" class="nav-tab-mobile flex-1 whitespace-nowrap px-3 py-1.5 rounded-[9px] text-apple-sub dark:text-apple-darkSub">
+          <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>
+          <span>용량 최적화</span>
+        </button>
+        <button type="button" data-tab="convert" class="nav-tab-mobile flex-1 whitespace-nowrap px-3 py-1.5 rounded-[9px] text-apple-sub dark:text-apple-darkSub">
+          <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          <span>파일 형식 변환</span>
+        </button>
+        <button type="button" data-tab="mask" class="nav-tab-mobile flex-1 whitespace-nowrap px-3 py-1.5 rounded-[9px] text-apple-sub dark:text-apple-darkSub">
+          <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/></svg>
+          <span>내용 마스킹</span>
+        </button>
       </div>
     </div>
   <span id="sunIcon" class="hidden"></span><span id="moonIcon" class="hidden"></span>
@@ -452,7 +496,7 @@
       <section id="panel-merge" class="tab-panel max-w-5xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">문서 병합</h1>
+            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">파일 병합</h1>
             <p class="text-[14px] text-apple-sub dark:text-apple-darkSub mt-0.5">HWP, HWPX, PDF, 이미지를 드래그해 순서를 정하고 하나의 PDF(또는 가위 구간별 분리)로 저장합니다.</p>
           </div>
 <span id="mergeCountBadge" class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-gray-100 dark:bg-[#242731] text-apple-sub dark:text-apple-darkSub">0개</span>
@@ -522,7 +566,7 @@
            ===================================================== -->
       <section id="panel-edit" class="tab-panel hidden max-w-5xl mx-auto space-y-6">
         <div>
-          <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">페이지 분리 · 편집</h1>
+          <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">개별 분리 · 페이지 편집</h1>
           <p class="text-[14px] text-apple-sub dark:text-apple-darkSub mt-0.5">썸네일을 클릭해 선택하거나 드래그로 순서를 바꾸고 회전·추출할 수 있습니다.</p>
         </div>
 
@@ -553,7 +597,7 @@
            ===================================================== -->
       <section id="panel-compress" class="tab-panel hidden max-w-5xl mx-auto space-y-6">
         <div>
-          <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">PDF 용량 압축</h1>
+          <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">용량 최적화</h1>
           <p class="text-[14px] text-apple-sub dark:text-apple-darkSub mt-0.5">오른쪽 설정의 압축 모드·DPI·슬라이더로 용량을 줄이며, 원본보다 커지지 않도록 자동 보호합니다.</p>
         </div>
 
@@ -596,7 +640,7 @@
       <section id="panel-convert" class="tab-panel hidden max-w-5xl mx-auto space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">포맷 변환</h1>
+            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-apple-ink dark:text-white">파일 형식 변환</h1>
             <p class="text-[14px] text-apple-sub dark:text-apple-darkSub mt-0.5">PDF 페이지를 고화질 이미지(JPG·PNG·WebP)로 추출하거나, 여러 이미지를 하나의 PDF로 변환합니다.</p>
           </div>
           <!-- Sub-mode pill switch -->
