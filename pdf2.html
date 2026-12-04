@@ -336,19 +336,19 @@
       radial-gradient(900px 640px at 85% 92%, rgba(70,55,160,0.38), transparent 60%),
       radial-gradient(700px 500px at 20% 95%, rgba(12,40,70,0.5), transparent 60%); }
     #lockGate.is-hidden { display: none; }
-    .lock-card { position: relative; width: 100%; max-width: 430px; padding: 44px 40px 30px; border-radius: 26px; background: linear-gradient(180deg, rgba(38,38,42,0.94) 0%, rgba(24,24,27,0.94) 100%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 46px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.07); text-align: center; color: #F5F5F7; }
-    .lock-icon { width: 76px; height: 76px; margin: 0 auto 22px; border-radius: 22px; background: linear-gradient(145deg, #3D9BFF, #0A63E0); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(10,132,255,0.45); }
-    .lock-title { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
-    .lock-sub { margin-top: 8px; font-size: 15px; color: #C7C7CC; }
-    .lock-field { position: relative; margin-top: 30px; }
-    .lock-input { width: 100%; height: 60px; padding: 0 64px; border-radius: 999px; background: linear-gradient(180deg, #3A3A3E 0%, #2C2C30 50%, #242428 100%); border: 2px solid #0A84FF; box-shadow: 0 0 0 5px rgba(10,132,255,0.24), 0 10px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08); color: #FFFFFF; font-size: 17px; text-align: center; outline: none !important; }
+    .lock-card { position: relative; width: 100%; max-width: 360px; padding: 34px 30px 24px; border-radius: 22px; background: linear-gradient(180deg, rgba(38,38,42,0.94) 0%, rgba(24,24,27,0.94) 100%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 46px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.07); text-align: center; color: #F5F5F7; }
+    .lock-icon { width: 62px; height: 62px; margin: 0 auto 18px; border-radius: 18px; background: linear-gradient(145deg, #3D9BFF, #0A63E0); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(10,132,255,0.45); }
+    .lock-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .lock-sub { margin-top: 6px; font-size: 13.5px; color: #C7C7CC; }
+    .lock-field { position: relative; margin-top: 24px; }
+    .lock-input { width: 100%; height: 50px; padding: 0 56px; border-radius: 999px; background: linear-gradient(180deg, #3A3A3E 0%, #2C2C30 50%, #242428 100%); border: 2px solid #0A84FF; box-shadow: 0 0 0 5px rgba(10,132,255,0.24), 0 10px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08); color: #FFFFFF; font-size: 15px; text-align: center; outline: none !important; }
     .lock-input:not(.is-error):focus, .lock-input:not(.is-error):focus-visible { outline: none !important; border-color: #0A84FF; box-shadow: 0 0 0 5px rgba(10,132,255,0.28), 0 10px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08); }
     .lock-input::placeholder { color: #8E8E93; text-align: center; }
     .lock-input.is-error, .lock-input.is-error:focus, .lock-input.is-error:focus-visible { outline: none !important; border-color: #FF453A; box-shadow: 0 0 0 5px rgba(255,69,58,0.24); animation: lockShake 0.4s; }
-    .lock-go { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 999px; background: #F5F5F7; color: #0A0B0F; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: transform 0.12s ease; }
+    .lock-go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; background: #F5F5F7; color: #0A0B0F; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: transform 0.12s ease; }
     .lock-go:active { transform: translateY(-50%) scale(0.94); }
-    .lock-error { min-height: 22px; margin-top: 12px; font-size: 14px; font-weight: 600; color: #FF6961; }
-    .lock-foot { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: #8E8E93; }
+    .lock-error { min-height: 18px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #FF6961; }
+    .lock-foot { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #8E8E93; }
     @keyframes lockShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
     body.is-locked { overflow: hidden; }
   </style>
@@ -1126,6 +1126,20 @@
   <!-- =========================================================
        MULTI-PAGE A4 PREVIEW MODAL
        ========================================================= -->
+  <!-- 저장 완료 팝업: [실행] 은 방금 저장한 파일을 새 탭에서 열고, [닫기] 는 팝업만 닫는다 -->
+  <div id="saveDoneModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="saveDoneTitle">
+    <div class="w-full max-w-[400px] rounded-[24px] bg-white dark:bg-apple-darkSurface border border-gray-200 dark:border-white/15 shadow-2xl p-7 text-center">
+      <div class="mx-auto w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center">
+        <svg class="w-7 h-7 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 id="saveDoneTitle" class="mt-5 text-[19px] font-bold tracking-tight text-apple-ink dark:text-white">저장이 완료되었습니다</h3>
+      <p id="saveDoneName" class="mt-2 text-[13.5px] font-medium text-apple-sub dark:text-apple-darkSub break-all"></p>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" id="saveDoneCloseBtn" class="py-3 rounded-[14px] bg-gray-100 dark:bg-[#242731] hover:bg-gray-200 dark:hover:bg-[#313543] text-[15px] font-semibold text-apple-ink dark:text-white transition-colors">닫기</button>
+        <button type="button" id="saveDoneRunBtn" class="py-3 rounded-[14px] bg-apple-blue dark:bg-apple-darkBlue hover:bg-apple-blueHover text-white text-[15px] font-bold shadow-sm transition-colors">실행</button>
+      </div>
+    </div>
+  </div>
   <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
     <div class="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-[22px] bg-white dark:bg-apple-darkSurface shadow-2xl border border-gray-200 dark:border-white/15 overflow-hidden">
       <div class="px-5 py-4 border-b border-gray-200 dark:border-white/15 flex flex-wrap items-center justify-between gap-3">
@@ -1338,6 +1352,7 @@
               await w.write(blob);
               await w.close();
               showToast(`'${filename}' 저장 완료`, 'success');
+              notifySaved(blob, filename);
               return;
             }
             if (saveTarget.kind === 'file' && !saveTarget.used) {
@@ -1347,6 +1362,7 @@
               saveTarget.used = true;
               saveTarget = null;
               showToast('선택한 위치에 저장했습니다.', 'success');
+              notifySaved(blob, filename);
               return;
             }
           } catch (err) {
@@ -1360,6 +1376,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+        notifySaved(blob, filename);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
@@ -4672,6 +4689,60 @@
           }
         }
 
+        // 저장 완료 팝업: 모든 저장 버튼 공통. 짧은 간격의 연속 저장은 한 번의 팝업으로 묶는다
+        const saveDoneModal = document.getElementById('saveDoneModal');
+        const saveDoneName = document.getElementById('saveDoneName');
+        const saveDoneTitle = document.getElementById('saveDoneTitle');
+        const saveDoneRunBtn = document.getElementById('saveDoneRunBtn');
+        let saveDoneUrl = null;
+        let savedQueue = [];
+        let savedTimer = null;
+        function closeSaveDoneModal() {
+          if (!saveDoneModal) return;
+          saveDoneModal.classList.add('hidden');
+          saveDoneModal.classList.remove('flex');
+        }
+        function flushSaved() {
+          savedTimer = null;
+          if (!saveDoneModal || !savedQueue.length) return;
+          const items = savedQueue;
+          savedQueue = [];
+          if (saveDoneUrl) { URL.revokeObjectURL(saveDoneUrl); saveDoneUrl = null; }
+          if (items.length === 1) {
+            saveDoneUrl = URL.createObjectURL(items[0].blob);
+            saveDoneTitle.textContent = '저장이 완료되었습니다';
+            saveDoneName.textContent = items[0].name;
+            saveDoneRunBtn.classList.remove('hidden');
+          } else {
+            saveDoneTitle.textContent = `${items.length}개 파일이 저장되었습니다`;
+            const names = items.slice(0, 3).map((i) => i.name).join(', ');
+            saveDoneName.textContent = items.length > 3 ? `${names} 외 ${items.length - 3}개` : names;
+            saveDoneRunBtn.classList.add('hidden');
+          }
+          saveDoneModal.classList.remove('hidden');
+          saveDoneModal.classList.add('flex');
+          (saveDoneRunBtn.classList.contains('hidden') ? document.getElementById('saveDoneCloseBtn') : saveDoneRunBtn).focus();
+        }
+        function notifySaved(blob, name) {
+          if (!saveDoneModal) return;
+          if (/\.bat$/i.test(name)) return; // 설치용 스크립트는 실행 대상이 아니므로 제외
+          savedQueue.push({ blob, name });
+          clearTimeout(savedTimer);
+          savedTimer = setTimeout(flushSaved, 600);
+        }
+        if (saveDoneModal) {
+          document.getElementById('saveDoneCloseBtn').addEventListener('click', closeSaveDoneModal);
+          saveDoneRunBtn.addEventListener('click', () => {
+            const w = saveDoneUrl ? window.open(saveDoneUrl, '_blank') : null;
+            if (!w) showToast('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.', 'warning');
+            closeSaveDoneModal();
+          });
+          saveDoneModal.addEventListener('click', (e) => { if (e.target === saveDoneModal) closeSaveDoneModal(); });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !saveDoneModal.classList.contains('hidden')) closeSaveDoneModal();
+          });
+        }
+
         async function saveEditedPdf(onlySelected) {
           const targetPages = onlySelected ? editState.pages.filter((p) => p.selected) : editState.pages;
           if (!targetPages.length) {
@@ -4694,7 +4765,9 @@
             const outBytes = await outDoc.save();
             const base = editState.file.name.replace(/\.pdf$/i, '');
             const suffix = onlySelected ? '_추출' : '_편집';
-            downloadBlob(new Blob([outBytes], { type: 'application/pdf' }), `${base}${suffix}.pdf`);
+            const outBlob = new Blob([outBytes], { type: 'application/pdf' });
+            const outName = withDatePrefix(`${base}${suffix}.pdf`);
+            await downloadBlob(outBlob, outName);
             hideProgress();
             showToast('PDF 저장이 완료되었습니다.', 'success');
           } catch (err) {
