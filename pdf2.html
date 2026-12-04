@@ -1337,6 +1337,60 @@
         const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
         return `${tag}_${name}`;
       }
+      // 저장 완료 팝업: 모든 저장 버튼 공통. 짧은 간격의 연속 저장은 한 번의 팝업으로 묶는다
+      const saveDoneModal = document.getElementById('saveDoneModal');
+      const saveDoneName = document.getElementById('saveDoneName');
+      const saveDoneTitle = document.getElementById('saveDoneTitle');
+      const saveDoneRunBtn = document.getElementById('saveDoneRunBtn');
+      let saveDoneUrl = null;
+      let savedQueue = [];
+      let savedTimer = null;
+      function closeSaveDoneModal() {
+        if (!saveDoneModal) return;
+        saveDoneModal.classList.add('hidden');
+        saveDoneModal.classList.remove('flex');
+      }
+      function flushSaved() {
+        savedTimer = null;
+        if (!saveDoneModal || !savedQueue.length) return;
+        const items = savedQueue;
+        savedQueue = [];
+        if (saveDoneUrl) { URL.revokeObjectURL(saveDoneUrl); saveDoneUrl = null; }
+        if (items.length === 1) {
+          saveDoneUrl = URL.createObjectURL(items[0].blob);
+          saveDoneTitle.textContent = '저장이 완료되었습니다';
+          saveDoneName.textContent = items[0].name;
+          saveDoneRunBtn.classList.remove('hidden');
+        } else {
+          saveDoneTitle.textContent = `${items.length}개 파일이 저장되었습니다`;
+          const names = items.slice(0, 3).map((i) => i.name).join(', ');
+          saveDoneName.textContent = items.length > 3 ? `${names} 외 ${items.length - 3}개` : names;
+          saveDoneRunBtn.classList.add('hidden');
+        }
+        saveDoneModal.classList.remove('hidden');
+        saveDoneModal.classList.add('flex');
+        (saveDoneRunBtn.classList.contains('hidden') ? document.getElementById('saveDoneCloseBtn') : saveDoneRunBtn).focus();
+      }
+      function notifySaved(blob, name) {
+        if (!saveDoneModal) return;
+        if (/\.bat$/i.test(name)) return; // 설치용 스크립트는 실행 대상이 아니므로 제외
+        savedQueue.push({ blob, name });
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(flushSaved, 600);
+      }
+      if (saveDoneModal) {
+        document.getElementById('saveDoneCloseBtn').addEventListener('click', closeSaveDoneModal);
+        saveDoneRunBtn.addEventListener('click', () => {
+          const w = saveDoneUrl ? window.open(saveDoneUrl, '_blank') : null;
+          if (!w) showToast('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.', 'warning');
+          closeSaveDoneModal();
+        });
+        saveDoneModal.addEventListener('click', (e) => { if (e.target === saveDoneModal) closeSaveDoneModal(); });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !saveDoneModal.classList.contains('hidden')) closeSaveDoneModal();
+        });
+      }
+
       let saveTarget = null;
       async function downloadBlob(blob, filename) {
         filename = withDatePrefix(filename);
@@ -4687,60 +4741,6 @@
             hideProgress();
             showToast(`PDF 로드 실패: ${friendlyError(err)}`, 'error');
           }
-        }
-
-        // 저장 완료 팝업: 모든 저장 버튼 공통. 짧은 간격의 연속 저장은 한 번의 팝업으로 묶는다
-        const saveDoneModal = document.getElementById('saveDoneModal');
-        const saveDoneName = document.getElementById('saveDoneName');
-        const saveDoneTitle = document.getElementById('saveDoneTitle');
-        const saveDoneRunBtn = document.getElementById('saveDoneRunBtn');
-        let saveDoneUrl = null;
-        let savedQueue = [];
-        let savedTimer = null;
-        function closeSaveDoneModal() {
-          if (!saveDoneModal) return;
-          saveDoneModal.classList.add('hidden');
-          saveDoneModal.classList.remove('flex');
-        }
-        function flushSaved() {
-          savedTimer = null;
-          if (!saveDoneModal || !savedQueue.length) return;
-          const items = savedQueue;
-          savedQueue = [];
-          if (saveDoneUrl) { URL.revokeObjectURL(saveDoneUrl); saveDoneUrl = null; }
-          if (items.length === 1) {
-            saveDoneUrl = URL.createObjectURL(items[0].blob);
-            saveDoneTitle.textContent = '저장이 완료되었습니다';
-            saveDoneName.textContent = items[0].name;
-            saveDoneRunBtn.classList.remove('hidden');
-          } else {
-            saveDoneTitle.textContent = `${items.length}개 파일이 저장되었습니다`;
-            const names = items.slice(0, 3).map((i) => i.name).join(', ');
-            saveDoneName.textContent = items.length > 3 ? `${names} 외 ${items.length - 3}개` : names;
-            saveDoneRunBtn.classList.add('hidden');
-          }
-          saveDoneModal.classList.remove('hidden');
-          saveDoneModal.classList.add('flex');
-          (saveDoneRunBtn.classList.contains('hidden') ? document.getElementById('saveDoneCloseBtn') : saveDoneRunBtn).focus();
-        }
-        function notifySaved(blob, name) {
-          if (!saveDoneModal) return;
-          if (/\.bat$/i.test(name)) return; // 설치용 스크립트는 실행 대상이 아니므로 제외
-          savedQueue.push({ blob, name });
-          clearTimeout(savedTimer);
-          savedTimer = setTimeout(flushSaved, 600);
-        }
-        if (saveDoneModal) {
-          document.getElementById('saveDoneCloseBtn').addEventListener('click', closeSaveDoneModal);
-          saveDoneRunBtn.addEventListener('click', () => {
-            const w = saveDoneUrl ? window.open(saveDoneUrl, '_blank') : null;
-            if (!w) showToast('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.', 'warning');
-            closeSaveDoneModal();
-          });
-          saveDoneModal.addEventListener('click', (e) => { if (e.target === saveDoneModal) closeSaveDoneModal(); });
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !saveDoneModal.classList.contains('hidden')) closeSaveDoneModal();
-          });
         }
 
         async function saveEditedPdf(onlySelected) {
