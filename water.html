@@ -609,6 +609,7 @@ body.secure-view .kpi-card *{-webkit-user-select:text;user-select:text;}
 .cmp-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .cmp-k{color:var(--text-2);font-size:13px;}
 .cmp-fields input[type=date],.cmp-fields select{font:inherit;font-size:14px;color:var(--accent);background:var(--surface-2, transparent);border:1px solid var(--line);border-radius:var(--radius-sm);padding:5px 8px;outline:none;}
+.cmp-preset-group{display:inline-flex;align-items:center;gap:6px;padding-left:8px;margin-left:2px;border-left:1px solid var(--line);}
 .cmp-chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;}
 .cmp-tablewrap{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);}
 .cmp-table{width:100%;border-collapse:collapse;font-size:13px;}
@@ -5309,7 +5310,7 @@ function normalizedYears(saved){
 function resetAllData(){
   STATE.years = {}; STATE.year = SYS_YEAR(); STATE.daily = [];
   syncView();
-  CMP.start = ''; CMP.end = ''; STATE.active = 'overview';
+  CMP.start = ''; CMP.end = ''; CMP.preset = ''; STATE.active = 'overview';
 }
 function renderYearSelect(){
   const el = document.getElementById('yearSelect');
@@ -5517,7 +5518,7 @@ function trimOldInvoiceImages(){
 }
 
 /* ---------------- 역별 사용량 점검 ---------------- */
-const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null, all: false, excludeNeg: true, statusFilter: '', q: '' };
+const CMP = { start: '', end: '', threshold: 1.1, sort: 'order', year: null, all: false, excludeNeg: true, statusFilter: '', q: '', preset: '' };
 if(!Array.isArray(STATE.daily)) STATE.daily = [];
 
 // 엑셀 역명 → 청구서 역명 (이름이 다른 역만 기재)
@@ -5621,7 +5622,11 @@ function cmpStatus(ratio, hasNote){
 
 function compareHTML(){
   const days = [...new Set(STATE.daily.map(x => x.d))].sort();
-  const head = `<div><h2 class="cmp-title">역별 사용량 점검</h2><p class="cmp-sub">역무일지를 동일 기간 기준으로 과거 연도·전월과 비교합니다</p></div>`;
+  const useWeekday = !!CMP.preset;
+  const subText = useWeekday
+    ? '역무일지를 동일한 요일 기준으로 과거 연도(52주·104주 전)·전월과 비교합니다'
+    : '역무일지를 동일 기간 기준으로 과거 연도·전월과 비교합니다';
+  const head = `<div><h2 class="cmp-title">역별 사용량 점검</h2><p class="cmp-sub">${subText}</p></div>`;
   const uploadBtn = `<button class="btn tinted small" id="cmpUploadBtn">엑셀 불러오기</button><input type="file" id="cmpFileInput" accept=".xlsx,.xls" hidden>${days.length ? ' <button class="btn tinted small" id="cmpExportBtn">엑셀 다운로드</button>' : ''}`;
   if(!days.length){
     return `<div class="cmp-wrap">${head}<div class="cmp-group"><div class="cmp-row"><span class="cmp-k">일별 사용량 엑셀(역무일지)을 불러와 주세요</span>${uploadBtn}</div></div></div>`;
@@ -5631,27 +5636,43 @@ function compareHTML(){
   if(!CMP.year || !dataYears.includes(CMP.year)) CMP.year = dataYears[dataYears.length - 1];
   const yearPrefix = String(CMP.year);
   const yearDays = days.filter(d => d.startsWith(yearPrefix));
+  const yearLastDay = yearDays[yearDays.length - 1];
   const months = [...new Set(yearDays.map(d => d.slice(0, 7)))].sort();
-  if(!CMP.start){
-    if(CMP.all){
-      CMP.start = yearDays[0];
-      CMP.end = yearDays[yearDays.length - 1];
-    } else {
-      const lastMon = yearDays[yearDays.length - 1].slice(0, 7);
-      const monDays = yearDays.filter(d => d.startsWith(lastMon));
-      CMP.start = monDays[0];
-      CMP.end = monDays[monDays.length - 1];
-    }
-  }
-  const mon = CMP.start.slice(0, 7);
-  const scopeDays = CMP.all ? yearDays : yearDays.filter(d => d.startsWith(mon));
-  const firstDay = scopeDays[0], lastDay = scopeDays[scopeDays.length - 1];
-  if(CMP.start < firstDay || CMP.start > lastDay) CMP.start = firstDay;
-  if(CMP.end < CMP.start || CMP.end > lastDay || (!CMP.all && CMP.end.slice(0, 7) !== mon)) CMP.end = lastDay;
-  const U = CMP.all ? Number(lastDay.slice(5, 7)) : Number(mon.slice(5, 7));
-  const Yd = CMP.year;
 
-  const rows = STATE.daily.filter(x => x.d >= CMP.start && x.d <= CMP.end && (CMP.all ? x.d.startsWith(yearPrefix) : x.d.startsWith(mon)));
+  let firstDay, lastDay, mon;
+  if(useWeekday){
+    const spanDays = CMP.preset === 'day' ? 0 : (CMP.preset === 'week' ? 6 : 27);
+    let pStart = cmpShiftDay(yearLastDay, -spanDays);
+    if(pStart < days[0]) pStart = days[0];
+    CMP.start = pStart;
+    CMP.end = yearLastDay;
+    firstDay = days[0];
+    lastDay = yearLastDay;
+    mon = CMP.end.slice(0, 7);
+  } else {
+    if(!CMP.start){
+      if(CMP.all){
+        CMP.start = yearDays[0];
+        CMP.end = yearLastDay;
+      } else {
+        const lastMon = yearLastDay.slice(0, 7);
+        const monDays = yearDays.filter(d => d.startsWith(lastMon));
+        CMP.start = monDays[0];
+        CMP.end = monDays[monDays.length - 1];
+      }
+    }
+    mon = CMP.start.slice(0, 7);
+    const scopeDays = CMP.all ? yearDays : yearDays.filter(d => d.startsWith(mon));
+    firstDay = scopeDays[0];
+    lastDay = scopeDays[scopeDays.length - 1];
+    if(CMP.start < firstDay || CMP.start > lastDay) CMP.start = firstDay;
+    if(CMP.end < CMP.start || CMP.end > lastDay || (!CMP.all && CMP.end.slice(0, 7) !== mon)) CMP.end = lastDay;
+  }
+  const U = (CMP.all || useWeekday) ? Number(CMP.end.slice(5, 7)) : Number(mon.slice(5, 7));
+  const Yd = CMP.year;
+  const multiMonth = CMP.all || CMP.start.slice(0, 7) !== CMP.end.slice(0, 7);
+
+  const rows = STATE.daily.filter(x => x.d >= CMP.start && x.d <= CMP.end && (useWeekday ? true : (CMP.all ? x.d.startsWith(yearPrefix) : x.d.startsWith(mon))));
   const idx = cmpDailyIndex();
   const agg = new Map();
   let curNegCount = 0;
@@ -5667,7 +5688,7 @@ function compareHTML(){
     a.days.push({ d:x.d, u:x.u });
     if(x.n){
       const cleanText = String(x.n).replace(/\s+/g, ' ');
-      const dLabel = CMP.all ? `${Number(x.d.slice(5, 7))}.${Number(x.d.slice(8))}` : `${Number(x.d.slice(8))}일`;
+      const dLabel = multiMonth ? `${Number(x.d.slice(5, 7))}.${Number(x.d.slice(8))}` : `${Number(x.d.slice(8))}일`;
       a.notes.push(`${dLabel} ${cleanText}`);
       a.rawNotes.push({ d: x.d, label: `${Number(x.d.slice(5, 7))}.${Number(x.d.slice(8))}`, text: cleanText });
     }
@@ -5675,7 +5696,7 @@ function compareHTML(){
   const prevYm = U > 1 ? `${Yd}-${cmpPad(U - 1)}` : null;
   const om = cmpOrderMap();
   const list = [...agg.entries()].filter(([s]) => cmpInBill(s))
-    .map(([s, a]) => cmpStationRow(s, a, U, Yd, idx, prevYm, om));
+    .map(([s, a]) => cmpStationRow(s, a, U, Yd, idx, prevYm, om, useWeekday));
   const totalNegExcluded = curNegCount + list.reduce((acc, x) => acc + (x.negPrevCount || 0), 0);
 
   const byOrder = (x, y) => (x.ord - y.ord) || x.s.localeCompare(y.s, 'ko');
@@ -5687,19 +5708,35 @@ function compareHTML(){
     curDesc:   (x, y) => nullLast(x.cur, y.cur, true) || byOrder(x, y)
   };
   list.sort(sorters[CMP.sort] || byOrder);
-  CMP.last = { list, U, Yd, all: CMP.all, range: CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}` };
+  const presetLabelMap = { day: '최근일', week: '최근주', month: '최근월' };
+  const presetLabel = presetLabelMap[CMP.preset] || '';
+  CMP.last = {
+    list, U, Yd, all: CMP.all, preset: CMP.preset, presetLabel, useWeekday,
+    start: CMP.start, end: CMP.end,
+    range: CMP.start === CMP.end ? `${CMP.start}(${cmpWeekdayLabel(CMP.start)})` : `${CMP.start} ~ ${CMP.end}`
+  };
 
   const cnt = k => list.filter(x => x.st.key === k).length;
   const fmt = v => v == null ? '-' : v.toFixed(1);
   const pct = r => r == null ? '-' : `${r >= 1 ? '+' : ''}${Math.round((r - 1) * 100)}%`;
   const pctCls = r => r == null ? '' : (r >= CMP.threshold ? 'hi' : (r >= 1.2 ? 'mid' : ''));
   const tag = t => t ? `<small class="cmp-basis">${cmpEsc(t)}</small>` : '';
-  const range = CMP.start === CMP.end ? CMP.start : `${CMP.start} ~ ${CMP.end}`;
+  const range = CMP.start === CMP.end ? `${CMP.start}(${cmpWeekdayLabel(CMP.start)})` : `${CMP.start} ~ ${CMP.end}`;
 
   const cellWithPct = (val, r) => val == null
     ? '-'
     : `${fmt(val)}${r != null ? `<small class="cmp-basis"><span class="cmp-pct ${pctCls(r)}">(${pct(r)})</span></small>` : ''}`;
-  const curColTitle = CMP.all ? `${Yd}년 전체 일평균` : `${U}월 일평균`;
+  const curColTitle = useWeekday
+    ? (CMP.preset === 'day' ? '최근일 사용량' : (CMP.preset === 'week' ? '최근주 일평균' : '최근월 일평균'))
+    : (CMP.all ? `${Yd}년 전체 일평균` : `${U}월 일평균`);
+  const curColSub = useWeekday
+    ? (CMP.preset === 'day'
+        ? `${cmpShortDate(CMP.end)}(${cmpWeekdayLabel(CMP.end)})`
+        : `${cmpShortDate(CMP.start)}~${cmpShortDate(CMP.end)} (${CMP.preset === 'week' ? '7일' : '28일'})`)
+    : '선택 기간';
+  const ref2Sub = useWeekday ? cmpRefRangeLabel(CMP.start, CMP.end, 2) : '(증감율)';
+  const ref1Sub = useWeekday ? cmpRefRangeLabel(CMP.start, CMP.end, 1) : '(증감율)';
+  const basisWord = useWeekday ? '동일 요일' : '동일 기간';
   const prevMonthTitle = U > 1 ? `${Yd}년 ${U - 1}월(전월)` : `${Yd - 1}년 12월(전월)`;
   const ytdTitle = U > 1 ? `1월~${U - 1}월 평균` : '전년 평균';
 
@@ -5720,6 +5757,7 @@ function compareHTML(){
     : `<tr><td colspan="9" class="cmp-memo" style="text-align:center">선택한 기간에 자료가 없습니다</td></tr>`;
 
   const stBtn = (key, label) => `<button type="button" class="st st-btn ${key}${CMP.statusFilter === key ? ' active' : ''}" data-st="${key}" aria-pressed="${CMP.statusFilter === key ? 'true' : 'false'}" title="${label} 역만 모아보기">${label} ${cnt(key)}</button>`;
+  const presetBtn = (key, label, tip) => `<button type="button" class="chip${CMP.preset === key ? ' on' : ''}" data-preset="${key}" aria-pressed="${CMP.preset === key ? 'true' : 'false'}" title="${tip}">${label}</button>`;
 
   return `
   <div class="cmp-wrap">
@@ -5727,8 +5765,8 @@ function compareHTML(){
       ${head}
       <div class="cmp-group"><div class="cmp-months">
         <select id="cmpYear" class="year-select" aria-label="점검 연도">${dataYears.map(y => `<option value="${y}"${y === CMP.year ? ' selected' : ''}>${y}년</option>`).join('')}</select>
-        <button class="cmp-month${CMP.all ? ' on' : ''}" data-month="__ALL__">전체현황</button>
-        ${months.map(m => `<button class="cmp-month${!CMP.all && m === mon ? ' on' : ''}" data-month="${m}">${Number(m.slice(5))}월</button>`).join('')}
+        <button class="cmp-month${CMP.all && !useWeekday ? ' on' : ''}" data-month="__ALL__">전체현황</button>
+        ${months.map(m => `<button class="cmp-month${!CMP.all && !useWeekday && m === mon ? ' on' : ''}" data-month="${m}">${Number(m.slice(5))}월</button>`).join('')}
       </div></div>
     </div>
     <div class="cmp-group">
@@ -5739,6 +5777,11 @@ function compareHTML(){
           <input type="date" id="cmpEnd" value="${CMP.end}" min="${CMP.start}" max="${lastDay}" aria-label="종료일">
           <select id="cmpThreshold" aria-label="확인 기준">${[1.1, 1.2, 1.3, 1.4, 1.5, 2].map(v => `<option value="${v}"${CMP.threshold === v ? ' selected' : ''}>${v}배 이상</option>`).join('')}</select>
           <button type="button" class="chip${CMP.excludeNeg ? ' on' : ''}" id="cmpToggleNeg" aria-pressed="${CMP.excludeNeg ? 'true' : 'false'}" title="계량기 교체·초기화 등으로 발생한 음수 사용량을 일평균 계산에서 자동 제외합니다">음수 보정${CMP.excludeNeg && totalNegExcluded ? ` (${totalNegExcluded}건 제외)` : (CMP.excludeNeg ? ' ON' : ' OFF')}</button>
+          <span class="cmp-preset-group" role="group" aria-label="최근 기간 동일 요일 기준 필터">
+            ${presetBtn('day', '최근일', '가장 최근 1일 · 전년(52주 전) 및 재작년(104주 전) 동일 요일과 비교')}
+            ${presetBtn('week', '최근주', '최근 7일 · 전년(52주 전) 및 재작년(104주 전) 동일 요일 7일과 비교')}
+            ${presetBtn('month', '최근월', '최근 4주(28일) · 전년(52주 전) 및 재작년(104주 전) 동일 요일 28일과 비교')}
+          </span>
         </div>
         <div class="cmp-fields">
           <span class="cmp-k">일별 자료 ${days[0]} ~ ${days[days.length - 1]} (${days.length}일)</span>
@@ -5762,10 +5805,10 @@ function compareHTML(){
       <table class="cmp-table">
         <thead><tr>
           <th>역</th>
-          <th>${curColTitle}<small>선택 기간</small></th>
-          <th>${Yd - 2}년 동일 기간<small>(증감율)</small></th>
-          <th>${Yd - 1}년 동일 기간<small>(증감율)</small></th>
-          <th>${Yd - 2}~${Yd - 1}년 동일 기간 평균<small>(증감율)</small></th>
+          <th>${curColTitle}<small>${curColSub}</small></th>
+          <th>${Yd - 2}년 ${basisWord}<small>${ref2Sub}</small></th>
+          <th>${Yd - 1}년 ${basisWord}<small>${ref1Sub}</small></th>
+          <th>${Yd - 2}~${Yd - 1}년 ${basisWord} 평균<small>(증감율)</small></th>
           <th>${prevMonthTitle}<small>(증감율)</small></th>
           <th>${ytdTitle}<small>(증감율)</small></th>
           <th>판정</th>
@@ -5774,8 +5817,10 @@ function compareHTML(){
         <tbody>${body}</tbody>
       </table>
     </div>
-    <p class="cmp-foot">선택 기간: ${range} (${Yd}년 ${CMP.all ? '전체현황' : `${U}월`}, ${rows.length}건)<br>
-    역무일지는 동일 기간(같은 날짜) 기준으로 비교합니다. 1년 전·2년 전 동일 기간 자료가 없는 역은 청구 일평균(${U < 12 ? U + 1 : '익년 1'}월 고지)으로 보조 비교합니다. 확인 기준은 작년 동일 기간 대비로 판정합니다.</p>
+    <p class="cmp-foot">선택 기간: ${range} (${Yd}년 ${useWeekday ? `${presetLabel} · 동일 요일 기준` : (CMP.all ? '전체현황' : `${U}월`)}, ${rows.length}건)<br>
+    ${useWeekday
+      ? `동일한 요일 기준(전년 52주 전 ${cmpRefRangeLabel(CMP.start, CMP.end, 1)}, 재작년 104주 전 ${cmpRefRangeLabel(CMP.start, CMP.end, 2)})으로 비교합니다. 과거 일별 자료가 없는 역은 청구 일평균(${U < 12 ? U + 1 : '익년 1'}월 고지)으로 보조 비교합니다. 확인 기준은 작년 동일 요일 대비로 판정합니다.`
+      : `역무일지는 동일 기간(같은 날짜) 기준으로 비교합니다. 1년 전·2년 전 동일 기간 자료가 없는 역은 청구 일평균(${U < 12 ? U + 1 : '익년 1'}월 고지)으로 보조 비교합니다. 확인 기준은 작년 동일 기간 대비로 판정합니다.`}</p>
   </div>`;
 }
 
@@ -5811,11 +5856,11 @@ document.addEventListener('change', async e => {
     }
     return;
   }
-  if(t.id === 'cmpStart' && t.value){ CMP.start = t.value; render(); return; }
-  if(t.id === 'cmpEnd' && t.value){ CMP.end = t.value; render(); return; }
+  if(t.id === 'cmpStart' && t.value){ CMP.preset = ''; CMP.start = t.value; render(); return; }
+  if(t.id === 'cmpEnd' && t.value){ CMP.preset = ''; CMP.end = t.value; render(); return; }
   if(t.id === 'cmpThreshold'){ CMP.threshold = Number(t.value) || 1.1; render(); }
   if(t.id === 'cmpSort'){ CMP.sort = t.value; render(); }
-  if(t.id === 'cmpYear'){ CMP.year = Number(t.value); CMP.start = ''; CMP.end = ''; render(); }
+  if(t.id === 'cmpYear'){ CMP.preset = ''; CMP.year = Number(t.value); CMP.start = ''; CMP.end = ''; render(); }
 });
 
 const CMP_XL = {
@@ -5892,15 +5937,19 @@ function compareAoa(d){
     cmpRound(x.ytd), x.ratioYtd != null ? x.ratioYtd - 1 : '',
     x.st.label, d.all ? (x.allMemo || '') : x.notes.join('\n')
   ]);
-  const periodLabel = d.all ? '전체현황' : `${U}월`;
-  const header = ['연번', '역', `${d.all ? `${Yd}년 전체` : `${U}월`} 일평균\n(선택 기간)`,
-                  `${Yd - 2}년 동일 기간`, '증감율',
-                  `${Yd - 1}년 동일 기간`, '증감율',
-                  `${Yd - 2}~${Yd - 1}년\n동일 기간 평균`, '증감율',
+  const basisWord = d.useWeekday ? '동일 요일' : '동일 기간';
+  const periodLabel = d.useWeekday ? d.presetLabel : (d.all ? '전체현황' : `${U}월`);
+  const curLabel = d.useWeekday
+    ? (d.preset === 'day' ? '최근일 사용량' : `${d.presetLabel} 일평균`)
+    : `${d.all ? `${Yd}년 전체` : `${U}월`} 일평균\n(선택 기간)`;
+  const header = ['연번', '역', curLabel,
+                  `${Yd - 2}년 ${basisWord}`, '증감율',
+                  `${Yd - 1}년 ${basisWord}`, '증감율',
+                  `${Yd - 2}~${Yd - 1}년\n${basisWord} 평균`, '증감율',
                   prevMonthTitle, '증감율',
                   ytdTitle, '증감율',
                   '판정', '역무일지 메모'];
-  const title = `역별 사용량 점검 · ${Yd}년 ${periodLabel} · 선택 기간 ${d.range} · 확인 기준 ${CMP.threshold}배 이상 · 동일 기간 기준`;
+  const title = `역별 사용량 점검 · ${Yd}년 ${periodLabel} · 선택 기간 ${d.range} · 확인 기준 ${CMP.threshold}배 이상 · ${basisWord} 기준`;
   return [[title], [''], header, total, ...rows];
 }
 const COMPARE_SPEC = [
@@ -5956,7 +6005,7 @@ function exportCompareExcel(){
   const d = CMP.last;
   if(!d || !d.list.length){ alert('내보낼 점검 결과가 없습니다.'); return; }
   const wb = XLSX.utils.book_new();
-  const pName = d.all ? '전체' : `${d.U}월`;
+  const pName = d.useWeekday ? d.presetLabel : (d.all ? '전체' : `${d.U}월`);
   XLSX.utils.book_append_sheet(wb, writeStyledSheet(compareAoa(d), COMPARE_SPEC, COMPARE_WIDTHS), `${pName} 점검`);
   const monthly = monthlyAoa();
   if(monthly) XLSX.utils.book_append_sheet(wb, writeStyledSheet(monthly.aoa, monthly.spec, monthly.widths), '월별 일평균');
@@ -5966,8 +6015,24 @@ function exportCompareExcel(){
 document.addEventListener('click', e => {
   const t = e.target;
   if(t.closest && t.closest('#cmpExportBtn')){ exportCompareExcel(); return; }
+  const pBtn = t.closest && t.closest('button[data-preset]');
+  if(pBtn){
+    const key = pBtn.dataset.preset;
+    if(CMP.preset === key){
+      CMP.preset = '';
+      CMP.all = false;
+      CMP.start = '';
+      CMP.end = '';
+    } else {
+      CMP.preset = key;
+      CMP.all = false;
+    }
+    render();
+    return;
+  }
   const mBtn = t.closest && t.closest('.cmp-month');
   if(mBtn){
+    CMP.preset = '';
     const m = mBtn.dataset.month;
     if(m === '__ALL__'){
       CMP.all = true;
@@ -6000,6 +6065,16 @@ function cmpShiftDay(ymd, days){
 }
 function cmpSameWeekdayOf(ymd, k){ return cmpShiftDay(ymd, -7 * Math.round(365.25 * k / 7)); }
 function cmpSameDateOf(ymd, k){ return `${Number(ymd.slice(0, 4)) - k}${ymd.slice(4)}`; }
+const CMP_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+function cmpWeekdayLabel(ymd){
+  const d = new Date(ymd + 'T00:00:00');
+  return Number.isNaN(d.getTime()) ? '' : CMP_WEEKDAYS[d.getDay()];
+}
+function cmpShortDate(ymd){ return `${Number(ymd.slice(5, 7))}.${Number(ymd.slice(8))}`; }
+function cmpRefRangeLabel(start, end, k){
+  const s = cmpSameWeekdayOf(start, k), e = cmpSameWeekdayOf(end, k);
+  return s === e ? `${cmpShortDate(s)}(${cmpWeekdayLabel(s)})` : `${cmpShortDate(s)}~${cmpShortDate(e)}`;
+}
 function cmpDailyIndex(){
   const m = new Map();
   STATE.daily.forEach(x => {
@@ -6037,8 +6112,8 @@ function cmpShortMemo(rawNotes){
   }
   return parts.join(' / ');
 }
-// 한 역의 행: 역무일지 동일 기간(같은 날짜) 우선, 없으면 청구 일평균으로 보조 비교
-function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
+// 한 역의 행: 역무일지 동일 기간(또는 동일 요일) 우선, 없으면 청구 일평균으로 보조 비교
+function cmpStationRow(s, a, U, Yd, idx, prevYm, om, useWeekday = false){
   const cur = a.n > 0 ? a.sum / a.n : null;
   const b = cmpBaselines(s, U, Yd);
   const negIdx = CMP.excludeNeg ? cmpDailyNegIndex() : null;
@@ -6046,7 +6121,8 @@ function cmpStationRow(s, a, U, Yd, idx, prevYm, om){
   const negLogs = (a.negDays || []).map(x => `${x.d} (${x.u})`);
   let negPrevCount = 0;
   a.days.forEach(({ d }) => {
-    const d1 = cmpSameDateOf(d, 1), d2 = cmpSameDateOf(d, 2);
+    const d1 = useWeekday ? cmpSameWeekdayOf(d, 1) : cmpSameDateOf(d, 1);
+    const d2 = useWeekday ? cmpSameWeekdayOf(d, 2) : cmpSameDateOf(d, 2);
     const v1 = idx.get(`${d1}|${s}`);
     const v2 = idx.get(`${d2}|${s}`);
     if(v1 != null){ p1 += v1; n1++; }
