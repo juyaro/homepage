@@ -841,26 +841,26 @@ kbd{ font-family:var(--font); font-size:11px; font-weight:600; padding:1px 6px; 
       </div>
       <button class="btn btn-gray btn-sm needs-data" id="toggleUploadBtn" type="button">파일 다시 선택</button>
     </div>
-    <p class="section-desc">파일을 아래 영역에 <b>끌어다 놓거나</b> 눌러서 선택하세요. 이전에 저장한 결과(.json)는 화면 아무 곳에나 끌어다 놓으면 바로 열립니다.</p>
+    <p class="section-desc"><b>역무일지 로데이터만 넣어도</b> 출근 패턴과 관할 역을 역추산해 바로 분석됩니다. 전직원명부를 함께 넣으면 사번·직급과 동명이인까지 더욱 정밀하게 대조됩니다.</p>
 
     <div class="upload-grid">
-      <div class="dropzone" id="rosterDrop" tabindex="0" role="button" aria-label="전직원명부 파일 선택">
+      <div class="dropzone" id="rosterDrop" tabindex="0" role="button" aria-label="전직원명부 파일 선택 (선택사항)">
         <div class="file-field-head">
           <span class="file-field-icon"><svg class="i"><use href="#i-people"/></svg></span>
           <div>
-            <div class="file-field-title"><span class="step-num">1</span> 붙임1 · 전직원명부</div>
-            <div class="file-field-caption">여러 파일을 함께 넣을 수 있어요 (기준일은 파일명에서 인식)</div>
+            <div class="file-field-title"><span class="step-num">1</span> 붙임1 · 전직원명부 <span class="tag tag-switch" style="margin-left:4px;">선택</span></div>
+            <div class="file-field-caption">없어도 역무일지만으로 자동 분석 가능 (사번·직급 보완용)</div>
           </div>
         </div>
-        <div class="dz-hint">여기로 끌어다 놓거나 <b>파일 선택</b></div>
+        <div class="dz-hint">없으면 건너뛰고 <b>역무일지만 선택</b>해도 돼요</div>
         <div class="dz-files" id="rosterList"></div>
         <input type="file" id="rosterFile" accept=".xlsx,.xls,.xlsm,.xlsb" multiple tabindex="-1">
       </div>
-      <div class="dropzone" id="logDrop" tabindex="0" role="button" aria-label="역무일지 파일 선택">
+      <div class="dropzone" id="logDrop" tabindex="0" role="button" aria-label="역무일지 파일 선택 (필수)">
         <div class="file-field-head">
           <span class="file-field-icon blue"><svg class="i"><use href="#i-doc"/></svg></span>
           <div>
-            <div class="file-field-title"><span class="step-num">2</span> 붙임2 · 역무일지 로데이터</div>
+            <div class="file-field-title"><span class="step-num">2</span> 붙임2 · 역무일지 로데이터 <span class="tag tag-diff" style="margin-left:4px;">필수</span></div>
             <div class="file-field-caption">근무자현황 .xls / .xlsx 1개</div>
           </div>
         </div>
@@ -875,7 +875,7 @@ kbd{ font-family:var(--font); font-size:11px; font-weight:600; padding:1px 6px; 
     </div>
 
     <div class="upload-status" id="uploadStatus">
-      전직원명부(1개 이상)와 역무일지 파일을 넣은 뒤 <b>분석 및 반영</b>을 누르거나, <b>JSON 불러오기</b>로 저장된 결과를 여세요.
+      <b>붙임2 역무일지</b> 파일만 넣어도 즉시 분석할 수 있습니다. (전직원명부 함께 첨부 시 사번·직급 및 동명이인 정밀 매칭 지원)
     </div>
     <div class="save-row">
       <label class="switch" title="분석 결과와 보던 화면을 이 PC의 브라우저에 보관했다가 다음에 열 때 이어서 할지 묻습니다">
@@ -1297,7 +1297,7 @@ kbd{ font-family:var(--font); font-size:11px; font-weight:600; padding:1px 6px; 
 </aside>
 <button type="button" class="to-top" id="toTopBtn" title="맨 위로" aria-label="맨 위로"><svg class="i"><use href="#i-chevron-down"/></svg></button>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
 <script>
 const CANONICAL_LINE2_STATIONS = [
@@ -1814,6 +1814,322 @@ function buildUnifiedRosterDatabase(rosterFileList){
   return { consolidated, empHistoryMap, rosterSummaries };
 }
 
+/* =========================================================
+   [고정밀 명부 미첨부 단독 분석 엔진]
+   전직원명부가 없을 때 역무일지 로데이터(열 구조 · 출근 빈도 · 4조 2교대 주기 · 전보 흐름)만으로
+   역장 / 일근 / 교대자 및 동명이인까지 자동 역추산하여 가상 명부 DB 구축
+   ========================================================= */
+function extractKoreanBaseNamesFromCell(rawCell){
+  const text = cleanCellText(rawCell);
+  if(!text) return [];
+  // 한 셀에 줄바꿈이나 쉼표/슬래시로 여러 명이 적힌 경우(예: "고영민\n여준일", "한재준\n고영민") 각각 분리
+  const lines = text.split(/[\n,\/]+/).map(s => s.trim()).filter(Boolean);
+  const results = [];
+  const nonNameWords = /^(?:지원|주간|야간|일근|연가|병가|휴가|공가|청원|경조|교육|출장|결근|휴직|퇴직|미출근|산재|검진|건진|특휴|포상|안식|비번|휴무|대근|교대|맞교대|대체|파견|근무|출근|열외|제외|배려|근무배려|대휴|대체휴무|역장|부역장|당무|책임자|직원|관리역|환승역|독립역|일반역)$/;
+
+  for(const line of lines){
+    // 화살표 대근 표기("홍길동 -> 김철수")에서 화살표 앞은 피대근자이므로 뒤쪽 실제 근무자 우선 추출
+    const arrowParts = line.split(/(?:->|→|➔|▶|⇒)/);
+    const activePart = arrowParts[arrowParts.length - 1].trim();
+    // 괄호 앞의 성명 추출
+    const beforeParen = activePart.split(/[\(\[]/)[0].trim();
+    const cleaned = beforeParen.replace(/[^가-힣]/g, '');
+    if(cleaned.length >= 2 && cleaned.length <= 4 && !nonNameWords.test(cleaned)){
+      // 역명과 동일한 2~4글자 단어 제외
+      const isStationWord = STATION_KEYWORD_PATTERNS.some(kw => cleaned === kw || cleaned === kw + '역');
+      if(!isStationWord){
+        results.push(cleaned);
+      }
+    }
+  }
+  return [...new Set(results)];
+}
+
+function buildInferredRosterFromLog(rows){
+  // 1패스: 전체 행을 스캔하여 성명별 열 위치(일근역장 / 일근직원 / 교대슬롯) 및 일자별 출근 역 수집
+  const personStats = new Map();
+  const minDateRef = { min: '2099-12-31' };
+
+  const ensurePerson = (name) => {
+    if(!personStats.has(name)){
+      personStats.set(name, {
+        name,
+        masterColCount: 0,
+        masterStations: new Map(),
+        dayColCount: 0,
+        dayStations: new Map(),
+        shiftRecords: [] // { date, slot, station, mgmt, isOutbound }
+      });
+    }
+    return personStats.get(name);
+  };
+
+  for(let r = 0; r < rows.length; r++){
+    const row = rows[r];
+    if(!row || row.length < 2) continue;
+    const rawStation = String(row[0] ?? '').trim();
+    if(!rawStation || rawStation === '역') continue;
+    const date = ymd(row[1]);
+    if(!date) continue;
+    if(date < minDateRef.min) minDateRef.min = date;
+
+    const canon = getCanonicalStation(rawStation);
+    const station = canon.name;
+    const mgmt = canon.mgmt;
+
+    // Col 2: 일근_역장
+    if(row[2]){
+      const names = extractKoreanBaseNamesFromCell(row[2]);
+      names.forEach(nm => {
+        const st = ensurePerson(nm);
+        st.masterColCount++;
+        st.masterStations.set(station, (st.masterStations.get(station) || 0) + 1);
+      });
+    }
+
+    // Col 3..7: 일근_당무책임자 / 일근_직원1..4
+    for(let c = 3; c <= 7; c++){
+      if(!row[c]) continue;
+      const names = extractKoreanBaseNamesFromCell(row[c]);
+      names.forEach(nm => {
+        const st = ensurePerson(nm);
+        st.dayColCount++;
+        st.dayStations.set(station, (st.dayStations.get(station) || 0) + 1);
+      });
+    }
+
+    // Col 8..13: 주간 / Col 14..19: 야간
+    for(let sIdx = 0; sIdx < 2; sIdx++){
+      const slot = sIdx === 0 ? '주간' : '야간';
+      const cols = sIdx === 0 ? [8, 9, 10, 11, 12, 13] : [14, 15, 16, 17, 18, 19];
+      for(const c of cols){
+        if(!row[c]) continue;
+        const rawText = cleanCellText(row[c]);
+        if(!rawText) continue;
+        const names = extractKoreanBaseNamesFromCell(rawText);
+        names.forEach(nm => {
+          const ctx = inspectNameContextInCell(nm, rawText);
+          if(isSubstitutedAbsentPerson(nm, rawText, slot, ctx)) return;
+          const isOut = !!(ctx.ownParen && (STATION_PAREN_REGEX.test(ctx.ownParen) || STATION_OUTBOUND_REGEX.test(ctx.ownParen) || SHIFT_OUTBOUND_REGEX.test(ctx.ownParen)));
+          const st = ensurePerson(nm);
+          st.shiftRecords.push({ date, slot, station, mgmt, isOutbound: isOut });
+        });
+      }
+    }
+  }
+
+  const baseDate = minDateRef.min !== '2099-12-31' ? minDateRef.min : '2026-01-01';
+  const records = [];
+  let autoSeq = 1;
+
+  const makeVirtualId = () => `일지추정-${String(autoSeq++).padStart(3, '0')}`;
+
+  personStats.forEach((info, name) => {
+    // A. 일근 역장 판별 (Col 2 일근_역장에 2회 이상 등장한 인물)
+    if(info.masterColCount >= 2){
+      // 가장 많이 맡은 거점역(관리역/환승역/독립역)을 본소속역으로 산출
+      let bestMgmt = '-';
+      let bestCnt = -1;
+      info.masterStations.forEach((cnt, stName) => {
+        const c = getCanonicalStation(stName);
+        if(c.type !== '일반역' && cnt > bestCnt){
+          bestCnt = cnt;
+          bestMgmt = c.name;
+        }
+      });
+      if(bestMgmt === '-'){
+        const topSt = [...info.masterStations.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+        bestMgmt = getStationMgmt(topSt) !== '-' ? getStationMgmt(topSt) : topSt;
+      }
+      const mInfo = determineStationMaster('역장', bestMgmt, '', '', '');
+      records.push({
+        emp_id: makeVirtualId(),
+        name,
+        effective_date: baseDate,
+        home_station: bestMgmt,
+        mgmt_station: getStationMgmt(bestMgmt) !== '-' ? getStationMgmt(bestMgmt) : bestMgmt,
+        raw_station: bestMgmt,
+        is_hq: false,
+        reference_group: '',
+        rank: '역장',
+        rank_full: '역장(추정)',
+        title: mInfo ? mInfo.title : '관리역장',
+        is_master: true,
+        master_type: mInfo ? mInfo.type : '관리역장'
+      });
+      return;
+    }
+
+    // B. 순수 일근 직원 판별 (Col 3..7 일근 슬롯 출근이 교대 슬롯보다 많거나 주력인 경우)
+    const pureShiftRecs = info.shiftRecords.filter(r => !r.isOutbound);
+    if(info.dayColCount >= 3 && info.dayColCount >= pureShiftRecs.length * 0.5){
+      const topDaySt = [...info.dayStations.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+      const canon = getCanonicalStation(topDaySt);
+      records.push({
+        emp_id: makeVirtualId(),
+        name,
+        effective_date: baseDate,
+        home_station: canon.name,
+        mgmt_station: canon.mgmt,
+        raw_station: canon.name,
+        is_hq: false,
+        reference_group: '일근',
+        rank: '일근',
+        rank_full: '일근(추정)',
+        title: '일근',
+        is_master: false,
+        master_type: null
+      });
+      return;
+    }
+
+    // C. 교대 근무자 (동명이인 자동 분리 포함!)
+    const activeRecs = pureShiftRecs.length ? pureShiftRecs : info.shiftRecords;
+    if(!activeRecs.length) return;
+
+    // 동일 일자·동일 슬롯에 서로 다른 관리역에서 동시 출근한 날이 2일 이상이면 동명이인(2명 이상)으로 분리!
+    const byDateSlot = new Map();
+    activeRecs.forEach(r => {
+      const k = `${r.date}_${r.slot}`;
+      if(!byDateSlot.has(k)) byDateSlot.set(k, []);
+      byDateSlot.get(k).push(r);
+    });
+
+    const simultaneousMgmtPairs = new Map();
+    byDateSlot.forEach(list => {
+      const mgmts = [...new Set(list.map(x => x.mgmt).filter(m => m && m !== '-'))];
+      if(mgmts.length >= 2){
+        mgmts.sort();
+        const pairKey = mgmts.join('|');
+        simultaneousMgmtPairs.set(pairKey, (simultaneousMgmtPairs.get(pairKey) || 0) + 1);
+      }
+    });
+
+    // 관리역별 출근 클러스터링
+    const byMgmt = new Map();
+    activeRecs.forEach(r => {
+      const mg = (r.mgmt && r.mgmt !== '-') ? r.mgmt : r.station;
+      if(!byMgmt.has(mg)) byMgmt.set(mg, []);
+      byMgmt.get(mg).push(r);
+    });
+
+    const isHomonym = [...simultaneousMgmtPairs.values()].some(cnt => cnt >= 2);
+
+    if(isHomonym && byMgmt.size >= 2){
+      // 동명이인: 각 관리역별로 독립된 가상 직원(별도 가상 사번) 생성
+      byMgmt.forEach((recs, mg) => {
+        // 해당 관리역에서 3회 이상 출근한 주력 근무자만 독립 인물로 생성 (1~2회 단발 원거리 지원은 제외)
+        if(recs.length < 3) return;
+        const stCounts = new Map();
+        const grpCounts = { 'A조': 0, 'B조': 0, 'C조': 0, 'D조': 0 };
+        recs.sort((a, b) => a.date.localeCompare(b.date));
+        recs.forEach(r => {
+          stCounts.set(r.station, (stCounts.get(r.station) || 0) + 1);
+          const g = getGroupOfSlot(r.date, r.slot);
+          if(g) grpCounts[g]++;
+        });
+        const homeSt = [...stCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        const bestGrp = Object.entries(grpCounts).sort((a, b) => b[1] - a[1])[0][0] || 'A조';
+        const canon = getCanonicalStation(homeSt);
+        records.push({
+          emp_id: makeVirtualId(),
+          name,
+          effective_date: recs[0].date,
+          home_station: canon.name,
+          mgmt_station: canon.mgmt,
+          raw_station: canon.name,
+          is_hq: false,
+          reference_group: bestGrp,
+          rank: '교대',
+          rank_full: '교대(추정)',
+          title: '',
+          is_master: false,
+          master_type: null
+        });
+      });
+    } else {
+      // 단일 직원 (전보 이동 시 시점별 소속역·조 이력까지 자동 생성!)
+      activeRecs.sort((a, b) => a.date.localeCompare(b.date) || (a.slot === '주간' ? -1 : 1));
+      const vid = makeVirtualId();
+
+      // 전보 구간 분리 (연속 3근무 이상 다른 역에서 근무 시)
+      const segs = [];
+      let sIdx = 0;
+      let curSt = activeRecs[0].station;
+      for(let i = 1; i < activeRecs.length; i++){
+        const candSt = activeRecs[i].station;
+        if(candSt && !isSameStation(candSt, curSt)){
+          let mCnt = 0;
+          for(let j = i; j < Math.min(activeRecs.length, i + 4); j++){
+            if(isSameStation(activeRecs[j].station, candSt)) mCnt++;
+            else break;
+          }
+          if(mCnt >= 3){
+            segs.push({ start: sIdx, end: i - 1, station: curSt });
+            sIdx = i;
+            curSt = candSt;
+            i += (mCnt - 1);
+          }
+        }
+      }
+      segs.push({ start: sIdx, end: activeRecs.length - 1, station: curSt });
+
+      segs.forEach((seg, idx) => {
+        const sub = activeRecs.slice(seg.start, seg.end + 1);
+        const grpCounts = { 'A조': 0, 'B조': 0, 'C조': 0, 'D조': 0 };
+        sub.forEach(r => {
+          const g = getGroupOfSlot(r.date, r.slot);
+          if(g) grpCounts[g]++;
+        });
+        const bestGrp = Object.entries(grpCounts).sort((a, b) => b[1] - a[1])[0][0] || 'A조';
+        const canon = getCanonicalStation(seg.station);
+        records.push({
+          emp_id: vid,
+          name,
+          effective_date: idx === 0 ? baseDate : sub[0].date,
+          home_station: canon.name,
+          mgmt_station: canon.mgmt,
+          raw_station: canon.name,
+          is_hq: false,
+          reference_group: bestGrp,
+          rank: '교대',
+          rank_full: '교대(추정)',
+          title: '',
+          is_master: false,
+          master_type: null
+        });
+      });
+    }
+  });
+
+  if(!records.length) throw new Error('역무일지 파일에서 유효한 근무자 데이터를 추출하지 못했습니다.');
+
+  records.sort((a, b) => a.effective_date.localeCompare(b.effective_date));
+  const empHistoryMap = new Map();
+  records.forEach(r => {
+    const id = normId(r.emp_id);
+    if(!empHistoryMap.has(id)) empHistoryMap.set(id, []);
+    empHistoryMap.get(id).push(r);
+  });
+
+  const consolidated = [];
+  empHistoryMap.forEach((history) => {
+    const latest = history[history.length - 1];
+    consolidated.push({ ...latest, history });
+  });
+
+  return {
+    consolidated,
+    empHistoryMap,
+    rosterSummaries: [{
+      filename: '역무일지 자동 역추산 (명부 미첨부)',
+      date: baseDate,
+      count: consolidated.length
+    }],
+    isInferred: true
+  };
+}
+
 let COMPILED_NAME_REGEX = null;
 
 function prepareNameSearchRegex(nameList){
@@ -1831,9 +2147,18 @@ function getEmployeeProfileAtDate(empId, date, empHistoryMap, defaultProfile){
   if(!history || !history.length) return defaultProfile;
   if(history.length === 1) return history[0];
 
-  // [v4] 하반기 정기인사(7/1) 규칙을 연도와 무관하게 적용:
-  // 해당 연도 7/1 이후 날짜에는, 같은 해 7/1~12/31 사이 기준일의 첫 명부를 7/1부터 소급 적용
-  // (예: 9월 기준 명부가 7월 인사를 반영하고 있는 경우). 없으면 아래 '기준일 이전 최신 명부' 규칙을 따름.
+  // 1) 해당 날짜(date) 이전 또는 당일 기준의 가장 최신 명부 선택
+  let target = null;
+  for(let i = 0; i < history.length; i++){
+    if(history[i].effective_date <= date){
+      target = history[i];
+    } else {
+      break;
+    }
+  }
+  if(target) return target;
+
+  // 2) 해당 날짜보다 이전 기준 명부가 전혀 없는 경우에만, 같은 연도 하반기(7/1~12/31) 첫 명부 또는 가장 이른 명부를 소급 적용
   const year = String(date).slice(0, 4);
   const midYear = `${year}-${MIDYEAR_TRANSFER_MMDD}`;
   if(date >= midYear){
@@ -1842,12 +2167,7 @@ function getEmployeeProfileAtDate(empId, date, empHistoryMap, defaultProfile){
       if(eff >= midYear && eff <= `${year}-12-31`) return history[i];
     }
   }
-
-  let target = history[0];
-  for(let i = 0; i < history.length; i++){
-    if(history[i].effective_date <= date){ target = history[i]; } else { break; }
-  }
-  return target;
+  return history[0];
 }
 
 /**
@@ -1991,7 +2311,14 @@ function matchRosterNamesWithTransfers(text, consolidatedRoster, nameMap, curren
       if(!p.is_master && !p.is_hq){
         const isSameMgmt = isSameStation(p.mgmt_station, currentStationMgmt);
         const isSameSt = isSameStation(p.home_station, currentStationName);
-        if(!isSameMgmt && !isSameSt && currentStationMgmt !== '-'){
+        // 전직원명부에 동명이인이 없는 고유 성명인 경우:
+        // 월중 전보 발령(예: 9/1 명부 이후 9/9 타 관리역 전보) 시에도 실제 출근 기록이 누락되지 않도록
+        // 다른 관리역 명부에 올라 있더라도 이력 중 해당 역/관리역 소속이 있거나, 명부 기준일 이후 전보 가능성이 있으면 허용
+        const historyList = empHistoryMap ? (empHistoryMap.get(normId(c.emp_id)) || []) : [];
+        const hasHistoryMatch = historyList.some(h => isSameStation(h.mgmt_station, currentStationMgmt) || isSameStation(h.home_station, currentStationName));
+        if(!isSameMgmt && !isSameSt && !hasHistoryMatch && currentStationMgmt !== '-'){
+          // 타 관리역 원거리 지원 또는 월중 전보일 수 있으므로, 셀에 부재 표기가 아닌 실제 출근으로 기재된 고유 성명은 반영
+          found.push({ person: p, ownParen: ctx.ownParen });
           continue;
         }
       }
@@ -2310,7 +2637,7 @@ function computeSequencePattern(targetEvent, empDateIndexMap, isDayWorker = fals
   return { daysInfo, hasNightNight, nightNightDesc, has24hConsec, consec24hDesc };
 }
 
-function resolveDynamicShiftSchedules(allEvents, roster){
+function resolveDynamicShiftSchedules(allEvents, roster, empHistoryMap){
   const byEmp = new Map();
   allEvents.forEach(e => {
     const id = normId(e.emp_id);
@@ -2335,10 +2662,14 @@ function resolveDynamicShiftSchedules(allEvents, roster){
     });
     if(!uniqueEvents.length) return;
 
-    const evList = uniqueEvents.map(e => ({
-      ...e,
-      dutyGroup: getGroupOfSlot(e.date, e.slot)
-    }));
+    const evList = uniqueEvents.map(e => {
+      const prof = empHistoryMap ? getEmployeeProfileAtDate(empId, e.date, empHistoryMap, p) : p;
+      return {
+        ...e,
+        dutyGroup: getGroupOfSlot(e.date, e.slot),
+        profileAtDate: prof
+      };
+    });
 
     const isHQ = p.is_hq || isHQDepartment(p.home_station);
     if(isHQ){
@@ -2363,55 +2694,122 @@ function resolveDynamicShiftSchedules(allEvents, roster){
       if(isDayWorkerEmployee(p.emp_id, p.name, p.reference_group, p.title, p.home_station)) return;
     }
 
-    let curGroup = p.reference_group || evList[0].dutyGroup || 'A조';
-    if(!['A조','B조','C조','D조'].includes(curGroup)) curGroup = 'A조';
+    // 1. 전보 발령(소속역 변경) 세그먼트 사전 분리: 연속 3근무 이상 다른 역에서 근무 시 정상 전보로 분리
+    const segments = [];
+    let segStartIdx = 0;
+    let curStation = evList[0].work_station;
 
-    let curStart = evList[0].date;
-    const intervals = [];
-
-    for(let i = 0; i < evList.length; i++){
-      const cand = evList[i].dutyGroup;
-      if(cand && cand !== curGroup){
-        let matchCount = 0;
-        const lookLimit = Math.min(evList.length, i + 5);
-        for(let j = i; j < lookLimit; j++){
-          if(evList[j].dutyGroup === cand) matchCount++;
+    for(let i = 1; i < evList.length; i++){
+      const candSt = evList[i].work_station;
+      if(candSt && !isSameStation(candSt, curStation)){
+        let stMatchCount = 0;
+        const stLookLimit = Math.min(evList.length, i + 4);
+        for(let j = i; j < stLookLimit; j++){
+          if(isSameStation(evList[j].work_station, candSt)) stMatchCount++;
+          else break;
         }
-
-        if(matchCount >= 3){
-          intervals.push({
-            start: curStart,
-            end: addDaysSafe(evList[i].date, -1),
-            group: curGroup
+        if(stMatchCount >= 3){
+          segments.push({
+            startIdx: segStartIdx,
+            endIdx: i - 1,
+            station: curStation
           });
-
-          const isReturn = (cand === p.reference_group);
-          switchEvents.push({
-            emp_id: p.emp_id,
-            name: p.name,
-            home_station: p.home_station,
-            work_station: evList[i].work_station,
-            roster_group: p.reference_group || curGroup,
-            prev_group: curGroup,
-            active_group: cand,
-            transition_desc: isReturn ? `${curGroup} ➔ ${cand} (본래 조 복귀)` : `${curGroup} ➔ ${cand}`,
-            is_return: isReturn,
-            switch_date: evList[i].date,
-            reason: `${evList[i].date}부터 ${cand} 순환 로테이션(주-야-비-휴) ${matchCount}회 반복 일치 [연속 3근무 지원불가 규칙 적용]`
-          });
-
-          curGroup = cand;
-          curStart = evList[i].date;
-          i += (matchCount - 1);
-          continue;
+          segStartIdx = i;
+          curStation = candSt;
+          i += (stMatchCount - 1);
         }
       }
     }
+    segments.push({
+      startIdx: segStartIdx,
+      endIdx: evList.length - 1,
+      station: curStation
+    });
 
-    intervals.push({ start: curStart, end: '2099-12-31', group: curGroup });
+    const intervals = [];
+
+    // 2. 전보로 분리된 각 소속역 구간(세그먼트) 내부에서만 근무조 변경을 정밀 탐지
+    segments.forEach((seg, segIdx) => {
+      const segEvents = evList.slice(seg.startIdx, seg.endIdx + 1);
+      if(!segEvents.length) return;
+
+      const firstProf = segEvents[0].profileAtDate || p;
+      // 다중 명부가 있는 경우 시점별 명부의 조를 우선 사용하고, 명부 기준일과 전보일이 어긋난 경우 해당 구간의 초기 연속 조를 기준 조로 설정
+      let initialGroup = firstProf.reference_group;
+      const isStationDiffFromRoster = firstProf.home_station && !isSameStation(seg.station, firstProf.home_station);
+      if(!['A조','B조','C조','D조'].includes(initialGroup)){
+        initialGroup = segEvents[0].dutyGroup || 'A조';
+      } else if(segEvents.length >= 3){
+        // 전보 전후 명부 기준일 시차가 있는 경우(최신 명부만 올렸을 때의 전보 전 역, 또는 이전 명부만 올렸을 때의 전보 후 역):
+        // 구간 첫 3근무가 모두 동일 조이면 해당 역 배치 조(정상 전보)로 인정
+        const g0 = segEvents[0].dutyGroup;
+        if(g0 && g0 !== initialGroup && segEvents[1].dutyGroup === g0 && segEvents[2].dutyGroup === g0){
+          if(isStationDiffFromRoster || segIdx > 0){
+            initialGroup = g0;
+          }
+        }
+      }
+
+      let curGroup = initialGroup;
+      let curStart = (segIdx === 0) ? segEvents[0].date : segEvents[0].date;
+      const segStartBoundary = segEvents[0].date;
+
+      for(let i = 0; i < segEvents.length; i++){
+        const cand = segEvents[i].dutyGroup;
+        if(cand && cand !== curGroup){
+          // 중간에 다른 조가 끼어들지 않고 연속으로 3근무 이상 일치하는지 엄격 검증
+          let streakCount = 0;
+          for(let j = i; j < segEvents.length; j++){
+            if(segEvents[j].dutyGroup === cand) streakCount++;
+            else break;
+          }
+
+          if(streakCount >= 3){
+            intervals.push({
+              start: curStart,
+              end: addDaysSafe(segEvents[i].date, -1),
+              group: curGroup
+            });
+
+            const baseRosterGroup = initialGroup;
+            const isReturn = (cand === baseRosterGroup);
+            const stMgmt = getStationMgmt(seg.station);
+            switchEvents.push({
+              emp_id: p.emp_id,
+              name: p.name,
+              mgmt_station: stMgmt,
+              home_station: seg.station,
+              work_station: seg.station,
+              roster_group: baseRosterGroup,
+              prev_group: curGroup,
+              active_group: cand,
+              transition_desc: isReturn ? `${curGroup} ➔ ${cand} (본래 조 복귀)` : `${curGroup} ➔ ${cand}`,
+              is_return: isReturn,
+              switch_date: segEvents[i].date,
+              reason: `${seg.station} 내 ${segEvents[i].date}부터 ${cand} 순환 로테이션(주-야-비-휴) 연속 ${streakCount}회 일치 [동일 역 내 조 변경 감지]`
+            });
+
+            curGroup = cand;
+            curStart = segEvents[i].date;
+            i += (streakCount - 1);
+            continue;
+          }
+        }
+      }
+
+      const segEndBoundary = (segIdx < segments.length - 1)
+        ? addDaysSafe(evList[segments[segIdx + 1].startIdx].date, -1)
+        : '2099-12-31';
+
+      intervals.push({
+        start: curStart === segEvents[0].date ? segStartBoundary : curStart,
+        end: segEndBoundary,
+        group: curGroup
+      });
+    });
 
     events.forEach(e => {
-      let eff = curGroup;
+      let eff = intervals.length ? intervals[intervals.length - 1].group : (p.reference_group || 'A조');
       for(const inv of intervals){
         if(e.date >= inv.start && e.date <= inv.end){ eff = inv.group; break; }
       }
@@ -2424,7 +2822,7 @@ function resolveDynamicShiftSchedules(allEvents, roster){
 
 function analyze(rosterData, actual, empHistoryMap){
   const { consolidated } = rosterData;
-  const { switchEvents, activeSchedules } = resolveDynamicShiftSchedules(actual, consolidated);
+  const { switchEvents, activeSchedules } = resolveDynamicShiftSchedules(actual, consolidated, empHistoryMap);
 
   const dayStationCounts = new Map();
   actual.forEach(e => {
@@ -2453,8 +2851,17 @@ function analyze(rosterData, actual, empHistoryMap){
     const e = actual[i];
     const empId = normId(e.emp_id);
     const currentProfile = getEmployeeProfileAtDate(empId, e.date, empHistoryMap, e);
-    const homeStationAtDate = currentProfile.home_station || e.home_station;
-    const mgmtStationAtDate = currentProfile.mgmt_station || e.mgmt_station;
+    let homeStationAtDate = currentProfile.home_station || e.home_station;
+    let mgmtStationAtDate = currentProfile.mgmt_station || e.mgmt_station;
+    // 월중 전보 보정: 해당 날짜 기준 명부에는 이전 역으로 되어 있으나, 이후 명부의 소속역(전보 후 역)에서 실제 근무 중인 경우 전보 후 소속역으로 반영
+    if(!isSameStation(homeStationAtDate, e.work_station) && empHistoryMap){
+      const hist = empHistoryMap.get(empId) || [];
+      const futureTransferredProf = hist.find(h => h.effective_date > e.date && (isSameStation(h.home_station, e.work_station) || isSameStation(h.mgmt_station, getStationMgmt(e.work_station))));
+      if(futureTransferredProf){
+        homeStationAtDate = futureTransferredProf.home_station;
+        mgmtStationAtDate = futureTransferredProf.mgmt_station;
+      }
+    }
     const isHQ = currentProfile.is_hq || isHQDepartment(homeStationAtDate);
 
     const stationDayCount = (e.slot === '주간') ? (dayStationCounts.get(`${e.date}_${e.work_station}`) || 0) : 0;
@@ -2632,13 +3039,15 @@ async function loadExcelData(){
   const rosterFiles = rosterFileInput ? Array.from(rosterFileInput.files) : [];
   const lf = document.getElementById('logFile')?.files[0];
 
-  if(!rosterFiles.length || !lf){
-    setStatus('붙임1 전직원명부(1개 이상)와 붙임2 역무일지 파일을 모두 선택해 주세요.', 'err');
+  if(!lf){
+    setStatus('붙임2 역무일지 로데이터 파일을 선택해 주세요. (전직원명부는 선택 사항입니다)', 'err');
     return;
   }
   const btn = document.getElementById('loadExcelBtn');
   if(btn){ btn.disabled = true; btn.classList.add('is-loading'); }
-  setStatus(`분석 중입니다 · 전직원명부 ${rosterFiles.length}개 파일과 역무일지 로데이터를 처리하고 있어요…`);
+  setStatus(rosterFiles.length
+    ? `분석 중입니다 · 전직원명부 ${rosterFiles.length}개 파일과 역무일지 로데이터를 정밀 대조하고 있어요…`
+    : `분석 중입니다 · 역무일지 단독 모드(출근 주기·관할역·전보 이력 자동 역추산)로 처리하고 있어요…`);
 
   // UI에 상태 메시지가 먼저 렌더링되도록 1프레임 양보 후 즉시 실행
   await new Promise(r => setTimeout(r, 15));
@@ -2654,12 +3063,19 @@ async function loadExcelData(){
       readWorkbook(lf)
     ]);
 
-    const { consolidated, empHistoryMap, rosterSummaries } = buildUnifiedRosterDatabase(rosterWorkbooks);
-    const actual = extractActualEvents(findLogRows(lwb), consolidated, empHistoryMap);
+    const logRows = findLogRows(lwb);
+    const db = rosterWorkbooks.length
+      ? buildUnifiedRosterDatabase(rosterWorkbooks)
+      : buildInferredRosterFromLog(logRows);
+    const { consolidated, empHistoryMap, rosterSummaries, isInferred } = db;
+    const actual = extractActualEvents(logRows, consolidated, empHistoryMap);
 
     DATA = analyze({ consolidated }, actual, empHistoryMap);
     DATA.meta.roster_files = rosterSummaries;
-    DATA.meta.roster_date = rosterSummaries.map(s => s.date).join(', ');
+    DATA.meta.roster_date = isInferred
+      ? `일지 역추산 ${fmtNum(consolidated.length)}명 (명부 미첨부)`
+      : rosterSummaries.map(s => s.date).join(', ');
+    DATA.meta.is_inferred = !!isInferred;
 
     resetAllUI();
 
@@ -2673,8 +3089,11 @@ async function loadExcelData(){
     const riskTotal = DATA.main_events.filter(e => e.hasNightNight || e.has24hConsec).length;
     const nightNightTotal = DATA.main_events.filter(e => e.hasNightNight).length;
     const consec24Total = DATA.main_events.filter(e => e.has24hConsec).length;
+    const modeBadge = isInferred
+      ? `<span class="tag tag-same" style="margin-left:6px;">역무일지 단독 역추산 모드</span>`
+      : `<span class="tag tag-diff" style="margin-left:6px;">전직원명부 정밀 대조 모드</span>`;
 
-    setStatus(`<b>분석 완료</b> · ${elapsedSec}초 소요 · 피대근·부재 사유 배제 후 야-야 / 24시간 연속근무 검증 완료<div style="margin-top:8px;">${summaryHtml}</div><div style="margin-top:6px; font-size:12px; color:var(--label-2);">총 ${fmtNum(consolidated.length)}명 전보 이력 통합 · 순수지원 ${fmtNum(DATA.main_events.length)}건 · 역장지원 ${fmtNum(DATA.master_events.length)}건 · 검증된 연속근무 주의 ${fmtNum(riskTotal)}건 (야-야 ${fmtNum(nightNightTotal)}건 / 24h철야 ${fmtNum(consec24Total)}건)</div>`, 'ok');
+    setStatus(`<b>분석 완료</b>${modeBadge} · ${elapsedSec}초 소요 · 피대근·부재 사유 배제 후 야-야 / 24시간 연속근무 검증 완료<div style="margin-top:8px;">${summaryHtml}</div><div style="margin-top:6px; font-size:12px; color:var(--label-2);">총 ${fmtNum(consolidated.length)}명 ${isInferred ? '출근패턴 역추산' : '전보 이력 통합'} · 순수지원 ${fmtNum(DATA.main_events.length)}건 · 역장지원 ${fmtNum(DATA.master_events.length)}건 · 검증된 연속근무 주의 ${fmtNum(riskTotal)}건 (야-야 ${fmtNum(nightNightTotal)}건 / 24h철야 ${fmtNum(consec24Total)}건)</div>`, 'ok');
     showToast(`분석 완료 (${elapsedSec}초) · 순수지원 ${fmtNum(DATA.main_events.length)}건 · 야-야 연속 ${fmtNum(nightNightTotal)}건`);
     if(window.onAnalysisDone) window.onAnalysisDone();
   } catch(err){
@@ -2686,20 +3105,30 @@ async function loadExcelData(){
   }
 }
 
-function exportDataToJson(){
+async function exportDataToJson(){
   if(!DATA.all_raw_events.length){
     showToast('저장할 분석 데이터가 없습니다. 먼저 엑셀을 분석해 주세요.', 'warn');
     return;
   }
   const jsonStr = JSON.stringify(DATA, null, 2);
   const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `지원근무_분석데이터_${DATA.meta.log_range[0]}_${DATA.meta.log_range[1]}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('JSON 데이터가 성공적으로 내보내졌습니다.');
+  const filename = `지원근무_분석데이터_${DATA.meta.log_range[0]}_${DATA.meta.log_range[1]}.json`;
+  const res = await saveBlobWithPicker(
+    blob,
+    filename,
+    [{
+      description: 'JSON 분석 데이터 (*.json)',
+      accept: { 'application/json': ['.json'] }
+    }],
+    null
+  );
+  if(res.cancelled){
+    showToast('JSON 저장을 취소했어요', 'warn');
+    return;
+  }
+  if(res.saved){
+    showToast('JSON 데이터가 선택한 폴더에 저장되었습니다.');
+  }
 }
 
 function importDataFromJson(file){
@@ -3113,11 +3542,14 @@ function renderSwitch(){
   const tbody = document.getElementById('switchBody');
   if(!tbody) return;
 
-  const rows = DATA.switch_events.slice().sort((a, b) => {
-    const va = a[switchSort.k] ?? '';
-    const vb = b[switchSort.k] ?? '';
-    return va < vb ? -1 * switchSort.dir : va > vb ? 1 * switchSort.dir : 0;
-  });
+  const { start, end } = currentRange();
+  const rows = DATA.switch_events
+    .filter(r => inRange({ date: r.switch_date || '' }, start, end))
+    .sort((a, b) => {
+      const va = a[switchSort.k] ?? '';
+      const vb = b[switchSort.k] ?? '';
+      return va < vb ? -1 * switchSort.dir : va > vb ? 1 * switchSort.dir : 0;
+    });
 
   const cntEl = document.getElementById('switchCnt');
   if(cntEl) cntEl.textContent = `(${rows.length}건 감지 / 정상근무 제외 완료)`;
@@ -3128,7 +3560,7 @@ function renderSwitch(){
   }
 
   tbody.innerHTML = rows.map(r => `<tr>
-    <td>${esc(getStationMgmt(r.home_station))}</td>
+    <td>${esc(r.mgmt_station || getStationMgmt(r.home_station))}</td>
     <td>${esc(r.home_station)}</td>
     <td class="mono">${esc(r.emp_id)}</td>
     <td class="name">${esc(r.name)}</td>
@@ -3163,6 +3595,7 @@ function updateTopAndKpi(){
   // [v4] 근무조 자동교정 건수도 조회 기간(변경 시작일 기준)에 맞춰 집계
   const switchInRange = DATA.switch_events.filter(r => inRange({ date: r.switch_date || '' }, start, end)).length;
   setTxt('kpiSwitch', fmtNum(switchInRange));
+  renderSwitch();
   setTxt('kpiRisk', fmtNum(riskCount));
   setTxt('mainCnt', `(${filteredMain.length}건 / 전체 ${DATA.main_events.length}건)`);
   if(window.updatePeriodSummary) window.updatePeriodSummary(filteredMain.length, filteredMaster.length);
@@ -3377,28 +3810,258 @@ function s2ab(s){
   return buf;
 }
 
-function downloadWorkbook(wb, filename){
-  const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
-  const blob = new Blob([s2ab(wbout)], { type: 'application/octet-stream' });
+async function saveBlobWithPicker(blob, filename, pickerTypes, fallbackToastMsg){
+  if(typeof window.showSaveFilePicker === 'function'){
+    try{
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: pickerTypes
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return { saved: true, usedPicker: true };
+    } catch(err){
+      if(err && err.name === 'AbortError'){
+        return { saved: false, cancelled: true };
+      }
+      console.warn('폴더 선택 저장 실패, 기본 다운로드로 전환:', err);
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if(fallbackToastMsg) showToast(fallbackToastMsg);
+  return { saved: true, usedPicker: false };
 }
 
-function exportAllExcel(){
-  if(!DATA.all_raw_events.length){
-    showToast('다운로드할 데이터가 없습니다. 먼저 엑셀을 분석해 주세요.', 'warn');
-    return;
+async function downloadWorkbook(wb, filename, successMsg){
+  const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+  const blob = new Blob([s2ab(wbout)], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+  const res = await saveBlobWithPicker(
+    blob,
+    filename,
+    [{
+      description: 'Excel 통합 문서 (*.xlsx)',
+      accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+    }],
+    null
+  );
+  if(res.cancelled){
+    showToast('파일 저장을 취소했어요', 'warn');
+    return false;
   }
-  const wb = XLSX.utils.book_new();
-  const { start, end } = currentRange();
-  const mainList = DATA.main_events.filter(e => inRange(e, start, end));
-  const masterList = DATA.master_events.filter(e => inRange(e, start, end));
+  if(res.saved && successMsg){
+    showToast(successMsg);
+  }
+  return res.saved;
+}
 
-  const summaryRows = [];
+/* =========================================================
+   엑셀 시인성 및 디자인 스타일링 유틸리티 (xlsx-js-style)
+   ========================================================= */
+function buildStyledSheet(titleText, subtitleText, headers, rows, colConfigs, options = {}){
+  const borderThin = { style: 'thin', color: { rgb: 'CBD5E1' } };
+  const borderMedBottom = { style: 'medium', color: { rgb: '334155' } };
+  const borderDoubleBottom = { style: 'double', color: { rgb: '1E3A8A' } };
+  const gridBorder = { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin };
+
+  const themeRgb = options.themeRgb || '1E3A8A';      // 짙은 네이비 포인트
+  const headerFillRgb = options.headerFillRgb || '243B53'; // 슬레이트 네이비 헤더
+  const subHeaderRgb = 'F1F5F9';
+
+  const aoa = [
+    [titleText],
+    [subtitleText],
+    [],
+    headers,
+    ...rows
+  ];
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const colCount = headers.length;
+  const headerRowIdx = 3; // 0-indexed (4행)
+  const dataStartRowIdx = 4;
+
+  // 1. 제목 및 부제목 병합 및 스타일
+  ws['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } }
+  ];
+
+  for(let c = 0; c < colCount; c++){
+    const ref0 = XLSX.utils.encode_cell({ r: 0, c });
+    if(!ws[ref0]) ws[ref0] = { t: 's', v: '' };
+    ws[ref0].s = {
+      font: { name: '맑은 고딕', sz: 15, bold: true, color: { rgb: themeRgb } },
+      alignment: { horizontal: 'left', vertical: 'center' }
+    };
+
+    const ref1 = XLSX.utils.encode_cell({ r: 1, c });
+    if(!ws[ref1]) ws[ref1] = { t: 's', v: '' };
+    ws[ref1].s = {
+      font: { name: '맑은 고딕', sz: 9.5, color: { rgb: '475569' } },
+      fill: { fgColor: { rgb: subHeaderRgb } },
+      alignment: { horizontal: 'left', vertical: 'center' },
+      border: { bottom: { style: 'thin', color: { rgb: '94A3B8' } } }
+    };
+  }
+
+  // 2. 헤더 행 스타일 (4행)
+  for(let c = 0; c < colCount; c++){
+    const ref = XLSX.utils.encode_cell({ r: headerRowIdx, c });
+    if(!ws[ref]) ws[ref] = { t: 's', v: headers[c] || '' };
+    ws[ref].s = {
+      font: { name: '맑은 고딕', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+      fill: { fgColor: { rgb: headerFillRgb } },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+      border: {
+        top: { style: 'medium', color: { rgb: headerFillRgb } },
+        bottom: borderMedBottom,
+        left: { style: 'thin', color: { rgb: '486581' } },
+        right: { style: 'thin', color: { rgb: '486581' } }
+      }
+    };
+  }
+
+  // 3. 데이터 본문 행 스타일 (테두리, 얼룩무늬, 정렬, 조건부 강조)
+  const totalRowIndices = new Set(options.totalRowIndices || []);
+  for(let rIdx = 0; rIdx < rows.length; rIdx++){
+    const sheetRow = dataStartRowIdx + rIdx;
+    const isTotalRow = totalRowIndices.has(rIdx);
+    const isEven = (rIdx % 2 === 1);
+    const rowMeta = (options.rowMeta && options.rowMeta[rIdx]) || {};
+
+    for(let c = 0; c < colCount; c++){
+      const ref = XLSX.utils.encode_cell({ r: sheetRow, c });
+      const colCfg = colConfigs[c] || {};
+      let cell = ws[ref];
+      if(!cell){
+        cell = { t: 's', v: '' };
+        ws[ref] = cell;
+      }
+
+      const alignH = colCfg.align || (typeof cell.v === 'number' ? 'right' : 'center');
+      let fillRgb = isTotalRow ? 'E2E8F0' : (isEven ? 'F8FAFC' : 'FFFFFF');
+      let fontColor = '1E293B';
+      let isBold = isTotalRow || !!colCfg.bold;
+
+      // 행/셀 상태별 시인성 하이라이트
+      if(!isTotalRow){
+        if(rowMeta.highlight === 'risk_red'){
+          fillRgb = 'FEF2F2';
+        } else if(rowMeta.highlight === 'risk_purple'){
+          fillRgb = 'FAF5FF';
+        } else if(rowMeta.highlight === 'twoperson'){
+          fillRgb = 'EFF6FF';
+        } else if(rowMeta.highlight === 'offday' && c === 0){
+          fillRgb = 'FFF7ED';
+        }
+
+        // 특정 상태 텍스트 컬러 강조
+        const valStr = String(cell.v ?? '');
+        if(colCfg.statusCol){
+          if(valStr.includes('야-야 연속')){
+            fillRgb = 'FEE2E2'; fontColor = 'B91C1C'; isBold = true;
+          } else if(valStr.includes('24시간 철야')){
+            fillRgb = 'F3E8FF'; fontColor = '6B21A8'; isBold = true;
+          } else if(valStr === '정상'){
+            fontColor = '64748B';
+          } else if(valStr.includes('타역') || valStr.includes('본부') || valStr.includes('2인') || valStr.includes('3인')){
+            fontColor = '1D4ED8'; isBold = true;
+          } else if(valStr.includes('복귀')){
+            fontColor = '15803D'; isBold = true;
+          }
+        }
+      } else {
+        fontColor = '0F172A';
+      }
+
+      cell.s = {
+        font: { name: '맑은 고딕', sz: 9.5, bold: isBold, color: { rgb: fontColor } },
+        fill: { fgColor: { rgb: fillRgb } },
+        alignment: {
+          horizontal: alignH,
+          vertical: 'center',
+          wrapText: !!colCfg.wrap
+        },
+        border: isTotalRow
+          ? { top: borderMedBottom, bottom: borderDoubleBottom, left: borderThin, right: borderThin }
+          : gridBorder
+      };
+
+      if(typeof cell.v === 'number' && colCfg.numFmt){
+        cell.z = colCfg.numFmt;
+      }
+    }
+  }
+
+  // 4. 열 너비, 행 높이, 틀 고정(헤더 고정), 자동 필터, 인쇄 설정
+  ws['!cols'] = colConfigs.map(c => ({ wch: c.wch || 14 }));
+
+  const rowHeights = [
+    { hpt: 28 }, // 1행 제목
+    { hpt: 20 }, // 2행 부제목
+    { hpt: 8 },  // 3행 여백
+    { hpt: 26 }  // 4행 헤더
+  ];
+  for(let rIdx = 0; rIdx < rows.length; rIdx++){
+    const isTotalRow = totalRowIndices.has(rIdx);
+    const hasLongNote = rows[rIdx].some((v, idx) => (colConfigs[idx]?.wrap) && String(v || '').length > 26);
+    rowHeights.push({ hpt: isTotalRow ? 24 : (hasLongNote ? 30 : 21) });
+  }
+  ws['!rows'] = rowHeights;
+
+  // 틀 고정 (4행 헤더까지 고정, 집계표는 5행 합계행까지 고정)
+  const freezeRows = options.freezeRows || 4;
+  ws['!views'] = [{ state: 'frozen', xSplit: 0, ySplit: freezeRows, topLeftCell: `A${freezeRows + 1}`, activeCell: `A${freezeRows + 1}` }];
+
+  // 자동 필터 적용
+  if(rows.length > 0){
+    const lastColLetter = XLSX.utils.encode_col(colCount - 1);
+    const lastRowNum = dataStartRowIdx + rows.length;
+    ws['!autofilter'] = { ref: `A4:${lastColLetter}${lastRowNum}` };
+  }
+
+  // 인쇄 용지 가로 맞춤 설정
+  ws['!pageSetup'] = { orientation: 'landscape', paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
+
+  return ws;
+}
+
+function getPeriodMetaText(){
+  const { start, end } = currentRange();
+  const s = start || DATA.meta.log_range[0] || '-';
+  const e = end || DATA.meta.log_range[1] || '-';
+  const now = new Date();
+  const printedAt = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  return `조회 기간: ${s} ~ ${e}  |  명부 기준: ${DATA.meta.roster_date || '-'}  |  출력일시: ${printedAt}`;
+}
+
+function buildSummaryWorksheet(mainList, masterList){
+  const headers = [
+    '역번호', '역명', '역 구분', '소속 관리역',
+    '교대자 순수지원(건)', '↳ 소속역 자체지원(건)', '↳ 타역 지원근무(건)',
+    '역장 지원(건)', '총 지원 건수(건)'
+  ];
+  const colConfigs = [
+    { wch: 9,  align: 'center' },
+    { wch: 22, align: 'left', bold: true },
+    { wch: 11, align: 'center' },
+    { wch: 19, align: 'left' },
+    { wch: 19, align: 'right', numFmt: '#,##0', bold: true },
+    { wch: 20, align: 'right', numFmt: '#,##0' },
+    { wch: 19, align: 'right', numFmt: '#,##0' },
+    { wch: 15, align: 'right', numFmt: '#,##0' },
+    { wch: 17, align: 'right', numFmt: '#,##0', bold: true }
+  ];
+
+  const stationRows = [];
   let totMis = 0, totHm = 0, totSub = 0, totMas = 0, totGrd = 0;
 
   CANONICAL_LINE2_STATIONS.forEach(st => {
@@ -3409,197 +4072,236 @@ function exportAllExcel(){
     const totCnt = misCnt + masCnt;
 
     totMis += misCnt; totHm += hmCnt; totSub += subCnt; totMas += masCnt; totGrd += totCnt;
-
-    summaryRows.push({
-      '역번호': st.no,
-      '역명': st.name,
-      '역 구분': st.type,
-      '소속 관리역': st.mgmt,
-      '[대항목] 교대자 순수지원(건)': misCnt,
-      '[소항목] ↳ 소속역 자체지원(건)': hmCnt,
-      '[소항목] ↳ 타역 지원근무(건)': subCnt,
-      '[대항목] 역장 지원(건)': masCnt,
-      '[종합] 총 지원 건수(건)': totCnt
-    });
+    stationRows.push([st.no, st.name, st.type, st.mgmt, misCnt, hmCnt, subCnt, masCnt, totCnt]);
   });
 
-  const summarySheetData = [
-    {
-      '역번호': '-',
-      '역명': '합계',
-      '역 구분': '43개역',
-      '소속 관리역': '-',
-      '[대항목] 교대자 순수지원(건)': totMis,
-      '[소항목] ↳ 소속역 자체지원(건)': totHm,
-      '[소항목] ↳ 타역 지원근무(건)': totSub,
-      '[대항목] 역장 지원(건)': totMas,
-      '[종합] 총 지원 건수(건)': totGrd
-    },
-    ...summaryRows
+  const rows = [
+    ['-', '합계 (전체 43개역)', '전체', '-', totMis, totHm, totSub, totMas, totGrd],
+    ...stationRows
   ];
 
-  const wsSummary = XLSX.utils.json_to_sheet(summarySheetData);
-  wsSummary['!cols'] = [
-    { wch: 8 },  { wch: 18 }, { wch: 10 }, { wch: 16 },
-    { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 18 }, { wch: 20 }
-  ];
-  XLSX.utils.book_append_sheet(wb, wsSummary, '역사별_종합지원_집계표');
-
-  const mainTableData = mainList.map(e => ({
-    '소속 관리역': e.mgmt_station,
-    '소속 근무역': e.home_station,
-    '사번': e.emp_id,
-    '직급': e.rank_full || e.rank || '-',
-    '이름': e.name,
-    '해당일': e.date,
-    '요일': fmtDate(e.date).replace(/.*\((.+)\).*/, '$1'),
-    '근무구분': e.slot,
-    '당시 유효조': e.current_active_group,
-    '그날 본인조 일정': e.own_shift_that_day,
-    '실제 근무 역': e.work_station,
-    '지원 구분': e.is_hq ? '본부 파견지원' : (e.same_station ? '소속역' : '관리역내 타역지원'),
-    '야-야 연속 여부': e.hasNightNight ? `야-야 연속 (${e.nightNightDesc || '실제연속'})` : '정상',
-    '24시간 연속 여부': e.has24hConsec ? `24시간 철야 (${e.consec24hDesc || '실제연속'})` : '정상',
-    '역무일지 기재 내용': e.note || ''
-  }));
-  const wsMain = XLSX.utils.json_to_sheet(mainTableData);
-  wsMain['!cols'] = [
-    { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
-    { wch: 12 }, { wch: 6 },  { wch: 10 }, { wch: 12 }, { wch: 14 },
-    { wch: 14 }, { wch: 16 }, { wch: 34 }, { wch: 34 }, { wch: 36 }
-  ];
-  XLSX.utils.book_append_sheet(wb, wsMain, '교대자_순수지원_상세명단');
-
-  const masterTableData = masterList.map(e => ({
-    '소속 관리역(소속역)': e.home_station,
-    '역장 구분': e.master_type,
-    'I열 직책명': e.title || '-',
-    '사번': e.emp_id,
-    '역장 성명': e.name,
-    '해당일': e.date,
-    '요일': fmtDate(e.date).replace(/.*\((.+)\).*/, '$1'),
-    '근무구분': e.slot,
-    '실제 근무 역': e.work_station,
-    '당일 주간총인원': e.station_day_count || '-',
-    '지원 구분': e.support_type_desc,
-    '역무일지 기재 내용': e.note || ''
-  }));
-  const wsMaster = XLSX.utils.json_to_sheet(masterTableData);
-  wsMaster['!cols'] = [
-    { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 10 }, { wch: 12 },
-    { wch: 12 }, { wch: 6 },  { wch: 10 }, { wch: 14 }, { wch: 14 },
-    { wch: 16 }, { wch: 36 }
-  ];
-  XLSX.utils.book_append_sheet(wb, wsMaster, '일근역장_지원근무_현황');
-
-  const switchTableData = DATA.switch_events.map(r => ({
-    '소속 관리역': getStationMgmt(r.home_station),
-    '소속 근무역': r.home_station,
-    '사번': r.emp_id,
-    '이름': r.name,
-    '명부상 조': r.roster_group,
-    '직전 근무조': r.prev_group,
-    '변경된 실제 조': r.active_group,
-    '변경 구분': r.transition_desc,
-    '변경 시작일': r.switch_date,
-    '순환 일치 검증 근거': r.reason
-  }));
-  const wsSwitch = XLSX.utils.json_to_sheet(switchTableData);
-  wsSwitch['!cols'] = [
-    { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 12 },
-    { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 24 },
-    { wch: 16 }, { wch: 44 }
-  ];
-  XLSX.utils.book_append_sheet(wb, wsSwitch, '근무조_변경감지_명단');
-
-  downloadWorkbook(wb, `제2여객사업소_지원근무_종합보고서_${DATA.meta.log_range[0]}_${DATA.meta.log_range[1]}.xlsx`);
-  showToast('종합 엑셀 보고서 다운로드가 완료되었습니다.');
+  return buildStyledSheet(
+    '제2여객사업소 역사별 지원근무 종합 집계표',
+    getPeriodMetaText(),
+    headers,
+    rows,
+    colConfigs,
+    { themeRgb: '1E3A8A', headerFillRgb: '1E3A8A', totalRowIndices: [0], freezeRows: 5 }
+  );
 }
 
-function exportMainExcel(){
+function buildMainWorksheet(list){
+  const headers = [
+    '소속 관리역', '소속 근무역', '사번', '직급', '이름',
+    '해당일', '요일', '근무구분', '당시 유효조', '그날 본인조 일정',
+    '실제 근무 역', '지원 구분', '야-야 연속 여부', '24시간 연속 여부', '역무일지 기재 내용'
+  ];
+  const colConfigs = [
+    { wch: 18, align: 'left' },
+    { wch: 17, align: 'left' },
+    { wch: 10, align: 'center' },
+    { wch: 11, align: 'center' },
+    { wch: 10, align: 'center', bold: true },
+    { wch: 12, align: 'center' },
+    { wch: 6,  align: 'center' },
+    { wch: 9,  align: 'center' },
+    { wch: 11, align: 'center' },
+    { wch: 15, align: 'center' },
+    { wch: 17, align: 'left', bold: true },
+    { wch: 15, align: 'center', statusCol: true },
+    { wch: 28, align: 'center', statusCol: true, wrap: true },
+    { wch: 28, align: 'center', statusCol: true, wrap: true },
+    { wch: 38, align: 'left', wrap: true }
+  ];
+
+  const rowMeta = [];
+  const rows = list.map(e => {
+    let highlight = '';
+    if(e.hasNightNight) highlight = 'risk_red';
+    else if(e.has24hConsec) highlight = 'risk_purple';
+    else if(e.off_day_flag) highlight = 'offday';
+    rowMeta.push({ highlight });
+
+    return [
+      e.mgmt_station || '-',
+      e.home_station || '-',
+      e.emp_id || '-',
+      e.rank_full || e.rank || '-',
+      e.name || '-',
+      e.date || '-',
+      fmtDate(e.date).replace(/.*\((.+)\).*/, '$1'),
+      e.slot || '-',
+      e.current_active_group || '-',
+      e.own_shift_that_day || '-',
+      e.work_station || '-',
+      e.is_hq ? '본부 파견지원' : (e.same_station ? '소속역 지원' : '관리역내 타역지원'),
+      e.hasNightNight ? `야-야 연속 (${e.nightNightDesc || '실제연속'})` : '정상',
+      e.has24hConsec ? `24시간 철야 (${e.consec24hDesc || '실제연속'})` : '정상',
+      e.note || ''
+    ];
+  });
+
+  return buildStyledSheet(
+    '교대자 순수 지원근무 상세 명단',
+    `${getPeriodMetaText()}  |  총 ${fmtNum(rows.length)}건`,
+    headers,
+    rows,
+    colConfigs,
+    { themeRgb: '14532D', headerFillRgb: '1E3A2F', rowMeta }
+  );
+}
+
+function buildMasterWorksheet(list){
+  const headers = [
+    '소속 관리역(소속역)', '역장 구분', '직책명', '사번', '역장 성명',
+    '해당일', '요일', '근무구분', '실제 근무 역', '당일 주간총인원',
+    '지원 구분', '역무일지 기재 내용'
+  ];
+  const colConfigs = [
+    { wch: 19, align: 'left' },
+    { wch: 12, align: 'center' },
+    { wch: 14, align: 'center' },
+    { wch: 10, align: 'center' },
+    { wch: 11, align: 'center', bold: true },
+    { wch: 12, align: 'center' },
+    { wch: 6,  align: 'center' },
+    { wch: 9,  align: 'center' },
+    { wch: 17, align: 'left', bold: true },
+    { wch: 14, align: 'right', numFmt: '#,##0"명"' },
+    { wch: 21, align: 'center', statusCol: true },
+    { wch: 38, align: 'left', wrap: true }
+  ];
+
+  const rowMeta = [];
+  const rows = list.map(e => {
+    rowMeta.push({ highlight: (e.is_twoperson || e.is_threeperson) ? 'twoperson' : '' });
+    return [
+      e.home_station || '-',
+      e.master_type || '-',
+      e.title || '-',
+      e.emp_id || '-',
+      e.name || '-',
+      e.date || '-',
+      fmtDate(e.date).replace(/.*\((.+)\).*/, '$1'),
+      e.slot || '-',
+      e.work_station || '-',
+      e.station_day_count || 0,
+      e.support_type_desc || '-',
+      e.note || ''
+    ];
+  });
+
+  return buildStyledSheet(
+    '일근 역장 교대 및 지원 근무 현황',
+    `${getPeriodMetaText()}  |  총 ${fmtNum(rows.length)}건`,
+    headers,
+    rows,
+    colConfigs,
+    { themeRgb: '1E3A8A', headerFillRgb: '1D4ED8', rowMeta }
+  );
+}
+
+function buildSwitchWorksheet(list){
+  const headers = [
+    '소속 관리역', '소속 근무역', '사번', '이름', '명부상 조',
+    '직전 근무조', '변경된 실제 조', '변경 구분', '변경 시작일', '순환 일치 검증 근거'
+  ];
+  const colConfigs = [
+    { wch: 18, align: 'left' },
+    { wch: 17, align: 'left' },
+    { wch: 10, align: 'center' },
+    { wch: 11, align: 'center', bold: true },
+    { wch: 11, align: 'center' },
+    { wch: 11, align: 'center' },
+    { wch: 13, align: 'center', bold: true },
+    { wch: 22, align: 'center', statusCol: true },
+    { wch: 13, align: 'center' },
+    { wch: 48, align: 'left', wrap: true }
+  ];
+
+  const rows = list.map(r => [
+    r.mgmt_station || getStationMgmt(r.home_station),
+    r.home_station || '-',
+    r.emp_id || '-',
+    r.name || '-',
+    r.roster_group || '-',
+    r.prev_group || '-',
+    r.active_group || '-',
+    r.transition_desc || `${r.prev_group} → ${r.active_group}`,
+    r.switch_date || '-',
+    r.reason || ''
+  ]);
+
+  return buildStyledSheet(
+    '근무조 변경 자동감지 현황 (동일 역 내 조 변경)',
+    `${getPeriodMetaText()}  |  총 ${fmtNum(rows.length)}건 감지`,
+    headers,
+    rows,
+    colConfigs,
+    { themeRgb: '9A3412', headerFillRgb: 'B45309' }
+  );
+}
+
+async function exportAllExcel(){
+  if(!DATA.all_raw_events.length){
+    showToast('다운로드할 데이터가 없습니다. 먼저 엑셀을 분석해 주세요.', 'warn');
+    return;
+  }
+  const wb = XLSX.utils.book_new();
+  const { start, end } = currentRange();
+  const mainList = DATA.main_events.filter(e => inRange(e, start, end));
+  const masterList = DATA.master_events.filter(e => inRange(e, start, end));
+  const switchList = DATA.switch_events.filter(r => inRange({ date: r.switch_date || '' }, start, end));
+
+  XLSX.utils.book_append_sheet(wb, buildSummaryWorksheet(mainList, masterList), '역사별_종합지원_집계표');
+  XLSX.utils.book_append_sheet(wb, buildMainWorksheet(mainList), '교대자_순수지원_상세명단');
+  XLSX.utils.book_append_sheet(wb, buildMasterWorksheet(masterList), '일근역장_지원근무_현황');
+  XLSX.utils.book_append_sheet(wb, buildSwitchWorksheet(switchList), '근무조_변경감지_명단');
+
+  const sLbl = start || DATA.meta.log_range[0];
+  const eLbl = end || DATA.meta.log_range[1];
+  await downloadWorkbook(
+    wb,
+    `제2여객사업소_지원근무_종합보고서_${sLbl}_${eLbl}.xlsx`,
+    '서식·테두리가 적용된 종합 엑셀 보고서 저장이 완료되었습니다.'
+  );
+}
+
+async function exportMainExcel(){
   if(!mainFiltered.length){ showToast('출력할 불일치 명단이 없습니다.', 'warn'); return; }
   const wb = XLSX.utils.book_new();
-  const data = mainFiltered.map(e => ({
-    '소속 관리역': e.mgmt_station,
-    '소속 근무역': e.home_station,
-    '사번': e.emp_id,
-    '직급': e.rank_full || e.rank || '-',
-    '이름': e.name,
-    '해당일': e.date,
-    '요일': fmtDate(e.date).replace(/.*\((.+)\).*/, '$1'),
-    '근무구분': e.slot,
-    '당시 유효조': e.current_active_group,
-    '그날 본인조 일정': e.own_shift_that_day,
-    '실제 근무 역': e.work_station,
-    '지원 구분': e.is_hq ? '본부 파견지원' : (e.same_station ? '소속역' : '타역지원'),
-    '야-야 연속 여부': e.hasNightNight ? `야-야 연속 (${e.nightNightDesc || '실제연속'})` : '정상',
-    '24시간 연속 여부': e.has24hConsec ? `24시간 철야 (${e.consec24hDesc || '실제연속'})` : '정상',
-    '역무일지 기재 내용': e.note || ''
-  }));
-  const ws = XLSX.utils.json_to_sheet(data);
-  ws['!cols'] = [
-    { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
-    { wch: 12 }, { wch: 6 },  { wch: 10 }, { wch: 12 }, { wch: 14 },
-    { wch: 14 }, { wch: 14 }, { wch: 34 }, { wch: 34 }, { wch: 36 }
-  ];
-  XLSX.utils.book_append_sheet(wb, ws, '순수지원_불일치명단');
-  downloadWorkbook(wb, `불일치_순수지원명단_${mainFiltered.length}건.xlsx`);
-  showToast('불일치 명단 엑셀 다운로드가 완료되었습니다.');
+  XLSX.utils.book_append_sheet(wb, buildMainWorksheet(mainFiltered), '순수지원_불일치명단');
+  await downloadWorkbook(
+    wb,
+    `불일치_순수지원명단_${mainFiltered.length}건.xlsx`,
+    '서식·테두리가 적용된 불일치 명단 엑셀 저장이 완료되었습니다.'
+  );
 }
 
-function exportMasterExcel(){
+async function exportMasterExcel(){
   if(!masterFiltered.length){ showToast('출력할 역장 지원근무 내역이 없습니다.', 'warn'); return; }
   const wb = XLSX.utils.book_new();
-  const data = masterFiltered.map(e => ({
-    '소속 관리역(소속역)': e.home_station,
-    '역장 구분': e.master_type,
-    'I열 직책명': e.title || '-',
-    '사번': e.emp_id,
-    '역장 성명': e.name,
-    '해당일': e.date,
-    '요일': fmtDate(e.date).replace(/.*\((.+)\).*/, '$1'),
-    '근무구분': e.slot,
-    '실제 근무 역': e.work_station,
-    '당일 주간총인원': e.station_day_count || '-',
-    '지원 구분': e.support_type_desc,
-    '역무일지 기재 내용': e.note || ''
-  }));
-  const ws = XLSX.utils.json_to_sheet(data);
-  ws['!cols'] = [
-    { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 10 }, { wch: 12 },
-    { wch: 12 }, { wch: 6 },  { wch: 10 }, { wch: 14 }, { wch: 14 },
-    { wch: 16 }, { wch: 36 }
-  ];
-  XLSX.utils.book_append_sheet(wb, ws, '역장_지원근무');
-  downloadWorkbook(wb, `역장_지원근무_${masterFiltered.length}건.xlsx`);
-  showToast('역장 지원 엑셀 다운로드가 완료되었습니다.');
+  XLSX.utils.book_append_sheet(wb, buildMasterWorksheet(masterFiltered), '역장_지원근무');
+  await downloadWorkbook(
+    wb,
+    `역장_지원근무_${masterFiltered.length}건.xlsx`,
+    '서식·테두리가 적용된 역장 지원 엑셀 저장이 완료되었습니다.'
+  );
 }
 
-function exportSwitchExcel(){
-  if(!DATA.switch_events.length){ showToast('출력할 조변경 내역이 없습니다.', 'warn'); return; }
+async function exportSwitchExcel(){
+  const { start, end } = currentRange();
+  const switchList = DATA.switch_events.filter(r => inRange({ date: r.switch_date || '' }, start, end));
+  if(!switchList.length){ showToast('출력할 조변경 내역이 없습니다.', 'warn'); return; }
   const wb = XLSX.utils.book_new();
-  const data = DATA.switch_events.map(r => ({
-    '소속 관리역': getStationMgmt(r.home_station),
-    '소속 근무역': r.home_station,
-    '사번': r.emp_id,
-    '이름': r.name,
-    '명부상 조': r.roster_group,
-    '직전 근무조': r.prev_group,
-    '변경된 실제 조': r.active_group,
-    '변경 구분': r.transition_desc,
-    '변경 시작일': r.switch_date,
-    '순환 일치 검증 근거': r.reason
-  }));
-  const ws = XLSX.utils.json_to_sheet(data);
-  ws['!cols'] = [
-    { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 12 },
-    { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 24 },
-    { wch: 16 }, { wch: 44 }
-  ];
-  XLSX.utils.book_append_sheet(wb, ws, '근무조_변경자');
-  downloadWorkbook(wb, `근무조_변경자_${DATA.switch_events.length}건.xlsx`);
-  showToast('근무조 변경자 엑셀 다운로드가 완료되었습니다.');
+  XLSX.utils.book_append_sheet(wb, buildSwitchWorksheet(switchList), '근무조_변경자');
+  await downloadWorkbook(
+    wb,
+    `근무조_변경자_${switchList.length}건.xlsx`,
+    '서식·테두리가 적용된 근무조 변경자 엑셀 저장이 완료되었습니다.'
+  );
 }
+
 
 function populateFilters(){
   const mgmtSel = document.getElementById('fMgmt');
@@ -3853,14 +4555,20 @@ resetAllUI();
     $('rosterDrop').classList.toggle('filled', rosterSel.length > 0);
     $('logDrop').classList.toggle('filled', !!logSel);
 
-    const ready = rosterSel.length > 0 && !!logSel;
+    const ready = !!logSel;
     const btn = $('loadExcelBtn');
     if(btn && !btn.classList.contains('is-loading')) btn.disabled = !ready;
     const hint = $('ctaHint');
     if(hint){
-      hint.textContent = ready ? `명부 ${rosterSel.length}개 · 역무일지 1개 준비 완료`
-        : (!rosterSel.length && !logSel) ? '명부와 역무일지를 넣으면 시작할 수 있어요'
-        : !rosterSel.length ? '전직원명부를 넣어 주세요' : '역무일지를 넣어 주세요';
+      if(ready && rosterSel.length > 0){
+        hint.textContent = `명부 ${rosterSel.length}개 · 역무일지 1개 준비 완료 (정밀 모드)`;
+      } else if(ready){
+        hint.textContent = '역무일지 1개 준비 완료 (명부 없이 바로 분석 가능)';
+      } else if(rosterSel.length > 0){
+        hint.textContent = `명부 ${rosterSel.length}개 선택됨 · 역무일지를 넣어 주세요`;
+      } else {
+        hint.textContent = '역무일지만 넣어도 바로 분석할 수 있어요';
+      }
     }
   }
 
