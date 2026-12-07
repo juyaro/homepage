@@ -2661,6 +2661,205 @@ function buildTotalSheetAOA(){
 }
 
 
+
+/* ---------------- 저장 다이얼로그 & 엑셀 미리보기 (실행파일 대응) ---------------- */
+function openExcelPreviewModal(workbook, filename) {
+  let modalEl = document.getElementById('excelPreviewModal');
+  if (!modalEl) {
+    modalEl = document.createElement('div');
+    modalEl.id = 'excelPreviewModal';
+    modalEl.className = 'sheet-backdrop';
+    modalEl.setAttribute('role', 'dialog');
+    modalEl.setAttribute('aria-modal', 'true');
+    modalEl.innerHTML = `
+      <div class="sheet wide" style="max-width:1160px;">
+        <div class="sheet-head">
+          <div>
+            <h3 id="xlPrevTitle">엑셀 저장 내용 확인</h3>
+            <p id="xlPrevSub"></p>
+          </div>
+          <button type="button" class="btn icon ghost" id="btnCloseXlPrev" aria-label="닫기" title="닫기 (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body" style="padding-bottom:18px;">
+          <div class="tabbar" id="xlPrevTabs" style="margin-top:4px;"></div>
+          <div id="xlPrevBody" style="margin-top:8px;"></div>
+        </div>
+      </div>`;
+    document.body.appendChild(modalEl);
+    const closeFn = () => {
+      modalEl.classList.remove('show');
+      document.body.style.overflow = '';
+    };
+    modalEl.querySelector('#btnCloseXlPrev').onclick = closeFn;
+    modalEl.addEventListener('click', e => { if (e.target === modalEl) closeFn(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modalEl.classList.contains('show')) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeFn();
+      }
+    }, true);
+  }
+
+  document.getElementById('xlPrevTitle').textContent = `${filename} · 저장 내용 확인`;
+  const sheets = workbook.worksheets || [];
+  document.getElementById('xlPrevSub').textContent = `총 ${sheets.length}개 시트 (${sheets.map(s => s.name).join(', ')})`;
+
+  const tabBar = document.getElementById('xlPrevTabs');
+  const bodyEl = document.getElementById('xlPrevBody');
+  tabBar.innerHTML = '';
+
+  const renderSheet = (ws) => {
+    if (!ws) return;
+    if (ws.name === '요금 청구서') {
+      const lastMonth = STATE.order[STATE.order.length - 1];
+      const imgs = (STATE.months[lastMonth] || [])
+        .slice()
+        .sort((a, b) => (a.seq || 0) - (b.seq || 0))
+        .filter(r => r.pdfPageImage);
+      if (!imgs.length) {
+        bodyEl.innerHTML = '<div class="chart-empty" style="height:180px;">첨부된 청구서 이미지가 없습니다.</div>';
+        return;
+      }
+      bodyEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;max-height:58vh;overflow:auto;padding:4px;">
+        ${imgs.map((r, i) => `
+          <div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2);">
+            <div style="font-size:12px;font-weight:600;margin-bottom:6px;">${i + 1}. ${escHtml(r.name)}</div>
+            <img src="${r.pdfPageImage}" alt="${escHtml(r.name)}" style="width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--line);">
+          </div>`).join('')}
+      </div>`;
+      return;
+    }
+
+    let htmlRows = '';
+    const maxRows = Math.min(ws.rowCount || 0, 200);
+    for (let r = 1; r <= maxRows; r++) {
+      const row = ws.getRow(r);
+      const vals = [];
+      let hasVal = false;
+      const colCnt = Math.min(ws.columnCount || 0, 32);
+      for (let c = 1; c <= colCnt; c++) {
+        let v = row.getCell(c).value;
+        if (v && typeof v === 'object' && v.result !== undefined) v = v.result;
+        if (v !== null && v !== undefined && v !== '') hasVal = true;
+        vals.push(v);
+      }
+      if (!hasVal && r === 2) continue;
+      const isHeader = r === 3 || (ws.name === '총계' && r === 4);
+      const isTotal = (ws.name === '총계' && r === 5) || (ws.name !== '총계' && r === 4);
+      const tag = isHeader ? 'th' : 'td';
+      const cells = vals.map(v => {
+        if (typeof v === 'number') {
+          const isPct = Math.abs(v) < 5 && !Number.isInteger(v) && String(v).includes('.');
+          const disp = isPct ? `${(v * 100).toFixed(1)}%` : v.toLocaleString('ko-KR');
+          return `<${tag} style="text-align:right;">${disp}</${tag}>`;
+        }
+        return `<${tag} class="txt">${escHtml(v == null ? '' : v)}</${tag}>`;
+      }).join('');
+      htmlRows += `<tr${isTotal ? ' class="total-row"' : ''}>${cells}</tr>`;
+    }
+    bodyEl.innerHTML = `<div class="table-scroll" style="max-height:58vh;"><table class="data" style="min-width:900px;font-size:12px;"><tbody>${htmlRows}</tbody></table></div>`;
+  };
+
+  sheets.forEach((ws, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (idx === 0 ? ' active' : '');
+    b.textContent = ws.name;
+    b.onclick = () => {
+      tabBar.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderSheet(ws);
+    };
+    tabBar.appendChild(b);
+  });
+
+  if (sheets.length) renderSheet(sheets[0]);
+  modalEl.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function showSaveConfirmModal(savedName, usedPicker, onConfirm, confirmLabel) {
+  let box = document.getElementById('saveDoneModal');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'saveDoneModal';
+    box.className = 'resume-backdrop';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `
+      <div class="resume-card" style="width:min(410px,100%);">
+        <div class="resume-icon" style="background:var(--green-soft);color:var(--green);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+        </div>
+        <h3 id="saveDoneTitle">저장이 완료되었습니다</h3>
+        <p id="saveDoneMsg"></p>
+        <div class="resume-actions">
+          <button type="button" class="btn" id="btnSaveDoneClose">닫기</button>
+          <button type="button" class="btn primary" id="btnSaveDoneRun">저장 내용 확인</button>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    box.addEventListener('click', e => { if (e.target === box) box.classList.remove('show'); });
+  }
+  document.getElementById('saveDoneTitle').textContent = '저장이 완료되었습니다';
+  document.getElementById('saveDoneMsg').textContent = usedPicker
+    ? `선택한 위치에 "${savedName}" 파일이 저장되었습니다.
+저장된 내용을 바로 확인하시겠습니까?`
+    : `다운로드 폴더에 "${savedName}" 파일이 저장되었습니다.
+저장된 내용을 바로 확인하시겠습니까?`;
+  const runBtn = document.getElementById('btnSaveDoneRun');
+  runBtn.textContent = confirmLabel || '저장 내용 확인';
+  document.getElementById('btnSaveDoneClose').onclick = () => box.classList.remove('show');
+  runBtn.onclick = () => {
+    box.classList.remove('show');
+    if (typeof onConfirm === 'function') onConfirm();
+  };
+  box.classList.add('show');
+}
+
+async function saveBlobWithDialog(blob, defaultName, fileTypes, onConfirm, confirmLabel) {
+  let savedName = defaultName;
+  let usedPicker = false;
+
+  if (typeof window.showSaveFilePicker === 'function') {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: defaultName,
+        types: fileTypes
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      savedName = handle.name || defaultName;
+      usedPicker = true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        toast('저장이 취소되었습니다.');
+        return null;
+      }
+    }
+  }
+
+  if (!usedPicker) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = defaultName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  if (typeof onConfirm === 'function') {
+    showSaveConfirmModal(savedName, usedPicker, onConfirm, confirmLabel);
+  }
+  return savedName;
+}
+
 async function generateAndDownloadExcel(filename, sheets) {
   if (typeof ExcelJS === 'undefined') {
     throw new Error('엑셀 생성 라이브러리(ExcelJS)가 아직 로드되지 않았습니다. 잠시 후 다시 시도해 주세요.');
@@ -2925,14 +3124,14 @@ async function generateAndDownloadExcel(filename, sheets) {
   
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const savedName = await saveBlobWithDialog(
+    blob,
+    filename,
+    [{ description: 'Excel 통합 문서 (*.xlsx)', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }],
+    () => openExcelPreviewModal(workbook, savedName || filename),
+    '엑셀 내용 바로 확인'
+  );
+  return savedName;
 }
 
 const EXPORT_BTN_HTML = document.getElementById('btnExportAll').innerHTML;
@@ -4920,14 +5119,13 @@ document.getElementById('btnExportProject').onclick = () => {
   trimOldInvoiceImages();
   const projectData = { version: 2, savedAt: Date.now(), year: STATE.year, years: STATE.years, daily: STATE.daily || [] };
   const blob = new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `수도요금_프로젝트_${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const fname = `수도요금_프로젝트_${new Date().toISOString().slice(0,10)}.json`;
+  saveBlobWithDialog(
+    blob,
+    fname,
+    [{ description: '프로젝트 백업 파일 (*.json)', accept: { 'application/json': ['.json'] } }],
+    null
+  );
 };
 
 const projectFileInput = document.getElementById('projectFileInput');
@@ -6001,15 +6199,39 @@ function monthlyAoa(){
   return { aoa: [[title], [''], header, total, ...rows], spec, widths };
 }
 
-function exportCompareExcel(){
+async function exportCompareExcel(){
   const d = CMP.last;
   if(!d || !d.list.length){ alert('내보낼 점검 결과가 없습니다.'); return; }
   const wb = XLSX.utils.book_new();
   const pName = d.useWeekday ? d.presetLabel : (d.all ? '전체' : `${d.U}월`);
-  XLSX.utils.book_append_sheet(wb, writeStyledSheet(compareAoa(d), COMPARE_SPEC, COMPARE_WIDTHS), `${pName} 점검`);
+  const s1Name = `${pName} 점검`;
+  const s1Aoa = compareAoa(d);
+  XLSX.utils.book_append_sheet(wb, writeStyledSheet(s1Aoa, COMPARE_SPEC, COMPARE_WIDTHS), s1Name);
   const monthly = monthlyAoa();
   if(monthly) XLSX.utils.book_append_sheet(wb, writeStyledSheet(monthly.aoa, monthly.spec, monthly.widths), '월별 일평균');
-  XLSX.writeFile(wb, `역별점검_${pName}_${CMP.start}_${CMP.end}.xlsx`);
+  const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const fname = `역별점검_${pName}_${CMP.start}_${CMP.end}.xlsx`;
+  const fakePreviewWb = {
+    worksheets: wb.SheetNames.map(name => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+      return {
+        name,
+        rowCount: rows.length,
+        columnCount: rows.reduce((m, r) => Math.max(m, r.length), 0),
+        getRow: rIdx => ({
+          getCell: cIdx => ({ value: (rows[rIdx - 1] || [])[cIdx - 1] ?? '' })
+        })
+      };
+    })
+  };
+  const savedName = await saveBlobWithDialog(
+    blob,
+    fname,
+    [{ description: 'Excel 통합 문서 (*.xlsx)', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }],
+    () => openExcelPreviewModal(fakePreviewWb, savedName || fname),
+    '점검표 바로 확인'
+  );
 }
 
 document.addEventListener('click', e => {
