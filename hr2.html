@@ -142,14 +142,15 @@ svg.ic { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width
 .auth-field { position: relative; }
 .auth-field input {
   width: 100%; height: 50px; padding: 0 54px; text-align: center;
-  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+  background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
   color: #fff; font-size: 15px; outline: none;
 }
-.auth-field input:focus { border-color: #0a84ff; box-shadow: 0 0 0 3px rgba(10,132,255,.32); }
+.auth-field input:focus { border-color: #0a84ff; box-shadow: 0 0 0 3px rgba(10, 132, 255, .32); }
 .auth-submit {
   position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
   width: 36px; height: 36px; border-radius: 50%; border: 0;
-  background: #fff; color: #0a0a0d; display: flex; align-items: center; justify-content: center;
+  background: #fff; color: #0a0a0d; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
 }
 .auth-error { min-height: 20px; margin-top: 10px; font-size: 12.5px; color: #ff6b6b; font-weight: 600; }
 .auth-foot { margin-top: 12px; font-size: 11px; color: rgba(255,255,255,.45); }
@@ -914,6 +915,10 @@ table.roster-table td.diff-zero { color: var(--ok); }
             <span class="ov-kpi-hint" id="ov-hint-inter" style="color:var(--warn);background:rgba(var(--warn-rgb),.14)">목록 보기 ▾</span>
             <div class="n" style="color:var(--warn)" id="ov-inter">0</div><div class="l">관리역 간 전보대상<br><span id="ov-inter-lbl">(관리역 18개월+)</span></div>
           </div>
+          <div class="smi ov-kpi-btn" id="ov-btn-in" role="button" tabindex="0" onclick="toggleOverviewDetail('in')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOverviewDetail('in');}" title="클릭하여 타호선 전입 인원 상세 목록 보기">
+            <span class="ov-kpi-hint" id="ov-hint-in" style="color:var(--ok);background:rgba(var(--ok-rgb),.14)">목록 보기 ▾</span>
+            <div class="n" style="color:var(--ok)" id="ov-in">0</div><div class="l">전입<br>(타호선 전입)</div>
+          </div>
           <div class="smi ov-kpi-btn" id="ov-btn-l2" role="button" tabindex="0" onclick="toggleOverviewDetail('l2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOverviewDetail('l2');}" title="클릭하여 타호선 발령 대상 상세 목록 보기">
             <span class="ov-kpi-hint" id="ov-hint-l2" style="color:var(--danger);background:rgba(var(--danger-rgb),.14)">목록 보기 ▾</span>
             <div class="n" style="color:var(--danger)" id="ov-l2">0</div><div class="l">타호선 발령 대상<br><span id="ov-l2-lbl">(2호선 54개월+)</span></div>
@@ -985,6 +990,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
                 <th class="plan-th" data-col="name" onclick="openPlanColMenu(event,'name','overview')">성명<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="birthYear" onclick="openPlanColMenu(event,'birthYear','overview')">생년<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="gender" onclick="openPlanColMenu(event,'gender','overview')">성별<span class="th-ind"></span></th>
+                <th class="plan-th" data-col="jikl" onclick="openPlanColMenu(event,'jikl','overview')">직렬<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="rank" onclick="openPlanColMenu(event,'rank','overview')">직급<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="position" onclick="openPlanColMenu(event,'position','overview')">직위<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="orig" onclick="openPlanColMenu(event,'orig','overview')">기존 역(조/급지)<span class="th-ind"></span></th>
@@ -1009,13 +1015,13 @@ table.roster-table td.diff-zero { color: var(--ok); }
         <div class="card">
           <div class="ctitle">관리역 간 발령 대상 요약 <span class="sub">18개월+ · 공로연수 제외</span></div>
           <div class="tw" style="max-height:300px">
-            <table><thead><tr><th>이름</th><th>직위</th><th>현 근무역</th><th>소속 관리역</th><th>관리역 기간</th><th>생년</th></tr></thead><tbody id="ov-inter-tb"></tbody></table>
+            <table><thead><tr><th>이름</th><th>직렬</th><th>직급</th><th>직위</th><th>현 근무역</th><th>소속 관리역</th><th>관리역 기간</th><th>생년</th></tr></thead><tbody id="ov-inter-tb"></tbody></table>
           </div>
         </div>
         <div class="card">
           <div class="ctitle">타호선 발령 대상 요약 <span class="sub">2호선 연속 54개월+</span></div>
           <div class="tw" style="max-height:300px">
-            <table><thead><tr><th>이름</th><th>직위</th><th>현 근무역</th><th>2호선 연속</th><th>생년</th><th>거주지</th></tr></thead><tbody id="ov-l2-tb"></tbody></table>
+            <table><thead><tr><th>이름</th><th>직렬</th><th>직급</th><th>직위</th><th>현 근무역</th><th>2호선 연속</th><th>생년</th><th>거주지</th></tr></thead><tbody id="ov-l2-tb"></tbody></table>
           </div>
         </div>
       </div>
@@ -1064,7 +1070,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
           <button class="btn btn-s btn-sm" style="margin-left:auto" onclick="exportTableXlsx('intra-tbl','관리역내_발령현황')">엑셀 다운로드</button>
         </div>
         <div class="tw">
-          <table id="intra-tbl"><thead><tr><th>사번</th><th>이름</th><th>성별</th><th>직급</th><th>직위</th><th>소속 관리역</th><th>현 근무역(조)</th><th>관리역 기간</th><th>거주지</th></tr></thead><tbody id="intra-tb"></tbody></table>
+          <table id="intra-tbl"><thead><tr><th>사번</th><th>이름</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>소속 관리역</th><th>현 근무역(조)</th><th>관리역 기간</th><th>거주지</th></tr></thead><tbody id="intra-tb"></tbody></table>
         </div>
       </div>
     </section>
@@ -1087,7 +1093,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
           <button class="btn btn-s btn-sm" style="margin-left:auto" onclick="exportTableXlsx('inter-tbl','관리역간_발령대상')">엑셀 다운로드</button>
         </div>
         <div class="tw">
-          <table id="inter-tbl"><thead><tr><th>제어 토글 (전출제외 / 관리역제외 / 고정)</th><th>사번</th><th>이름</th><th>성별</th><th>직급</th><th>직위</th><th>현 근무역</th><th>배치역(조)</th><th>관리역 기간</th><th>2호선 기간</th><th>지상역이력</th><th>신호기</th></tr></thead><tbody id="inter-tb"></tbody></table>
+          <table id="inter-tbl"><thead><tr><th>제어 토글 (전출제외 / 관리역제외 / 고정)</th><th>사번</th><th>이름</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>현 근무역</th><th>배치역(조)</th><th>관리역 기간</th><th>2호선 기간</th><th>지상역이력</th><th>신호기</th></tr></thead><tbody id="inter-tb"></tbody></table>
         </div>
       </div>
     </section>
@@ -1107,7 +1113,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
           <button class="btn btn-s btn-sm" style="margin-left:auto" onclick="exportTableXlsx('l2-tbl','타호선_발령대상')">엑셀 다운로드</button>
         </div>
         <div class="tw">
-          <table id="l2-tbl"><thead><tr><th>사번</th><th>이름</th><th>생년</th><th>성별</th><th>직급</th><th>직위</th><th>소속 관리역</th><th>현 근무역</th><th>2호선 연속기간</th><th>부서발령일</th><th>거주지</th></tr></thead><tbody id="l2-tb"></tbody></table>
+          <table id="l2-tbl"><thead><tr><th>사번</th><th>이름</th><th>생년</th><th>성별</th><th>직렬</th><th>직급</th><th>소속 관리역</th><th>현 근무역</th><th>2호선 연속기간</th><th>부서발령일</th><th>거주지</th></tr></thead><tbody id="l2-tb"></tbody></table>
         </div>
       </div>
     </section>
@@ -1234,6 +1240,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
                 <th class="plan-th" data-col="name" onclick="openPlanColMenu(event,'name')">성명<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="birthYear" onclick="openPlanColMenu(event,'birthYear')">생년<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="gender" onclick="openPlanColMenu(event,'gender')">성별<span class="th-ind"></span></th>
+                <th class="plan-th" data-col="jikl" onclick="openPlanColMenu(event,'jikl')">직렬<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="rank" onclick="openPlanColMenu(event,'rank')">직급<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="position" onclick="openPlanColMenu(event,'position')">직위<span class="th-ind"></span></th>
                 <th class="plan-th" data-col="orig" onclick="openPlanColMenu(event,'orig')">기존 역(조/급지)<span class="th-ind"></span></th>
@@ -1342,7 +1349,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
           </select>
         </div>
         <div class="tw" style="max-height:50vh">
-          <table><thead><tr><th>사번</th><th>성명</th><th>성별</th><th>직급</th><th>직위</th><th>소속</th><th>상태</th><th>연속기간</th><th>제외 사유</th><th>상호 전환</th></tr></thead><tbody id="sp-excl-tb"></tbody></table>
+          <table><thead><tr><th>사번</th><th>성명</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>소속</th><th>상태</th><th>연속기간</th><th>제외 사유</th><th>상호 전환</th></tr></thead><tbody id="sp-excl-tb"></tbody></table>
         </div>
       </div>
     </section>
@@ -3079,7 +3086,7 @@ async function importTransferInFile(ev) {
       if (!name && !rawId) { skipped++; continue; }
 
       const gender = normalizeGender(row[iGn]);
-      const rawJk = iJk >= 0 ? String(row[iJk] || '').trim() : '';
+      const rawJk = iJk >= 0 ? (String(row[iJk] || '').trim() || '운영') : '운영';
       const rawRkCell = row[iRk] != null ? String(row[iRk]).trim() : '';
       const rawPsCell = String(row[iPs] || '사원').trim();
       const isTraineeRow = rawJk.includes('수습') || rawJk.includes('신규') || rawRkCell.includes('수습') || rawPsCell.includes('수습');
@@ -5114,7 +5121,8 @@ function renderGlobalKPIs() {
   setTxt('hc-tot', tot); setTxt('hc-inter', interCnt); setTxt('hc-quota', rate + '%'); setTxt('hc-warn', val.totalHard);
   setTxt('nb-intra', intraCnt); setTxt('nb-inter', interCnt); setTxt('nb-l2', l2Cnt);
   setTxt('nb-plan', state.planItems.length); setTxt('nb-emp', tot); setTxt('nb-emp-p', tot); setTxt('nb-excl', state.excluded.length);
-  setTxt('ov-tot', tot); setTxt('ov-inter', interCnt); setTxt('ov-l2', l2Cnt);
+  const inCnt = state.employees.filter(e => e.isIncoming).length;
+  setTxt('ov-tot', tot); setTxt('ov-in', inCnt); setTxt('ov-inter', interCnt); setTxt('ov-l2', l2Cnt);
   setTxt('ov-ret', retCnt); setTxt('ov-rate', rate + '%'); setTxt('ov-quota-txt', `${curShiftSum} / ${quotaSum}`);
   setTxt('ov-warn', val.totalHard);
 
@@ -5128,16 +5136,16 @@ function renderOverview() {
   const inter = state.employees.filter(e => !e.isIncoming && !isIndependentChief(e) && (e.mgmtMonths || 0) >= thInter && !e.isRetiringTraining).sort((a,b) => (b.mgmtMonths||0) - (a.mgmtMonths||0)).slice(0, 40);
   document.getElementById('ov-inter-tb').innerHTML = inter.length ? inter.map(e => `
     <tr style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
-      <td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.position)}</td><td>${escHtml(getDispStation(e)||'-')}</td>
+      <td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(getDispStation(e)||'-')}</td>
       <td>${escHtml(e.origMgmt||'-')}</td><td><span class="t ${e.mgmtMonths>=24?'t-d':'t-w'}">${fmtMonths(e.mgmtMonths)}</span></td><td>${e.birthYear||'-'}</td>
-    </tr>`).join('') : '<tr><td colspan="6" class="faint" style="text-align:center;padding:18px">업로드된 데이터가 없습니다. 우측 워크플로우에서 엑셀 파일을 불러오세요.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="8" class="faint" style="text-align:center;padding:18px">업로드된 데이터가 없습니다. 우측 워크플로우에서 엑셀 파일을 불러오세요.</td></tr>';
 
   const l2 = state.employees.filter(e => !e.isIncoming && (e.deptMonths || 0) >= thL2 && !e.isRetiringTraining).sort((a,b) => (b.deptMonths||0) - (a.deptMonths||0)).slice(0, 40);
   document.getElementById('ov-l2-tb').innerHTML = l2.length ? l2.map(e => `
     <tr style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
-      <td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.position)}</td><td>${escHtml(getDispStation(e)||'-')}</td>
+      <td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(getDispStation(e)||'-')}</td>
       <td><span class="t t-d">${fmtMonths(e.deptMonths)}</span></td><td>${e.birthYear||'-'}</td><td>${escHtml((e.address||'-').slice(0,18))}</td>
-    </tr>`).join('') : '<tr><td colspan="6" class="faint" style="text-align:center;padding:18px">해당 대상자가 없습니다.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="8" class="faint" style="text-align:center;padding:18px">해당 대상자가 없습니다.</td></tr>';
 
   document.getElementById('ov-mgmt-chart').innerHTML = MGMTG.map(g => {
     const staff = state.employees.filter(e => g.st.includes(getDispStation(e)));
@@ -5174,6 +5182,9 @@ function getOverviewDetailBaseList() {
   const matchQ = e => !q || `${e.name} ${e.id} ${e.birthYear||''} ${e.origStation||''} ${e.curStation||''} ${e.address||''} ${e.reason||''}`.toLowerCase().includes(q);
   if (type === 'all') {
     return state.employees.filter(matchQ);
+  }
+  if (type === 'in') {
+    return state.employees.filter(e => e.isIncoming && matchQ(e));
   }
   const { inter: thInter, l2: thL2 } = getThresholds();
   if (type === 'inter') {
@@ -5236,6 +5247,7 @@ function renderOverviewDetail() {
   const card = document.getElementById('ov-detail-card');
   const kpiDefs = [
     { key:'all',   btn:'ov-btn-all',   hint:'ov-hint-all',   cls:'ov-on',        idle:'목록 보기 ▾' },
+    { key:'in',    btn:'ov-btn-in',    hint:'ov-hint-in',    cls:'ov-on-ok',     idle:'목록 보기 ▾' },
     { key:'inter', btn:'ov-btn-inter', hint:'ov-hint-inter', cls:'ov-on-warn',   idle:'목록 보기 ▾' },
     { key:'l2',    btn:'ov-btn-l2',    hint:'ov-hint-l2',    cls:'ov-on-danger', idle:'목록 보기 ▾' },
     { key:'ret',   btn:'ov-btn-ret',   hint:'ov-hint-ret',   cls:'ov-on-purple', idle:'목록 보기 ▾' },
@@ -5259,6 +5271,7 @@ function renderOverviewDetail() {
   const { retiringTrainYear } = getTargetYears();
   const titles = {
     all:   '전체 배치 직원 상세 목록 (42개 역 기준)',
+    in:    '타호선 전입 인원 상세 목록',
     inter: '관리역 간 전보대상 상세 목록 (관리역 18개월+ · 공로연수 제외)',
     l2:    '타호선 발령 대상 상세 목록 (2호선 연속근무 54개월+)',
     ret:   `공로연수 예정자 상세 목록 (${retiringTrainYear}년생 자동제외)`,
@@ -5267,6 +5280,7 @@ function renderOverviewDetail() {
   };
   const emptyMsgs = {
     all:   '업로드된 직원 데이터가 없습니다. 우측 워크플로우에서 엑셀 파일을 불러오세요.',
+    in:    '표시할 타호선 전입 인원이 없습니다.',
     inter: '표시할 관리역 간 전보대상자가 없습니다.',
     l2:    '표시할 타호선 발령 대상자(2호선 54개월+)가 없습니다.',
     ret:   '표시할 공로연수 예정자가 없습니다.',
@@ -5319,6 +5333,7 @@ function exportOverviewDetailXlsx() {
   }
   const names = {
     all:   '전체배치직원_상세목록',
+    in:    '타호선_전입인원_상세목록',
     inter: '관리역간_전보대상_상세목록',
     l2:    '타호선_발령대상_상세목록',
     ret:   '공로연수_예정자_상세목록',
@@ -5383,9 +5398,10 @@ function renderIntra() {
     <tr style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
       <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
+      <td>${escHtml(e.jikl || '운영')}</td>
       <td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origMgmt||'-')}</td>
       <td>${escHtml(getDispStation(e)||'-')} (${escHtml(getDispShift(e))})</td><td>${fmtMonths(e.mgmtMonths)}</td><td>${escHtml(e.address||'-')}</td>
-    </tr>`).join('') : '<tr><td colspan="9" class="faint" style="text-align:center;padding:20px">해당 직원이 없습니다.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="10" class="faint" style="text-align:center;padding:20px">해당 직원이 없습니다.</td></tr>';
 }
 
 // 5. INTER
@@ -5412,12 +5428,12 @@ function renderInter() {
       <td class="mono">${escHtml(e.id)}</td>
       <td style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')"><strong>${escHtml(e.name)}</strong></td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
-      <td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origStation||'전입')}</td>
+      <td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origStation||'전입')}</td>
       <td><strong>${escHtml(e.curStation||'미배치')}</strong> (${escHtml(e.curShift||'-')})</td>
       <td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td>
       <td>${e.hadGroundHistory ? '<span class="t t-w">이력있음</span>' : '-'}</td>
       <td>${e.signal ? '<span class="t t-mgmt">적합</span>' : '-'}</td>
-    </tr>`).join('') : '<tr><td colspan="12" class="faint" style="text-align:center;padding:20px">관리역 간 발령 대상자가 없습니다.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="13" class="faint" style="text-align:center;padding:20px">관리역 간 발령 대상자가 없습니다.</td></tr>';
 }
 
 function toggleEmpFlag(id, flag) {
@@ -5443,10 +5459,10 @@ function renderL2() {
     <tr class="rd" style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
       <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${e.birthYear||'-'}</td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
-      <td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origMgmt||'-')}</td>
+      <td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origMgmt||'-')}</td>
       <td>${escHtml(getDispStation(e)||'-')}</td><td><span class="t t-d">${fmtMonths(e.deptMonths)}</span></td>
       <td class="mono">${escHtml(e.deptDate||'-')}</td><td>${escHtml(e.address||'-')}</td>
-    </tr>`).join('') : '<tr><td colspan="11" class="faint" style="text-align:center;padding:20px">타호선 발령 대상자가 없습니다.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="12" class="faint" style="text-align:center;padding:20px">타호선 발령 대상자가 없습니다.</td></tr>';
 }
 
 // 7. PLAN (클릭 필터 연동 검증 패널 + 2호선 인사전보 상세 테이블)
@@ -5566,7 +5582,7 @@ function renderPlan() {
 function renderDetailTableRows(tbody, list, emptyMsg) {
   if (!tbody) return;
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="17" class="faint" style="text-align:center;padding:24px">${escHtml(emptyMsg || '표시할 항목이 없습니다.')}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="18" class="faint" style="text-align:center;padding:24px">${escHtml(emptyMsg || '표시할 항목이 없습니다.')}</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map(e => {
@@ -5598,6 +5614,7 @@ function renderDetailTableRows(tbody, list, emptyMsg) {
       <td class="plan-name-cell" data-emp-id="${escHtml(e.id)}"><strong style="color:${e.gender==='여'?'var(--female)':'var(--male)'}">${escHtml(e.name)}</strong></td>
       <td class="mono num">${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
+      <td>${escHtml(e.jikl || '운영')}</td>
       <td>${fmtRankTableHtml(e)}</td>
       <td>${escHtml(e.position)}</td>
       <td>${e.origStation ? `${escHtml(e.origStation)} (${escHtml(e.origShift)}/${escHtml(e.origGrade)})` : `타호선전입 (${escHtml(e.origGrade)}급지)`}</td>
@@ -5622,7 +5639,7 @@ function renderDetailTableRows(tbody, list, emptyMsg) {
 
 const PLAN_COL_META = {
   lock: '고정/제외', id: '사번', name: '성명', birthYear: '생년', gender: '성별',
-  rank: '직급', position: '직위', orig: '기존 역(조/급지)', cur: '배치 역(조/급지)',
+  jikl: '직렬', rank: '직급', position: '직위', orig: '기존 역(조/급지)', cur: '배치 역(조/급지)',
   status: '구분/상태', mgmtMonths: '관리역기간', deptMonths: '연속기간',
   signal: '신호기', ground: '연속지상역', prox: '주소지거리', address: '거주지', note: '판정/매칭 비고'
 };
@@ -5638,6 +5655,7 @@ function getPlanColValue(e, colKey) {
     case 'name': return String(e.name || '');
     case 'birthYear': return e.birthYear ? String(e.birthYear) : '-';
     case 'gender': return e.gender || '-';
+    case 'jikl': return e.jikl || '운영';
     case 'rank': return (e.jikl === '수습' || e.rankNum >= 10) ? '수습' : (e.jikl === '업무' ? `업${e.rankNum}` : (e.jikl === '통신' ? `통${e.rankNum}` : (e.rank || `${e.rankNum}급`)));
     case 'position': return e.position || '-';
     case 'orig': return e.origStation ? `${e.origStation} (${e.origGrade})` : `타호선전입 (${e.origGrade})`;
@@ -5665,6 +5683,7 @@ function getPlanColSortVal(e, colKey) {
   const dispStId = getDispStation(e);
   const curSt = dispStId ? getStation(dispStId) : null;
   if (colKey === 'birthYear') return e.birthYear || 9999;
+  if (colKey === 'jikl') return getJiklOrder(e.jikl);
   if (colKey === 'rank') return (e.rankNum || 9) * 10 + getJiklOrder(e.jikl);
   if (colKey === 'mgmtMonths') return e.isIncoming ? -1 : (e.mgmtMonths || 0);
   if (colKey === 'deptMonths') return e.isIncoming ? -1 : (e.deptMonths || 0);
@@ -6162,24 +6181,24 @@ function renderEmp() {
     bindChipEvents(body);
   } else if (view === 'eligible') {
     const list = eligibleList;
-    body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직급</th><th>직위</th><th>기존역(조)</th><th>배치역(조)</th><th>관리역기간</th><th>연속기간</th><th>신호기</th><th>전환</th></tr></thead><tbody>` +
+    body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>기존역(조)</th><th>배치역(조)</th><th>관리역기간</th><th>연속기간</th><th>신호기</th><th>전환</th></tr></thead><tbody>` +
       (list.length ? list.map(e => `<tr>
         <td class="mono">${escHtml(e.id)}</td><td style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')"><strong>${escHtml(e.name)}</strong></td>
         <td class="mono num">${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
-        <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
+        <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
         <td>${escHtml(e.origStation||'전입')}(${escHtml(e.origShift||'-')})</td><td><strong>${escHtml(e.curStation||'미배치')}</strong>(${escHtml(e.curShift||'-')})</td>
         <td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td><td>${e.signal?'적합':'-'}</td>
         <td><button class="btn btn-w btn-xs" onclick="moveToExcluded('${escJsStr(e.id)}')">예외자로 전환 →</button></td>
-      </tr>`).join('') : '<tr><td colspan="12" class="faint" style="text-align:center;padding:20px">전보대상자가 없습니다.</td></tr>') + `</tbody></table></div>`;
+      </tr>`).join('') : '<tr><td colspan="13" class="faint" style="text-align:center;padding:20px">전보대상자가 없습니다.</td></tr>') + `</tbody></table></div>`;
   } else {
     const list = tableList;
-    body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직급</th><th>직위</th><th>현 근무역(조)</th><th>관리역기간</th><th>2호선기간</th><th>신호기</th><th>거주지</th></tr></thead><tbody>` +
+    body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>현 근무역(조)</th><th>관리역기간</th><th>2호선기간</th><th>신호기</th><th>거주지</th></tr></thead><tbody>` +
       (list.length ? list.map(e => `<tr style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
         <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
-        <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
+        <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
         <td>${escHtml(getDispStation(e)||'-')} (${escHtml(getDispShift(e))})</td><td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td>
         <td>${e.signal?'적합':'-'}</td><td>${escHtml(e.address||'-')}</td>
-      </tr>`).join('') : '<tr><td colspan="11" class="faint" style="text-align:center;padding:20px">직원이 없습니다.</td></tr>') + `</tbody></table></div>`;
+      </tr>`).join('') : '<tr><td colspan="12" class="faint" style="text-align:center;padding:20px">직원이 없습니다.</td></tr>') + `</tbody></table></div>`;
   }
 }
 
@@ -6273,11 +6292,11 @@ function renderSpecial() {
     return true;
   });
   document.getElementById('sp-excl-tb').innerHTML = list.length ? list.map(e => `<tr>
-    <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.gender)}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
+    <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.gender)}</td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
     <td>${escHtml(e.rawTeam||'-')}</td><td>${escHtml(e.workStatus||'-')}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td>
     <td><span class="t t-w">${escHtml(e.reason)}</span></td>
     <td><button class="btn btn-p btn-xs" onclick="moveToEligible('${escJsStr(e.id)}')">← 전보대상자로 전환</button></td>
-  </tr>`).join('') : '<tr><td colspan="10" class="faint" style="text-align:center;padding:18px">제외/예외자가 없습니다.</td></tr>';
+  </tr>`).join('') : '<tr><td colspan="11" class="faint" style="text-align:center;padding:18px">제외/예외자가 없습니다.</td></tr>';
 }
 
 function moveToExcluded(empId) {
@@ -6449,8 +6468,8 @@ function openStationModal(stId) {
   document.getElementById('gm-title').textContent = `${st.id}역 상세 (${st.mgmt} · ${st.type} · ${st.grade}급지)`;
   document.getElementById('gm-body').innerHTML = `
     <div class="ibox">교대정원 ${st.shiftQuota} · 현원 ${a.afterCount} (과부족 ${a.diff}) · 침실 남${st.bedM}/여${st.bedF} · 신호기 ${a.sigCount}/${st.signalReq} · 내선 ${st.ext}</div>
-    <div class="tw"><table><thead><tr><th>조</th><th>이름</th><th>성별</th><th>직급</th><th>직위</th><th>관리역기간</th><th>신호기</th></tr></thead><tbody>
-      ${staff.length ? staff.map(e=>`<tr style="cursor:pointer" onclick="closeModal();openEmpDrawer('${escJsStr(e.id)}')"><td>${escHtml(getDispShift(e))}</td><td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.gender)}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.signal?'적합':'-'}</td></tr>`).join('') : '<tr><td colspan="7" class="faint" style="text-align:center;padding:16px">배치된 직원이 없습니다.</td></tr>'}
+    <div class="tw"><table><thead><tr><th>조</th><th>이름</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>관리역기간</th><th>신호기</th></tr></thead><tbody>
+      ${staff.length ? staff.map(e=>`<tr style="cursor:pointer" onclick="closeModal();openEmpDrawer('${escJsStr(e.id)}')"><td>${escHtml(getDispShift(e))}</td><td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.gender)}</td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.signal?'적합':'-'}</td></tr>`).join('') : '<tr><td colspan="8" class="faint" style="text-align:center;padding:16px">배치된 직원이 없습니다.</td></tr>'}
     </tbody></table></div>`;
   document.getElementById('gen-modal').classList.add('on');
 }
@@ -6458,8 +6477,8 @@ function openMgmtModal(mgmtName) {
   const g = MGMTG.find(x => x.name === mgmtName); if (!g) return;
   const staff = state.employees.filter(e => g.st.includes(getDispStation(e)));
   document.getElementById('gm-title').textContent = `${g.name} 소속 현황 (${staff.length}명)`;
-  document.getElementById('gm-body').innerHTML = `<div class="tw"><table><thead><tr><th>역</th><th>조</th><th>이름</th><th>직급</th><th>직위</th><th>관리역기간</th></tr></thead><tbody>
-    ${staff.length ? staff.map(e=>`<tr style="cursor:pointer" onclick="closeModal();openEmpDrawer('${escJsStr(e.id)}')"><td>${escHtml(getDispStation(e))}</td><td>${escHtml(getDispShift(e))}</td><td><strong>${escHtml(e.name)}</strong></td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td></tr>`).join('') : '<tr><td colspan="6" class="faint" style="text-align:center;padding:16px">인원이 없습니다.</td></tr>'}
+  document.getElementById('gm-body').innerHTML = `<div class="tw"><table><thead><tr><th>역</th><th>조</th><th>이름</th><th>직렬</th><th>직급</th><th>직위</th><th>관리역기간</th></tr></thead><tbody>
+    ${staff.length ? staff.map(e=>`<tr style="cursor:pointer" onclick="closeModal();openEmpDrawer('${escJsStr(e.id)}')"><td>${escHtml(getDispStation(e))}</td><td>${escHtml(getDispShift(e))}</td><td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td></tr>`).join('') : '<tr><td colspan="7" class="faint" style="text-align:center;padding:16px">인원이 없습니다.</td></tr>'}
   </tbody></table></div>`;
   document.getElementById('gen-modal').classList.add('on');
 }
@@ -6686,21 +6705,21 @@ function exportStyledXlsx() {
   });
 
   // Sheet 3: 발령상세내역
-  const sh3Rows = [['사번','성명','성별','직급','직위','기존역','기존조','배치역','배치조','상태','거리점수','매칭근거'].map(h => ({ v:h, s:1 }))];
+  const sh3Rows = [['사번','성명','성별','직렬','직급','직위','기존역','기존조','배치역','배치조','상태','거리점수','매칭근거'].map(h => ({ v:h, s:1 }))];
   state.employees.forEach(e => {
     const st = getStation(e.curStation), moved = e.origStation !== e.curStation || e.curShift !== e.origShift;
     const status = e.manualLocked ? '수동고정' : (e.isExtraQuota ? '추가정원예외' : (e.isIncoming ? '타호선전입' : (moved ? '전보이동' : '기존유지')));
     sh3Rows.push([
-      e.id, { v:e.name, s:e.gender==='남'?3:4 }, e.gender, e.rank, e.position,
+      e.id, { v:e.name, s:e.gender==='남'?3:4 }, e.gender, e.jikl || '운영', e.rank, e.position,
       e.origStation||'타호선전입', e.origShift||'-', { v:e.curStation||'-', s:moved?8:0 }, e.curShift||'-',
       { v:status, s:e.manualLocked?7:(moved?8:0) }, st ? getProximityScore(e, st) : 0, e.matchNote || e.reason
     ]);
   });
 
   // Sheet 4: 전보예외자
-  const sh4Rows = [['사번','성명','성별','직급','직위','소속','상태','연속기간','제외사유'].map(h => ({ v:h, s:1 }))];
+  const sh4Rows = [['사번','성명','성별','직렬','직급','직위','소속','상태','연속기간','제외사유'].map(h => ({ v:h, s:1 }))];
   state.excluded.forEach(e => {
-    sh4Rows.push([e.id, e.name, e.gender, e.rank, e.position, e.rawTeam||'-', e.workStatus||'-', fmtMonths(e.deptMonths), { v:e.reason, s:10 }]);
+    sh4Rows.push([e.id, e.name, e.gender, e.jikl || '운영', e.rank, e.position, e.rawTeam||'-', e.workStatus||'-', fmtMonths(e.deptMonths), { v:e.reason, s:10 }]);
   });
 
   const blob = OfflineXlsx.buildStyledXlsx([
