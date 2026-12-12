@@ -1310,10 +1310,10 @@ table.roster-table td.diff-zero { color: var(--ok); }
             <span id="emp-zoom-val" class="mono">100%</span>
           </span>
           <div class="seg" style="margin-left:auto">
-            <button id="emp-v-roster" class="on" onclick="setEmpView('roster')">직원일람표 (42역×5조)</button>
-            <button id="emp-v-before" onclick="setEmpView('before')">발령 전 일람표</button>
-            <button id="emp-v-eligible" onclick="setEmpView('eligible')">전보대상자 명단</button>
-            <button id="emp-v-table" onclick="setEmpView('table')">전체 직원 표</button>
+            <button id="emp-v-roster" class="on" onclick="setEmpView('roster')">직원일람표 (0명)</button>
+            <button id="emp-v-before" onclick="setEmpView('before')">발령 전 일람표 (0명)</button>
+            <button id="emp-v-eligible" onclick="setEmpView('eligible')">전보대상자 명단 (0명)</button>
+            <button id="emp-v-table" onclick="setEmpView('table')">전체 직원 표 (0명)</button>
           </div>
         </div>
         <div id="emp-unplaced" class="ibox hide"></div>
@@ -6085,6 +6085,39 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
   return html;
 }
 
+function getEmpBeforePool() {
+  return [
+    ...state.employees.filter(e => !e.isIncoming && e.origStation),
+    ...state.excluded.filter(e =>
+      e.origStation &&
+      !(e.workStatus || '').includes('휴직') &&
+      !String(e.reason || '').includes('42개 역 외') &&
+      !String(e.reason || '').includes('근무기간 종료')
+    )
+  ];
+}
+
+function getEmpEligibleList(q) {
+  return state.employees.filter(e =>
+    e.eligibility === 'eligible' &&
+    (!q || `${e.name} ${e.id} ${e.birthYear||''} ${e.origStation||''}`.toLowerCase().includes(q))
+  );
+}
+
+function getEmpTableList(q, f, rf) {
+  return state.employees.filter(e => {
+    if (q && !`${e.name} ${e.id} ${getDispStation(e)||''} ${e.address}`.toLowerCase().includes(q)) return false;
+    if (f === 'F' && e.gender !== '여') return false;
+    if (f === 'signal' && !e.signal) return false;
+    if (f === 'locked' && !e.manualLocked) return false;
+    if (f === 'eligible' && e.eligibility !== 'eligible') return false;
+    if (f === 'moved' && !(e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift))) return false;
+    if (f === 'extra' && !e.isExtraQuota) return false;
+    if (rf && rf !== 'all' && String(e.rankNum) !== rf) return false;
+    return true;
+  });
+}
+
 function renderEmp() {
   const q = (document.getElementById('emp-q').value || '').toLowerCase();
   const f = document.getElementById('emp-filter').value;
@@ -6092,6 +6125,19 @@ function renderEmp() {
   const view = state.filters.empView;
   const body = document.getElementById('emp-body');
   const unpBox = document.getElementById('emp-unplaced');
+
+  const beforePool = getEmpBeforePool();
+  const eligibleList = getEmpEligibleList(q);
+  const tableList = getEmpTableList(q, f, rf);
+
+  const bRoster = document.getElementById('emp-v-roster');
+  const bBefore = document.getElementById('emp-v-before');
+  const bElig = document.getElementById('emp-v-eligible');
+  const bTable = document.getElementById('emp-v-table');
+  if (bRoster) bRoster.textContent = `직원일람표 (${state.employees.length}명)`;
+  if (bBefore) bBefore.textContent = `발령 전 일람표 (${beforePool.length}명)`;
+  if (bElig) bElig.textContent = `전보대상자 명단 (${eligibleList.length}명)`;
+  if (bTable) bTable.textContent = `전체 직원 표 (${tableList.length}명)`;
 
   const unplaced = state.employees.filter(e => !getDispStation(e));
   if (unplaced.length && view === 'roster') {
@@ -6108,15 +6154,6 @@ function renderEmp() {
     body.innerHTML = renderRosterMatrix({ pool: state.employees, isBefore: false, q, f, rf });
     bindChipEvents(body);
   } else if (view === 'before') {
-    const beforePool = [
-      ...state.employees.filter(e => !e.isIncoming && e.origStation),
-      ...state.excluded.filter(e =>
-        e.origStation &&
-        !(e.workStatus || '').includes('휴직') &&
-        !String(e.reason || '').includes('42개 역 외') &&
-        !String(e.reason || '').includes('근무기간 종료')
-      )
-    ];
     if (!beforePool.length) {
       body.innerHTML = '<div class="empty">업로드된 발령 전 직원 명부가 없습니다. <b>전체 현황</b>에서 전직원명부 엑셀 파일을 불러오세요.</div>';
       return;
@@ -6124,7 +6161,7 @@ function renderEmp() {
     body.innerHTML = renderRosterMatrix({ pool: beforePool, isBefore: true, q, f, rf });
     bindChipEvents(body);
   } else if (view === 'eligible') {
-    const list = state.employees.filter(e => e.eligibility === 'eligible' && (!q || `${e.name} ${e.id} ${e.birthYear||''} ${e.origStation||''}`.toLowerCase().includes(q)));
+    const list = eligibleList;
     body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직급</th><th>직위</th><th>기존역(조)</th><th>배치역(조)</th><th>관리역기간</th><th>연속기간</th><th>신호기</th><th>전환</th></tr></thead><tbody>` +
       (list.length ? list.map(e => `<tr>
         <td class="mono">${escHtml(e.id)}</td><td style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')"><strong>${escHtml(e.name)}</strong></td>
@@ -6135,13 +6172,7 @@ function renderEmp() {
         <td><button class="btn btn-w btn-xs" onclick="moveToExcluded('${escJsStr(e.id)}')">예외자로 전환 →</button></td>
       </tr>`).join('') : '<tr><td colspan="12" class="faint" style="text-align:center;padding:20px">전보대상자가 없습니다.</td></tr>') + `</tbody></table></div>`;
   } else {
-    const list = state.employees.filter(e => {
-      if (q && !`${e.name} ${e.id} ${getDispStation(e)||''} ${e.address}`.toLowerCase().includes(q)) return false;
-      if (f === 'F' && e.gender !== '여') return false;
-      if (f === 'signal' && !e.signal) return false;
-      if (f === 'locked' && !e.manualLocked) return false;
-      return true;
-    });
+    const list = tableList;
     body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직급</th><th>직위</th><th>현 근무역(조)</th><th>관리역기간</th><th>2호선기간</th><th>신호기</th><th>거주지</th></tr></thead><tbody>` +
       (list.length ? list.map(e => `<tr style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
         <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
