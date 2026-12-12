@@ -3421,14 +3421,14 @@ function isTraineeEligibleStation(station) {
 function getTraineeGradeBonus(emp, station) {
   if (!isTraineeEmp(emp) || !station) return 0;
   if (!isTraineeEligibleStation(station)) return -5000;
-  const bonusMap = { 'E': 950, 'D': 320, 'C': 140, 'B': 50, 'A': 0, '지상': 0 };
-  return bonusMap[station.grade] ?? 0;
+  // 수습직원: 관리역·환승역·독립역 중 C·D·E급지 위주 배치 (B·A·지상급지는 후순위 감점)
+  const bonusMap = { 'E': 650, 'D': 600, 'C': 550, 'B': -300, 'A': -500, '지상': -500 };
+  return bonusMap[station.grade] ?? -300;
 }
 function getEmpGradeFitScore(emp, targetGrade) {
   if (isTraineeEmp(emp)) {
     const g = targetGrade || 'B';
-    if (g === 'E') return 100;
-    if (g === 'D') return 50;
+    if (g === 'C' || g === 'D' || g === 'E') return 100;
     return 0;
   }
   return getGradeFitScore(emp ? emp.origGrade : 'B', targetGrade);
@@ -4529,7 +4529,7 @@ async function runHybridMatching(opts = {}) {
   renderProg(1, stepNotes); await sleepFrame();
   let greedyPlaced = 0;
   const greedyAssign = (remList) => {
-    // 수습 직원 최우선 배치(E급지 관리역·환승역·독립역 확보) -> 여직원 우선(여침실 제약 충족) -> 급수순
+    // 수습 직원 최우선 배치(C·D·E급지 관리역·환승역·독립역 확보) -> 여직원 우선(여침실 제약 충족) -> 급수순
     remList.sort((a, b) => {
       const ta = isTraineeEmp(a) ? 0 : 1, tb = isTraineeEmp(b) ? 0 : 1;
       if (ta !== tb) return ta - tb;
@@ -4600,7 +4600,7 @@ async function runHybridMatching(opts = {}) {
           if (placed) break;
         }
       }
-      // Pass C: 미배치 0명 보장 최종 보충 (수습은 관리역·환승역·독립역 + E급지 우선 유지)
+      // Pass C: 미배치 0명 보장 최종 보충 (수습은 관리역·환승역·독립역 + C·D·E급지 우선 유지)
       if (!placed) {
         const candStations = isTraineeEmp(emp) ? orderedStations.filter(isTraineeEligibleStation) : orderedStations;
         let bestSlot = null, bestSc = -1e9;
