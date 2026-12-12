@@ -3421,9 +3421,9 @@ function isTraineeEligibleStation(station) {
 function getTraineeGradeBonus(emp, station) {
   if (!isTraineeEmp(emp) || !station) return 0;
   if (!isTraineeEligibleStation(station)) return -5000;
-  // 수습직원: 관리역·환승역·독립역 중 C·D·E급지 위주 배치 (B·A·지상급지는 후순위 감점)
-  const bonusMap = { 'E': 650, 'D': 600, 'C': 550, 'B': -300, 'A': -500, '지상': -500 };
-  return bonusMap[station.grade] ?? -300;
+  // 수습직원: 관리역·환승역·독립역 중 C·D·E급지 역은 동일 가산점으로 두어 거주지·급지·결원 등 기본 배치 조건에 따라 자연스럽게 결정
+  const isCde = (station.grade === 'C' || station.grade === 'D' || station.grade === 'E');
+  return isCde ? 120 : -650;
 }
 function getEmpGradeFitScore(emp, targetGrade) {
   if (isTraineeEmp(emp)) {
@@ -4427,7 +4427,8 @@ async function runHybridMatching(opts = {}) {
       state.preset === 'rank' ? rankScore * 0.25 :
       (addrScore * 0.12 + gradeScore * 0.12));
     const altJitter = altSeed > 1 ? (((emp.rankNum * 13 + st.ext * altSeed * 7 + SHIFT_ONLY.indexOf(sh) * 11) % 29) - 14) : 0;
-    return vacScore * nw.vac + addrScore * nw.addr + gradeScore * nw.grade + rankScore * nw.rank + maleNoFemBonus + traineeBonus + modeTie + altJitter;
+    const traineeAdj = isTraineeEmp(emp) ? (traineeBonus * Math.max(0.4, (nw.addr + nw.grade) / 2)) : traineeBonus;
+    return vacScore * nw.vac + addrScore * nw.addr + gradeScore * nw.grade + rankScore * nw.rank + maleNoFemBonus + traineeAdj + modeTie + altJitter;
   };
 
   // --- STAGE 1: assignManagers ---
