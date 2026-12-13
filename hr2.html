@@ -6603,20 +6603,27 @@ function exportAppointmentOrderXlsx() {
   };
 
 
-  const getOrderJiklRank = e => {
-    if (isTraineeEmp(e)) return 0.5; // 운영 9급(0) 바로 아래, 업무(1)·통신(2) 위 배치
-    return getJiklOrder(e.jikl || '운영');
-  };
-
-  // 정렬: 직급(3~9급, 수습은 운영 9급 바로 아래) -> 직위 -> 직렬(운영·수습·업무·통신) -> 기존역 노선순(전입 우선) -> 전입 누적 추가순(inSeq) -> 성명
+  // 정렬:
+  // 1) 정규직(0) 우선, 수습직원(1) 맨 아래
+  // 2) 정규직: 직급(3~9급) -> 직위 -> 직렬(운영·업무·통신) -> 기존역 노선순(전입 우선) -> 전입 누적 추가순 -> 성명
+  // 3) 수습직원: 배치역(curStation) 노선순(장산→양산) -> 성명
   const sorted = movedList.slice().sort((a, b) => {
-    const rA = isTraineeEmp(a) ? 9 : a.rankNum;
-    const rB = isTraineeEmp(b) ? 9 : b.rankNum;
+    const tA = isTraineeEmp(a) ? 1 : 0;
+    const tB = isTraineeEmp(b) ? 1 : 0;
+    if (tA !== tB) return tA - tB;
+    if (tA === 1 && tB === 1) {
+      const dA = a.curStation ? stOrder(a.curStation) : 999;
+      const dB = b.curStation ? stOrder(b.curStation) : 999;
+      if (dA !== dB) return dA - dB;
+      return (a.name || '').localeCompare(b.name || '', 'ko');
+    }
+    const rA = a.rankNum;
+    const rB = b.rankNum;
     if (rA !== rB) return rA - rB;
     const wA = posWeight(a.position), wB = posWeight(b.position);
     if (wA !== wB) return wA - wB;
-    const jA = getOrderJiklRank(a);
-    const jB = getOrderJiklRank(b);
+    const jA = getJiklOrder(a.jikl || '운영');
+    const jB = getJiklOrder(b.jikl || '운영');
     if (jA !== jB) return jA - jB;
     const sA = stOrder(a.origStation), sB = stOrder(b.origStation);
     if (sA !== sB) return sA - sB;
