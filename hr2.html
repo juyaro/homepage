@@ -6708,6 +6708,12 @@ function exportAppointmentOrderXlsx() {
     return (a.name || '').localeCompare(b.name || '', 'ko');
   });
 
+  const OFFICIAL_STATION_NAMES = {
+    '국제금융': '국제금융센터ㆍ부산은행',
+    '부·양·캠': '부산대양산캠퍼스'
+  };
+  const toOfficialStName = stId => OFFICIAL_STATION_NAMES[stId] || stId;
+
   const rows = [
     ['부서(직위)', '직렬 직급', '성명', '발령사항'].map(h => ({ v: h, s: 1 }))
   ];
@@ -6716,13 +6722,14 @@ function exportAppointmentOrderXlsx() {
     const curSt = e.curStation ? getStation(e.curStation) : null;
     let dept = '제2여객사업소';
     if (!e.isIncoming && origSt) {
+      const origOfficial = toOfficialStName(origSt.id);
       const mgPrefix = (origSt.mgmt || '').replace(/관리역$/, '').replace(/역$/, '');
       if (isChiefRole(e.position)) {
-        dept = (origSt.type === '환승역' || origSt.type === '독립역') ? `${origSt.id}역장` : `${origSt.mgmt}장`;
+        dept = (origSt.type === '환승역' || origSt.type === '독립역') ? `${origOfficial}역장` : `${origSt.mgmt}장`;
       } else if (['수영','덕천','사상'].includes(origSt.id)) {
-        dept = e.position === '사원' ? `${origSt.id}역` : `${origSt.id}역 ${e.position}`;
+        dept = e.position === '사원' ? `${origOfficial}역` : `${origOfficial}역 ${e.position}`;
       } else {
-        const loc = `${mgPrefix}관리(${origSt.id})역`;
+        const loc = `${mgPrefix}관리(${origOfficial})역`;
         dept = e.position === '사원' ? loc : `${loc} ${e.position}`;
       }
     }
@@ -6732,10 +6739,11 @@ function exportAppointmentOrderXlsx() {
       : `${jiklClean} ${rankClean}`;
     let orderTxt = '대기/미정';
     if (curSt) {
+      const curOfficial = toOfficialStName(curSt.id);
       const dMgPrefix = (curSt.mgmt || '').replace(/관리역$/, '').replace(/역$/, '');
-      const destLoc = ['수영','덕천','사상'].includes(curSt.id) ? `${curSt.id}역` : `${dMgPrefix}관리(${curSt.id})역`;
+      const destLoc = ['수영','덕천','사상'].includes(curSt.id) ? `${curOfficial}역` : `${dMgPrefix}관리(${curOfficial})역`;
       if (isChiefRole(e.position)) {
-        orderTxt = (curSt.type === '환승역' || curSt.type === '독립역') ? `${curSt.id}역장에 보함.` : `${curSt.mgmt}장에 보함.`;
+        orderTxt = (curSt.type === '환승역' || curSt.type === '독립역') ? `${curOfficial}역장에 보함.` : `${curSt.mgmt}장에 보함.`;
       } else if (e.position === '운용역장') {
         orderTxt = `${destLoc} 운용역장에 보함.`;
       } else if (e.position === '부역장') {
