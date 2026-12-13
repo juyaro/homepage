@@ -324,6 +324,7 @@
       border-radius: 999px;
       background: transparent;
       color: var(--text-2);
+      text-decoration: none;
       cursor: pointer;
       transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease), opacity 160ms var(--ease);
     }
@@ -831,6 +832,12 @@
 
       <div class="header-right">
         <span class="team-badge">지원팀</span>
+        <a class="icon-btn" href="https://homepage-juyaro.vercel.app" aria-label="전체 메뉴 페이지로 전환" title="전체 메뉴 페이지로 전환">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 10h14l-4-4"/>
+            <path d="M17 14H3l4 4"/>
+          </svg>
+        </a>
         <div class="segmented" role="radiogroup" aria-label="화면 모드" id="theme-seg">
           <span class="segmented-thumb" aria-hidden="true"></span>
           <button type="button" role="radio" data-mode="light" aria-checked="false" aria-label="라이트 모드" title="라이트 모드">
