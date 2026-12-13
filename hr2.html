@@ -493,10 +493,15 @@ table.roster-table thead tr th.sticky-col { left: 0; z-index: 9 !important; back
 #prop-tooltip .pt-score-val { font-size: 16px; font-weight: 800; color: #34d399; font-variant-numeric: tabular-nums; }
 #prop-tooltip .pt-score-val small { font-size: 11px; font-weight: 600; color: #94a3b8; margin-left: 2px; }
 #prop-tooltip .pt-score-sub { font-size: 10.5px; color: #cbd5e1; margin-top: 3px; line-height: 1.35; font-variant-numeric: tabular-nums; }
-th.plan-th { cursor: pointer; user-select: none; transition: background .12s, color .12s; }
-th.plan-th:hover { background: var(--bg4); color: var(--tx); }
-th.plan-th.has-filter { color: var(--ac); background: rgba(var(--ac-rgb), .12); }
-th.plan-th .th-ind { font-size: 10px; margin-left: 3px; opacity: .75; }
+th.plan-th, th.auto-th { cursor: pointer; user-select: none; transition: background .12s, color .12s; }
+th.plan-th:hover, th.auto-th:hover { background: var(--bg4); color: var(--tx); }
+th.plan-th.has-filter, th.auto-th.has-filter { color: var(--ac); background: rgba(var(--ac-rgb), .12); }
+th.plan-th .th-ind, th.auto-th .th-ind { font-size: 10px; margin-left: 3px; opacity: .85; }
+.auto-tbl-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 10px; background: rgba(var(--ac-rgb), .10); border-bottom: 1px solid var(--bd);
+  font-size: 11.5px; color: var(--ac); font-weight: 700;
+}
 #plan-col-popover {
   position: fixed; z-index: 9400; display: none;
   width: 248px; max-width: 92vw; background: var(--bg2); color: var(--tx);
@@ -5727,26 +5732,48 @@ function getColFilterCtx(target = 'plan') {
     : { filtersKey: 'planColFilters', sortKey: 'planSort', tblId: 'plan-tbl', resetBtnId: 'btn-plan-col-reset', renderFn: renderPlan, baseFn: () => getPlanBaseList(null) };
 }
 
+function getPlanFilterOrder(target = 'plan') {
+  const key = target === 'overview' ? 'ovFilterOrder' : 'planFilterOrder';
+  if (!Array.isArray(state[key])) state[key] = [];
+  return state[key];
+}
+
+function getPlanSortList(target = 'plan') {
+  const key = target === 'overview' ? 'ovSortList' : 'planSortList';
+  if (!Array.isArray(state[key])) state[key] = [];
+  return state[key];
+}
+
 function applyPlanColFiltersAndSort(baseList, ignoreColKey = null, target = 'plan') {
   const ctx = getColFilterCtx(target);
   const filters = state[ctx.filtersKey] || {};
+  const fOrder = getPlanFilterOrder(target);
+  const orderedFilterKeys = [
+    ...fOrder.filter(k => k !== ignoreColKey && Array.isArray(filters[k])),
+    ...Object.keys(filters).filter(k => k !== ignoreColKey && !fOrder.includes(k) && Array.isArray(filters[k]))
+  ];
   let list = baseList.filter(e => {
-    for (const [colKey, allowedArr] of Object.entries(filters)) {
-      if (colKey === ignoreColKey || !Array.isArray(allowedArr)) continue;
+    for (const colKey of orderedFilterKeys) {
+      const allowedArr = filters[colKey];
       const val = getPlanColValue(e, colKey);
       if (!allowedArr.includes(val)) return false;
     }
     return true;
   });
-  const sortObj = state[ctx.sortKey];
-  if (sortObj && sortObj.key) {
-    const k = sortObj.key;
-    const dir = sortObj.dir === 'desc' ? -1 : 1;
+  const sortList = getPlanSortList(target);
+  if (sortList.length > 0) {
     list = list.slice().sort((a, b) => {
-      const va = getPlanColSortVal(a, k);
-      const vb = getPlanColSortVal(b, k);
-      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
-      return String(va).localeCompare(String(vb), 'ko', { numeric: true }) * dir;
+      for (const sItem of sortList) {
+        const k = sItem.key;
+        const dir = sItem.dir === 'desc' ? -1 : 1;
+        const va = getPlanColSortVal(a, k);
+        const vb = getPlanColSortVal(b, k);
+        let cmp = 0;
+        if (typeof va === 'number' && typeof vb === 'number') cmp = (va - vb) * dir;
+        else cmp = String(va).localeCompare(String(vb), 'ko', { numeric: true }) * dir;
+        if (cmp !== 0) return cmp;
+      }
+      return 0;
     });
   }
   return list;
@@ -5755,55 +5782,83 @@ function applyPlanColFiltersAndSort(baseList, ignoreColKey = null, target = 'pla
 function syncPlanHeaderIndicators(target = 'plan') {
   const ctx = getColFilterCtx(target);
   const filters = state[ctx.filtersKey] || {};
-  const sortObj = state[ctx.sortKey];
+  const fOrder = getPlanFilterOrder(target);
+  const sortList = getPlanSortList(target);
   const activeCols = Object.keys(filters);
-  const hasSort = !!(sortObj && sortObj.key);
   const resetBtn = document.getElementById(ctx.resetBtnId);
   if (resetBtn) {
-    const activeCnt = activeCols.length + (hasSort ? 1 : 0);
+    const activeCnt = activeCols.length + sortList.length;
     resetBtn.classList.toggle('hide', activeCnt === 0);
-    resetBtn.textContent = `✕ 열 필터·정렬 초기화 (${activeCnt})`;
+    resetBtn.textContent = `✕ 순차 정렬·필터 초기화 (${activeCnt})`;
   }
   document.querySelectorAll(`#${ctx.tblId} th.plan-th`).forEach(th => {
     const col = th.dataset.col;
+    const fPos = fOrder.indexOf(col);
     const isFiltered = Array.isArray(filters[col]);
-    const isSorted = sortObj && sortObj.key === col;
+    const sPos = sortList.findIndex(s => s.key === col);
+    const isSorted = sPos >= 0;
     th.classList.toggle('has-filter', isFiltered || isSorted);
     const ind = th.querySelector('.th-ind');
     if (ind) {
       let txt = '';
-      if (isSorted) txt += sortObj.dir === 'asc' ? '▲' : '▼';
-      if (isFiltered) txt += '⏷';
-      ind.textContent = txt || '▾';
+      if (isSorted) {
+        const arrow = sortList[sPos].dir === 'asc' ? '▲' : '▼';
+        txt += sortList.length > 1 ? `${arrow}${sPos + 1}` : arrow;
+      }
+      if (isFiltered) {
+        const idxBadge = fPos >= 0 && activeCols.length > 1 ? `${fPos + 1}` : '';
+        txt += `⏷${idxBadge}`;
+      }
+      ind.textContent = txt;
     }
   });
 }
 
 let activePlanPopCol = null;
 let activePlanPopTarget = 'plan';
+
+// 타이틀 좌클릭: 팝업 없이 즉시 순차 정렬/필터 순환 적용 (1클릭 오름차순 ▲ → 2클릭 내림차순 ▼ → 3클릭 해당 열 해제)
 function openPlanColMenu(ev, colKey, target = 'plan') {
+  ev.stopPropagation();
+  closePlanColMenu();
+  const ctx = getColFilterCtx(target);
+  const sortList = getPlanSortList(target);
+  const idx = sortList.findIndex(s => s.key === colKey);
+  if (idx < 0) {
+    sortList.push({ key: colKey, dir: 'asc' });
+  } else if (sortList[idx].dir === 'asc') {
+    sortList[idx].dir = 'desc';
+  } else {
+    sortList.splice(idx, 1);
+  }
+  ctx.renderFn();
+}
+
+// 우클릭 시 값 체크박스 필터 팝오버 제공 (순차 필터 누적)
+function openPlanColValuePopover(ev, colKey, target = 'plan') {
+  ev.preventDefault();
   ev.stopPropagation();
   const pop = document.getElementById('plan-col-popover');
   if (!pop) return;
-  if (pop.classList.contains('on') && activePlanPopCol === colKey && activePlanPopTarget === target) {
-    closePlanColMenu();
-    return;
-  }
   activePlanPopCol = colKey;
   activePlanPopTarget = target;
   const ctx = getColFilterCtx(target);
   const baseList = ctx.baseFn();
+  const fOrder = getPlanFilterOrder(target);
+  const orderIdx = fOrder.indexOf(colKey);
   const peerFiltered = applyPlanColFiltersAndSort(baseList, colKey, target);
   const uniqSet = new Set();
   peerFiltered.forEach(e => uniqSet.add(getPlanColValue(e, colKey)));
   const uniqVals = Array.from(uniqSet).sort((a, b) => String(a).localeCompare(String(b), 'ko', { numeric: true }));
   const curAllowed = state[ctx.filtersKey][colKey] ? new Set(state[ctx.filtersKey][colKey]) : null;
-  const sortObj = state[ctx.sortKey];
-  const isAsc = sortObj.key === colKey && sortObj.dir === 'asc';
-  const isDesc = sortObj.key === colKey && sortObj.dir === 'desc';
+  const sortList = getPlanSortList(target);
+  const sItem = sortList.find(s => s.key === colKey);
+  const isAsc = sItem && sItem.dir === 'asc';
+  const isDesc = sItem && sItem.dir === 'desc';
+  const stepBadge = orderIdx >= 0 ? ` (${orderIdx + 1}차 필터)` : (fOrder.length > 0 ? ` (${fOrder.length + 1}차 순차필터)` : '');
 
   pop.innerHTML = `
-    <div class="pcp-hdr"><span>${PLAN_COL_META[colKey] || colKey}</span><button type="button" class="mclose" style="width:22px;height:22px;font-size:11px" onclick="closePlanColMenu()">✕</button></div>
+    <div class="pcp-hdr"><span>${PLAN_COL_META[colKey] || colKey}<small class="muted">${stepBadge}</small></span><button type="button" class="mclose" style="width:22px;height:22px;font-size:11px" onclick="closePlanColMenu()">✕</button></div>
     <div class="pcp-sort">
       <button type="button" class="${isAsc ? 'on' : ''}" onclick="setPlanColSort('${colKey}','asc')">오름차순 ▲</button>
       <button type="button" class="${isDesc ? 'on' : ''}" onclick="setPlanColSort('${colKey}','desc')">내림차순 ▼</button>
@@ -5814,7 +5869,7 @@ function openPlanColMenu(ev, colKey, target = 'plan') {
       <span onclick="toggleAllPlanPopChecks(false)">전체 해제</span>
     </div>
     <div class="pcp-list" id="pcp-list-box">
-      ${uniqVals.length ? uniqVals.map((v, idx) => {
+      ${uniqVals.length ? uniqVals.map(v => {
         const checked = !curAllowed || curAllowed.has(v);
         const safeV = String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
         return `<label class="pcp-item" data-val="${safeV}"><input type="checkbox" value="${safeV}" ${checked ? 'checked' : ''} onchange="applyPlanPopSelection('${colKey}')"><span>${safeV}</span></label>`;
@@ -5844,10 +5899,14 @@ function closePlanColMenu() {
 
 function setPlanColSort(colKey, dir) {
   const ctx = getColFilterCtx(activePlanPopTarget);
-  if (state[ctx.sortKey].key === colKey && state[ctx.sortKey].dir === dir) {
-    state[ctx.sortKey] = { key: null, dir: 'asc' };
+  const sortList = getPlanSortList(activePlanPopTarget);
+  const idx = sortList.findIndex(s => s.key === colKey);
+  if (idx >= 0 && sortList[idx].dir === dir) {
+    sortList.splice(idx, 1);
+  } else if (idx >= 0) {
+    sortList[idx].dir = dir;
   } else {
-    state[ctx.sortKey] = { key: colKey, dir };
+    sortList.push({ key: colKey, dir });
   }
   ctx.renderFn();
   closePlanColMenu();
@@ -5872,20 +5931,29 @@ function toggleAllPlanPopChecks(checked) {
 
 function applyPlanPopSelection(colKey) {
   const ctx = getColFilterCtx(activePlanPopTarget);
+  const fOrder = getPlanFilterOrder(activePlanPopTarget);
   const cbs = Array.from(document.querySelectorAll('#pcp-list-box input[type="checkbox"]'));
   const checkedVals = cbs.filter(cb => cb.checked).map(cb => cb.value);
   if (checkedVals.length === cbs.length) {
     delete state[ctx.filtersKey][colKey];
+    const p = fOrder.indexOf(colKey);
+    if (p >= 0) fOrder.splice(p, 1);
   } else {
     state[ctx.filtersKey][colKey] = checkedVals;
+    if (!fOrder.includes(colKey)) fOrder.push(colKey);
   }
   ctx.renderFn();
 }
 
 function clearPlanColFilter(colKey) {
   const ctx = getColFilterCtx(activePlanPopTarget);
+  const fOrder = getPlanFilterOrder(activePlanPopTarget);
+  const sortList = getPlanSortList(activePlanPopTarget);
   delete state[ctx.filtersKey][colKey];
-  if (state[ctx.sortKey].key === colKey) state[ctx.sortKey] = { key: null, dir: 'asc' };
+  const p = fOrder.indexOf(colKey);
+  if (p >= 0) fOrder.splice(p, 1);
+  const sIdx = sortList.findIndex(s => s.key === colKey);
+  if (sIdx >= 0) sortList.splice(sIdx, 1);
   ctx.renderFn();
   closePlanColMenu();
 }
@@ -5893,7 +5961,13 @@ function clearPlanColFilter(colKey) {
 function clearAllPlanColFilters(target = 'plan') {
   const ctx = getColFilterCtx(target);
   state[ctx.filtersKey] = {};
-  state[ctx.sortKey] = { key: null, dir: 'asc' };
+  if (target === 'overview') {
+    state.ovFilterOrder = [];
+    state.ovSortList = [];
+  } else {
+    state.planFilterOrder = [];
+    state.planSortList = [];
+  }
   ctx.renderFn();
   closePlanColMenu();
 }
@@ -6888,7 +6962,7 @@ document.addEventListener('keydown', e => {
 // 바깥 클릭 시 직원 상세 드로어(#emp-drawer) 및 컬럼 필터 팝오버(#plan-col-popover) 닫기
 document.addEventListener('click', e => {
   const pop = document.getElementById('plan-col-popover');
-  if (pop && pop.classList.contains('on') && !e.target.closest('#plan-col-popover') && !e.target.closest('th.plan-th')) {
+  if (pop && pop.classList.contains('on') && !e.target.closest('#plan-col-popover') && !e.target.closest('th.plan-th, th.auto-th')) {
     closePlanColMenu();
   }
   const drawer = document.getElementById('emp-drawer');
@@ -6961,6 +7035,379 @@ document.querySelectorAll('.hdr-mbtn[data-prop]').forEach(btn => {
   btn.addEventListener('click', hideProposalTooltip);
 });
 
+
+/* ============================================================================
+   UNIVERSAL DATA TABLE COLUMN FILTER & SEQUENTIAL MULTI-COLUMN FILTER ENGINE
+   (전체 일반 데이터 테이블 th 클릭 시 순차 다중 필터 + 오름/내림차순 정렬 · 기본 역화살표 미표시)
+   ============================================================================ */
+const UniversalTableFilter = (() => {
+  const tableStates = new WeakMap();
+
+  function isEligibleTable(tbl) {
+    if (!tbl || tbl.tagName !== 'TABLE') return false;
+    if (tbl.id === 'plan-tbl' || tbl.id === 'ov-detail-tbl') return false;
+    if (tbl.classList.contains('roster-table')) return false;
+    const thead = tbl.querySelector('thead');
+    const tbody = tbl.querySelector('tbody');
+    if (!thead || !tbody) return false;
+    const headRows = thead.querySelectorAll('tr');
+    if (headRows.length !== 1) return false;
+    return headRows[0].querySelectorAll('th').length > 0;
+  }
+
+  function getCellValue(tr, colIdx) {
+    const td = tr.children[colIdx];
+    if (!td) return '-';
+    const sel = td.querySelector('select');
+    if (sel) {
+      const opt = sel.options[sel.selectedIndex];
+      return (opt ? opt.text : sel.value || '-').trim() || '-';
+    }
+    const inp = td.querySelector('input');
+    if (inp) {
+      if (inp.type === 'checkbox') return inp.checked ? '예(지상)' : '아니오';
+      return (inp.value || '-').trim() || '-';
+    }
+    const txt = (td.innerText || td.textContent || '').replace(/\s+/g, ' ').trim();
+    return txt || '-';
+  }
+
+  function parseNumericVal(s) {
+    if (!s || s === '-') return null;
+    const clean = s.replace(/,/g, '');
+    const m = clean.match(/^[+-]?\d+(?:\.\d+)?$/);
+    if (m) return parseFloat(m[0]);
+    const mUnit = clean.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:명|건|점|개|개월|년)$/);
+    if (mUnit) return parseFloat(mUnit[1]);
+    return null;
+  }
+
+  function getOrInitState(tbl) {
+    let st = tableStates.get(tbl);
+    const tbody = tbl.querySelector('tbody');
+    const currentRows = Array.from(tbody.querySelectorAll('tr')).filter(tr => {
+      if (tr.dataset.utfEmpty === '1') return false;
+      const tds = tr.querySelectorAll('td');
+      if (tds.length === 1 && tds[0].colSpan > 1) return false;
+      return true;
+    });
+    if (!st) {
+      st = {
+        origRows: currentRows,
+        filters: {},       // { colIdx: Set(allowedValues) }
+        filterOrder: [],   // [colIdx, ...]
+        sortList: []       // [{ colIdx, dir: 'asc'|'desc' }, ...] 순차 다중 정렬
+      };
+      tableStates.set(tbl, st);
+    } else if (currentRows.length > 0 && !currentRows.every(r => st.origRows.includes(r))) {
+      st.origRows = currentRows;
+    }
+    return st;
+  }
+
+  function enhanceTable(tbl) {
+    if (!isEligibleTable(tbl)) return;
+    const ths = tbl.querySelectorAll('thead tr th');
+    ths.forEach((th, idx) => {
+      if (th.classList.contains('plan-th')) return;
+      th.classList.add('auto-th');
+      th.dataset.utfCol = String(idx);
+      if (!th.querySelector('.th-ind')) {
+        const span = document.createElement('span');
+        span.className = 'th-ind';
+        th.appendChild(span);
+      }
+    });
+    const st = tableStates.get(tbl);
+    if (st && (st.filterOrder.length > 0 || st.sortList.length > 0)) {
+      getOrInitState(tbl);
+      applyState(tbl);
+    } else {
+      updateIndicators(tbl);
+    }
+  }
+
+  function scanAllTables() {
+    document.querySelectorAll('table').forEach(enhanceTable);
+  }
+
+  function updateIndicators(tbl) {
+    const st = tableStates.get(tbl);
+    const ths = tbl.querySelectorAll('thead tr th');
+    ths.forEach((th, idx) => {
+      const ind = th.querySelector('.th-ind');
+      if (!ind) return;
+      if (!st) {
+        th.classList.remove('has-filter');
+        ind.textContent = '';
+        return;
+      }
+      const orderPos = st.filterOrder.indexOf(idx);
+      const isFiltered = orderPos >= 0;
+      const sortPos = st.sortList.findIndex(s => s.colIdx === idx);
+      const isSorted = sortPos >= 0;
+      th.classList.toggle('has-filter', isFiltered || isSorted);
+      let txt = '';
+      if (isSorted) {
+        const arrow = st.sortList[sortPos].dir === 'asc' ? '▲' : '▼';
+        txt += st.sortList.length > 1 ? `${arrow}${sortPos + 1}` : arrow;
+      }
+      if (isFiltered) {
+        txt += st.filterOrder.length > 1 ? `⏷${orderPos + 1}` : '⏷';
+      }
+      ind.textContent = txt; // 기본 상태는 빈 문자열(역화살표 미표시)
+    });
+
+    const wrap = tbl.closest('.tw');
+    if (wrap) {
+      let bar = wrap.querySelector(':scope > .auto-tbl-bar');
+      const activeCnt = st ? (st.filterOrder.length + st.sortList.length) : 0;
+      if (activeCnt > 0) {
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.className = 'auto-tbl-bar';
+          wrap.insertBefore(bar, tbl);
+        }
+        const fNames = st.filterOrder.map((cIdx, i) => {
+          const th = ths[cIdx];
+          const label = th ? th.childNodes[0].textContent.trim() : `열${cIdx + 1}`;
+          return `필터${i + 1}:${label}`;
+        });
+        const sNames = st.sortList.map((s, i) => {
+          const th = ths[s.colIdx];
+          const label = th ? th.childNodes[0].textContent.trim() : `열${s.colIdx + 1}`;
+          return `${i + 1}차:${label}(${s.dir === 'asc' ? '▲' : '▼'})`;
+        });
+        const summary = [...fNames, ...sNames].join(' → ');
+        bar.innerHTML = `<span>순차 적용 중: ${escHtml(summary)}</span><button type="button" class="btn btn-xs btn-d" data-utf-reset="1">✕ 초기화</button>`;
+        bar.querySelector('[data-utf-reset]').onclick = ev => {
+          ev.stopPropagation();
+          resetTable(tbl);
+        };
+      } else if (bar) {
+        bar.remove();
+      }
+    }
+  }
+
+  function applyState(tbl) {
+    const st = getOrInitState(tbl);
+    const tbody = tbl.querySelector('tbody');
+    if (!tbody) return;
+
+    let rows = st.origRows.filter(tr => {
+      for (const cIdx of st.filterOrder) {
+        const allowed = st.filters[cIdx];
+        if (!allowed) continue;
+        const val = getCellValue(tr, cIdx);
+        if (!allowed.has(val)) return false;
+      }
+      return true;
+    });
+
+    if (st.sortList.length > 0) {
+      rows = rows.slice().sort((a, b) => {
+        for (const sItem of st.sortList) {
+          const cIdx = sItem.colIdx;
+          const dir = sItem.dir === 'desc' ? -1 : 1;
+          const va = getCellValue(a, cIdx);
+          const vb = getCellValue(b, cIdx);
+          const na = parseNumericVal(va);
+          const nb = parseNumericVal(vb);
+          let cmp = 0;
+          if (na !== null && nb !== null) cmp = (na - nb) * dir;
+          else cmp = va.localeCompare(vb, 'ko', { numeric: true }) * dir;
+          if (cmp !== 0) return cmp;
+        }
+        return 0;
+      });
+    }
+
+    tbody.innerHTML = '';
+    if (rows.length) {
+      rows.forEach(tr => tbody.appendChild(tr));
+    } else if (st.origRows.length > 0) {
+      const colCnt = tbl.querySelectorAll('thead tr th').length || 1;
+      const emptyTr = document.createElement('tr');
+      emptyTr.dataset.utfEmpty = '1';
+      emptyTr.innerHTML = `<td colspan="${colCnt}" class="faint" style="text-align:center;padding:18px">선택한 조건에 일치하는 항목이 없습니다.</td>`;
+      tbody.appendChild(emptyTr);
+    }
+    updateIndicators(tbl);
+  }
+
+  function resetTable(tbl) {
+    const st = tableStates.get(tbl);
+    if (!st) return;
+    st.filters = {};
+    st.filterOrder = [];
+    st.sortList = [];
+    applyState(tbl);
+    closePlanColMenu();
+  }
+
+  // 타이틀 좌클릭 시 즉시 순차 정렬 적용 (1클릭 오름차순 ▲ → 2클릭 내림차순 ▼ → 3클릭 해당 열 해제)
+  function cycleColumnSort(ev, th) {
+    ev.stopPropagation();
+    closePlanColMenu();
+    const tbl = th.closest('table');
+    if (!isEligibleTable(tbl)) return;
+    const colIdx = parseInt(th.dataset.utfCol, 10);
+    const st = getOrInitState(tbl);
+    const sIdx = st.sortList.findIndex(s => s.colIdx === colIdx);
+    if (sIdx < 0) {
+      st.sortList.push({ colIdx, dir: 'asc' });
+    } else if (st.sortList[sIdx].dir === 'asc') {
+      st.sortList[sIdx].dir = 'desc';
+    } else {
+      st.sortList.splice(sIdx, 1);
+    }
+    applyState(tbl);
+  }
+
+  // 우클릭 시 값 체크박스 선택 필터 팝오버
+  function openValueMenu(ev, th) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const tbl = th.closest('table');
+    if (!isEligibleTable(tbl)) return;
+    const colIdx = parseInt(th.dataset.utfCol, 10);
+    const pop = document.getElementById('plan-col-popover');
+    if (!pop) return;
+
+    const st = getOrInitState(tbl);
+    const orderIdx = st.filterOrder.indexOf(colIdx);
+    const priorCols = orderIdx >= 0 ? st.filterOrder.slice(0, orderIdx) : st.filterOrder.slice();
+    const candidateRows = st.origRows.filter(tr => {
+      for (const cIdx of priorCols) {
+        const allowed = st.filters[cIdx];
+        if (allowed && !allowed.has(getCellValue(tr, cIdx))) return false;
+      }
+      return true;
+    });
+
+    const uniqSet = new Set();
+    candidateRows.forEach(tr => uniqSet.add(getCellValue(tr, colIdx)));
+    const uniqVals = Array.from(uniqSet).sort((a, b) => {
+      const na = parseNumericVal(a), nb = parseNumericVal(b);
+      if (na !== null && nb !== null) return na - nb;
+      return String(a).localeCompare(String(b), 'ko', { numeric: true });
+    });
+
+    const curAllowed = st.filters[colIdx] || null;
+    const sItem = st.sortList.find(s => s.colIdx === colIdx);
+    const isAsc = sItem && sItem.dir === 'asc';
+    const isDesc = sItem && sItem.dir === 'desc';
+    const colTitle = (th.childNodes[0]?.textContent || `열 ${colIdx + 1}`).trim();
+    const stepBadge = orderIdx >= 0 ? ` (${orderIdx + 1}차 필터)` : (st.filterOrder.length > 0 ? ` (${st.filterOrder.length + 1}차 순차필터)` : '');
+
+    pop.innerHTML = `
+      <div class="pcp-hdr"><span>${escHtml(colTitle)}<small class="muted">${escHtml(stepBadge)}</small></span><button type="button" class="mclose" style="width:22px;height:22px;font-size:11px" onclick="closePlanColMenu()">✕</button></div>
+      <div class="pcp-sort">
+        <button type="button" id="utf-sort-asc" class="${isAsc ? 'on' : ''}">오름차순 ▲</button>
+        <button type="button" id="utf-sort-desc" class="${isDesc ? 'on' : ''}">내림차순 ▼</button>
+      </div>
+      <input type="text" class="pcp-srch" placeholder="항목 검색..." oninput="filterPlanPopList(this.value)">
+      <div class="pcp-acts">
+        <span id="utf-chk-all">전체 선택</span>
+        <span id="utf-unchk-all">전체 해제</span>
+      </div>
+      <div class="pcp-list" id="pcp-list-box">
+        ${uniqVals.length ? uniqVals.map(v => {
+          const checked = !curAllowed || curAllowed.has(v);
+          const safeV = escHtml(v);
+          return `<label class="pcp-item" data-val="${safeV}"><input type="checkbox" value="${safeV}" ${checked ? 'checked' : ''}><span>${safeV}</span></label>`;
+        }).join('') : '<div class="faint" style="padding:8px;text-align:center">표시할 항목 없음</div>'}
+      </div>
+      <div class="pcp-foot">
+        <button type="button" class="btn btn-xs" id="utf-clear-col">이 열 초기화</button>
+        <button type="button" class="btn btn-xs btn-p" onclick="closePlanColMenu()">닫기</button>
+      </div>`;
+
+    const syncChecks = () => {
+      const cbs = Array.from(pop.querySelectorAll('#pcp-list-box input[type="checkbox"]'));
+      const checkedVals = cbs.filter(cb => cb.checked).map(cb => cb.value);
+      if (checkedVals.length === cbs.length) {
+        delete st.filters[colIdx];
+        st.filterOrder = st.filterOrder.filter(x => x !== colIdx);
+      } else {
+        st.filters[colIdx] = new Set(checkedVals);
+        if (!st.filterOrder.includes(colIdx)) st.filterOrder.push(colIdx);
+      }
+      applyState(tbl);
+    };
+
+    pop.querySelectorAll('#pcp-list-box input[type="checkbox"]').forEach(cb => cb.addEventListener('change', syncChecks));
+    pop.querySelector('#utf-chk-all')?.addEventListener('click', () => {
+      pop.querySelectorAll('#pcp-list-box .pcp-item').forEach(el => {
+        if (el.style.display !== 'none') { const cb = el.querySelector('input[type="checkbox"]'); if (cb) cb.checked = true; }
+      });
+      syncChecks();
+    });
+    pop.querySelector('#utf-unchk-all')?.addEventListener('click', () => {
+      pop.querySelectorAll('#pcp-list-box .pcp-item').forEach(el => {
+        if (el.style.display !== 'none') { const cb = el.querySelector('input[type="checkbox"]'); if (cb) cb.checked = false; }
+      });
+      syncChecks();
+    });
+    pop.querySelector('#utf-sort-asc')?.addEventListener('click', () => {
+      const idx = st.sortList.findIndex(s => s.colIdx === colIdx);
+      if (idx >= 0 && st.sortList[idx].dir === 'asc') st.sortList.splice(idx, 1);
+      else if (idx >= 0) st.sortList[idx].dir = 'asc';
+      else st.sortList.push({ colIdx, dir: 'asc' });
+      applyState(tbl); closePlanColMenu();
+    });
+    pop.querySelector('#utf-sort-desc')?.addEventListener('click', () => {
+      const idx = st.sortList.findIndex(s => s.colIdx === colIdx);
+      if (idx >= 0 && st.sortList[idx].dir === 'desc') st.sortList.splice(idx, 1);
+      else if (idx >= 0) st.sortList[idx].dir = 'desc';
+      else st.sortList.push({ colIdx, dir: 'desc' });
+      applyState(tbl); closePlanColMenu();
+    });
+    pop.querySelector('#utf-clear-col')?.addEventListener('click', () => {
+      delete st.filters[colIdx];
+      st.filterOrder = st.filterOrder.filter(x => x !== colIdx);
+      st.sortList = st.sortList.filter(s => s.colIdx !== colIdx);
+      applyState(tbl); closePlanColMenu();
+    });
+
+    pop.classList.add('on');
+    const rect = th.getBoundingClientRect();
+    const pw = pop.offsetWidth || 248, ph = pop.offsetHeight || 300;
+    let left = Math.min(rect.left, window.innerWidth - pw - 10);
+    left = Math.max(10, left);
+    let top = rect.bottom + 4;
+    if (top + ph > window.innerHeight - 10) top = Math.max(10, rect.top - ph - 4);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  document.addEventListener('click', ev => {
+    const th = ev.target.closest('th.auto-th');
+    if (th) cycleColumnSort(ev, th);
+  });
+
+  document.addEventListener('contextmenu', ev => {
+    const planTh = ev.target.closest('th.plan-th');
+    if (planTh) {
+      const target = planTh.closest('#ov-detail-tbl') ? 'overview' : 'plan';
+      openPlanColValuePopover(ev, planTh.dataset.col, target);
+      return;
+    }
+    const autoTh = ev.target.closest('th.auto-th');
+    if (autoTh) openValueMenu(ev, autoTh);
+  });
+
+  let obsTimer = null;
+  const observer = new MutationObserver(() => {
+    clearTimeout(obsTimer);
+    obsTimer = setTimeout(scanAllTables, 20);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  return { scanAllTables, resetTable };
+})();
+
 // INIT
 setTheme(localStorage.getItem('l2hr-theme') || 'system');
 applyWeightsToSliderUI(state.weights);
@@ -6968,6 +7415,7 @@ syncThresholdUI();
 syncScoreWeightsUI();
 updateDateLabels();
 renderAll();
+UniversalTableFilter.scanAllTables();
 </script>
 </body>
 </html>
