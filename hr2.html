@@ -1341,12 +1341,13 @@ table.roster-table td.diff-zero { color: var(--ok); }
         </div>
       </div>
       <div class="card">
-        <div class="ctitle">전보예외 / 제외자 목록 <span class="sub">휴직·인턴·전출·수동제외 · 원클릭으로 전보대상자 전환 가능</span></div>
+        <div class="ctitle">전보예외 / 제외자 목록 <span class="sub">휴직·인턴·전출·수동제외 · 행 클릭 시 상세정보 · 원클릭으로 전보대상자 전환 가능</span></div>
         <div class="fbar">
           <input class="srch" id="excl-q" placeholder="사번 · 성명 · 사유 검색" oninput="renderSpecial()">
           <select class="sel" id="excl-reason" onchange="renderSpecial()">
-            <option value="all">전체 사유</option><option value="전출">전출 예정</option><option value="휴직">휴직/유고</option><option value="인턴">인턴/직위없음</option><option value="수동">수동 제외</option><option value="공로연수">공로연수(67년생)</option>
+            <option value="all">전체 사유</option><option value="전출">전출 예정</option><option value="휴직">휴직/유고</option><option value="인턴">인턴/직위없음</option><option value="수동">수동 제외</option><option value="공로연수">공로연수(67년생)</option><option value="발령제외">발령제외(68년생·유지)</option><option value="추가정원">추가정원 지정</option>
           </select>
+          <span class="faint" style="font-size:11.5px;margin-left:auto">성명 호버: 요약 툴팁 · 행 클릭: 직원 상세 드로어</span>
         </div>
         <div class="tw" style="max-height:50vh">
           <table><thead><tr><th>사번</th><th>성명</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>소속</th><th>상태</th><th>연속기간</th><th>제외 사유</th><th>상호 전환</th></tr></thead><tbody id="sp-excl-tb"></tbody></table>
@@ -5091,7 +5092,7 @@ function renderAll() {
   renderGlobalKPIs();
   const activePage = PAGES.find(p => document.getElementById('pg-' + p)?.classList.contains('on')) || 'overview';
   renderPage(activePage);
-  if (state.selectedEmpId && state.employees.some(e => e.id === state.selectedEmpId)) {
+  if (state.selectedEmpId && (state.employees.some(e => e.id === state.selectedEmpId) || state.excluded.some(e => e.id === state.selectedEmpId))) {
     openEmpDrawer(state.selectedEmpId, false);
   }
 }
@@ -5419,14 +5420,14 @@ function renderInter() {
   if (cntEl) cntEl.textContent = `${list.length}명`;
 
   document.getElementById('inter-tb').innerHTML = list.length ? list.map(e => `
-    <tr class="${!e.isIncoming && (e.mgmtMonths||0)>=24?'rd':'rw'}">
+    <tr class="${!e.isIncoming && (e.mgmtMonths||0)>=24?'rd':'rw'}" style="cursor:pointer" onclick="hideChipTooltip();openEmpDrawer('${escJsStr(e.id)}')">
       <td onclick="event.stopPropagation()">
         <button class="btn btn-xs ${e.excludeOut?'btn-d':''}" onclick="toggleEmpFlag('${escJsStr(e.id)}','excludeOut')">${e.excludeOut?'전출제외됨':'전출제외'}</button>
         <button class="btn btn-xs ${e.excludeInter?'btn-w':''}" onclick="toggleEmpFlag('${escJsStr(e.id)}','excludeInter')">${e.excludeInter?'관리역제외됨':'관리역제외'}</button>
         <button class="btn btn-xs ${e.manualLocked?'btn-p':''}" onclick="toggleEmpFlag('${escJsStr(e.id)}','manualLocked')">${e.manualLocked?'🔒고정':'고정'}</button>
       </td>
       <td class="mono">${escHtml(e.id)}</td>
-      <td style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')"><strong>${escHtml(e.name)}</strong></td>
+      <td><strong>${escHtml(e.name)}</strong></td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
       <td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origStation||'전입')}</td>
       <td><strong>${escHtml(e.curStation||'미배치')}</strong> (${escHtml(e.curShift||'-')})</td>
@@ -5604,7 +5605,7 @@ function renderDetailTableRows(tbody, list, emptyMsg) {
       ? `<button class="btn btn-xs btn-p" onclick="moveToEligible('${escJsStr(e.id)}')">대상전환</button>`
       : `<button class="btn btn-xs ${e.manualLocked?'btn-p':''}" onclick="toggleEmpFlag('${escJsStr(e.id)}','manualLocked')">${e.manualLocked?'🔒고정':'고정'}</button>
         <button class="btn btn-xs btn-w" onclick="moveToExcluded('${escJsStr(e.id)}')">제외</button>`;
-    const rowClick = isExcl ? '' : ` style="cursor:pointer" onclick="hideChipTooltip();openEmpDrawer('${escJsStr(e.id)}')"`;
+    const rowClick = ` style="cursor:pointer" onclick="hideChipTooltip();openEmpDrawer('${escJsStr(e.id)}')"`;
 
     return `<tr${rowClick}>
       <td onclick="event.stopPropagation()">
@@ -6182,13 +6183,13 @@ function renderEmp() {
   } else if (view === 'eligible') {
     const list = eligibleList;
     body.innerHTML = `<div class="tw"><table><thead><tr><th>사번</th><th>성명</th><th>생년</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>기존역(조)</th><th>배치역(조)</th><th>관리역기간</th><th>연속기간</th><th>신호기</th><th>전환</th></tr></thead><tbody>` +
-      (list.length ? list.map(e => `<tr>
-        <td class="mono">${escHtml(e.id)}</td><td style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')"><strong>${escHtml(e.name)}</strong></td>
+      (list.length ? list.map(e => `<tr style="cursor:pointer" onclick="hideChipTooltip();openEmpDrawer('${escJsStr(e.id)}')">
+        <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td>
         <td class="mono num">${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
         <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
         <td>${escHtml(e.origStation||'전입')}(${escHtml(e.origShift||'-')})</td><td><strong>${escHtml(e.curStation||'미배치')}</strong>(${escHtml(e.curShift||'-')})</td>
         <td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td><td>${e.signal?'적합':'-'}</td>
-        <td><button class="btn btn-w btn-xs" onclick="moveToExcluded('${escJsStr(e.id)}')">예외자로 전환 →</button></td>
+        <td onclick="event.stopPropagation()"><button class="btn btn-w btn-xs" onclick="moveToExcluded('${escJsStr(e.id)}')">예외자로 전환 →</button></td>
       </tr>`).join('') : '<tr><td colspan="13" class="faint" style="text-align:center;padding:20px">전보대상자가 없습니다.</td></tr>') + `</tbody></table></div>`;
   } else {
     const list = tableList;
@@ -6252,7 +6253,7 @@ function bindChipEvents(root) {
   root.querySelectorAll('.emp-chip').forEach(el => {
     el.addEventListener('click', () => {
       hideChipTooltip();
-      if (state.employees.some(e => e.id === el.dataset.empId)) openEmpDrawer(el.dataset.empId);
+      if (state.employees.some(e => e.id === el.dataset.empId) || state.excluded.some(e => e.id === el.dataset.empId)) openEmpDrawer(el.dataset.empId);
     });
     if (el.getAttribute('draggable') !== 'false') {
       el.addEventListener('dragstart', ev => { hideChipTooltip(); ev.dataTransfer.setData('text/plain', el.dataset.empId); });
@@ -6276,27 +6277,50 @@ function bindChipEvents(root) {
 function renderSpecial() {
   const rets = [...state.excluded.filter(e => e.isRetiringTraining), ...state.employees.filter(e => e.isRetiringTraining)];
   document.getElementById('sp-ret-list').innerHTML = rets.length
-    ? rets.map(e => `<div class="mgsr"><span><strong>${escHtml(e.name)}</strong> (${e.birthYear||'-'}년생 · ${escHtml(e.rank)} · ${escHtml(e.origStation||e.rawTeam||'-')})</span><span class="t t-67">${e.eligibility==='excluded'?'전보예외 분류':'대상 전환됨'}</span></div>`).join('')
+    ? rets.map(e => `<div class="mgsr" style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')"><span><strong>${escHtml(e.name)}</strong> (${e.birthYear||'-'}년생 · ${escHtml(e.rank)} · ${escHtml(e.origStation||e.rawTeam||'-')})</span><span class="t t-67">${e.eligibility==='excluded'?'전보예외 분류':'대상 전환됨'}</span></div>`).join('')
     : '<div class="faint" style="padding:10px">공로연수 예정자가 없습니다.</div>';
 
   const noFem = state.stations.filter(st => st.bedF === 0);
   document.getElementById('sp-nofem-list').innerHTML = noFem.map(st =>
-    `<div class="mgsr"><span><strong>${st.id}역</strong> (${st.mgmt})</span><span class="t t-d">여침실 0 · 남침실 ${st.bedM}</span></div>`
+    `<div class="mgsr" style="cursor:pointer" onclick="openStationModal('${escJsStr(st.id)}')"><span><strong>${st.id}역</strong> (${st.mgmt})</span><span class="t t-d">여침실 0 · 남침실 ${st.bedM}</span></div>`
   ).join('');
 
   const q = (document.getElementById('excl-q').value || '').toLowerCase();
   const rf = document.getElementById('excl-reason').value;
-  const list = state.excluded.filter(e => {
-    if (rf !== 'all' && !(e.reason || '').includes(rf)) return false;
-    if (q && !`${e.id} ${e.name} ${e.reason||''} ${e.rawTeam||''}`.toLowerCase().includes(q)) return false;
+  const activeSpecial = state.employees.filter(e => e.isTransferExemptAge || e.isExtraQuota);
+  const pool = (rf === '발령제외' || rf === '추가정원')
+    ? activeSpecial
+    : (rf === 'all' ? [...state.excluded, ...activeSpecial] : state.excluded);
+  const list = pool.filter(e => {
+    if (rf !== 'all') {
+      if (rf === '발령제외' && !e.isTransferExemptAge) return false;
+      else if (rf === '추가정원' && !e.isExtraQuota) return false;
+      else if (rf !== '발령제외' && rf !== '추가정원' && !(e.reason || '').includes(rf)) return false;
+    }
+    if (q && !`${e.id} ${e.name} ${e.reason||''} ${e.rawTeam||''} ${e.curStation||''}`.toLowerCase().includes(q)) return false;
     return true;
   });
-  document.getElementById('sp-excl-tb').innerHTML = list.length ? list.map(e => `<tr>
-    <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${escHtml(e.gender)}</td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
-    <td>${escHtml(e.rawTeam||'-')}</td><td>${escHtml(e.workStatus||'-')}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td>
-    <td><span class="t t-w">${escHtml(e.reason)}</span></td>
-    <td><button class="btn btn-p btn-xs" onclick="moveToEligible('${escJsStr(e.id)}')">← 전보대상자로 전환</button></td>
-  </tr>`).join('') : '<tr><td colspan="11" class="faint" style="text-align:center;padding:18px">제외/예외자가 없습니다.</td></tr>';
+  const tbody = document.getElementById('sp-excl-tb');
+  tbody.innerHTML = list.length ? list.map(e => {
+    const isInActive = state.employees.some(x => x.id === e.id);
+    const actCell = isInActive
+      ? `<button class="btn btn-w btn-xs" onclick="moveToExcluded('${escJsStr(e.id)}')">예외자로 전환 →</button>`
+      : `<button class="btn btn-p btn-xs" onclick="moveToEligible('${escJsStr(e.id)}')">← 전보대상자로 전환</button>`;
+    const badgeCls = isInActive ? 't-mgmt' : 't-w';
+    return `<tr style="cursor:pointer" onclick="hideChipTooltip();openEmpDrawer('${escJsStr(e.id)}')">
+      <td class="mono">${escHtml(e.id)}</td>
+      <td class="plan-name-cell" data-emp-id="${escHtml(e.id)}"><strong style="color:${e.gender==='여'?'var(--female)':'var(--male)'}">${escHtml(e.name)}</strong></td>
+      <td>${escHtml(e.gender)}</td><td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td>
+      <td>${escHtml(e.curStation || e.rawTeam || '-')}</td><td>${escHtml(e.workStatus||'-')}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td>
+      <td><span class="t ${badgeCls}">${escHtml(e.reason)}</span></td>
+      <td onclick="event.stopPropagation()">${actCell}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="11" class="faint" style="text-align:center;padding:18px">제외/예외자가 없습니다.</td></tr>';
+  tbody.querySelectorAll('.plan-name-cell').forEach(el => {
+    el.addEventListener('mouseenter', ev => showChipTooltip(ev, el.dataset.empId));
+    el.addEventListener('mousemove', moveChipTooltip);
+    el.addEventListener('mouseleave', hideChipTooltip);
+  });
 }
 
 function moveToExcluded(empId) {
@@ -6356,8 +6380,14 @@ function closeCmpModal() { document.getElementById('cmp-modal').classList.remove
 
 // RIGHT DRAWER & MANUAL MOVE
 function openEmpDrawer(empId, focus = true) {
-  const emp = state.employees.find(e => e.id === empId); if (!emp) return;
-  state.selectedEmpId = empId;
+  let emp = state.employees.find(e => e.id === empId || isSameEmpId(e.id, empId));
+  let isExclEmp = false;
+  if (!emp) {
+    emp = state.excluded.find(e => e.id === empId || isSameEmpId(e.id, empId));
+    isExclEmp = Boolean(emp);
+  }
+  if (!emp) return;
+  state.selectedEmpId = emp.id;
   const st = getStation(emp.curStation);
   const birthTxt = (emp.isIncoming || !emp.birthYear) ? '-' : `${emp.birthYear}년생`;
   const isNewMgmtTransfer = !emp.isIncoming && state.mode === 'after' && st && emp.origMgmt && st.mgmt !== emp.origMgmt;
@@ -6375,22 +6405,19 @@ function openEmpDrawer(empId, focus = true) {
   const origDurSuffix = origDurMonths != null ? ` · ${fmtMonthsShort(origDurMonths)}` : '';
   const origStationTxt = emp.origStation
     ? `${escHtml(emp.origStation)} (${escHtml(emp.origShift||'-')} · ${escHtml(emp.origGrade)}급지${origDurSuffix})`
-    : `타호선전입 (${escHtml(emp.origShift||'-')} · ${escHtml(emp.origGrade)}급지)`;
+    : (emp.isIncoming ? `타호선전입 (${escHtml(emp.origShift||'-')} · ${escHtml(emp.origGrade)}급지)` : `${escHtml(emp.rawTeam||'-')}`);
   const safeIdJs = escJsStr(emp.id);
-  document.getElementById('drawer-title').textContent = `${emp.name} (${emp.rank} · ${emp.position})`;
-  document.getElementById('drawer-body').innerHTML = `
-    <div class="igrid">
-      <div class="ilabel">사번 / 생년</div><div class="ival mono">${escHtml(emp.id)} / ${birthTxt}</div>
-      <div class="ilabel">성별 / 직위</div><div class="ival">${escHtml(emp.gender)} / ${fmtRankTableHtml(emp)} · ${escHtml(emp.position)}</div>
-      <div class="ilabel">전근무역</div><div class="ival">${escHtml(fmtHistoryWithGrades(emp.line2History, 0, ' - ', true) || '-')}</div>
-      <div class="ilabel">기존 근무지</div><div class="ival">${origStationTxt}</div>
-      <div class="ilabel">현재 배치역</div><div class="ival"><strong>${escHtml(emp.curStation||'미배치')}</strong> (${escHtml(emp.curShift||'-')} · ${escHtml(st?.grade||'-')}급지)</div>
-      <div class="ilabel">관리역/2호선</div><div class="ival">${tenureTxt}</div>
-      <div class="ilabel">신호기/지상역</div><div class="ival">${emp.signal?'적합':'미보유'} / ${emp.hadGroundHistory?'지상역이력있음':'없음'}</div>
-      <div class="ilabel">거주지(거리)</div><div class="ival">${escHtml(emp.address||'-')} (${st ? getProximityScore(emp, st)+'점' : '-'})</div>
-      <div class="ilabel">매칭 근거</div><div class="ival">${escHtml(emp.matchNote || emp.reason || '-')}</div>
-    </div>
-    <div class="ibox">
+  const jiklPrefix = (emp.jikl && emp.jikl !== '운영') ? `${emp.jikl} · ` : '';
+  document.getElementById('drawer-title').textContent = `${emp.name} (${jiklPrefix}${emp.rank} · ${emp.position})`;
+  const actionBoxHtml = isExclEmp
+    ? `<div class="ibox">
+      <strong>전보예외 / 제외자 상태 관리</strong>
+      <div class="muted" style="font-size:12px;margin-top:4px">현재 <b>전보예외·제외자</b>로 분류되어 자동 매칭에서 제외됩니다.</div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <button class="btn btn-p btn-sm" style="flex:1" onclick="moveToEligible('${safeIdJs}');openEmpDrawer('${safeIdJs}',false)">← 전보대상자로 전환</button>
+      </div>
+    </div>`
+    : `<div class="ibox">
       <strong>수동 역·조 이동 (하드 제약 실시간 검증)</strong>
       <div style="display:flex;gap:6px;margin-top:8px">
         <select class="sel" id="dr-st" style="flex:1">${state.stations.map(s=>`<option value="${escHtml(s.id)}" ${s.id===emp.curStation?'selected':''}>${escHtml(s.id)} (${escHtml(s.grade)}·남${s.bedM}/여${s.bedF}${s.ground?'·지상':''})</option>`).join('')}</select>
@@ -6406,6 +6433,19 @@ function openEmpDrawer(empId, focus = true) {
         <button class="btn btn-sm ${emp.isExtraQuota?'btn-purple':''}" onclick="toggleExtraQuota('${safeIdJs}')">${emp.isExtraQuota?'추가정원 해제':'★ 추가정원 지정'}</button>
       </div>
     </div>`;
+  document.getElementById('drawer-body').innerHTML = `
+    <div class="igrid">
+      <div class="ilabel">사번 / 생년</div><div class="ival mono">${escHtml(emp.id)} / ${birthTxt}</div>
+      <div class="ilabel">성별 / 직렬·직위</div><div class="ival">${escHtml(emp.gender)} / ${escHtml(emp.jikl || '운영')} · ${fmtRankTableHtml(emp)} · ${escHtml(emp.position)}</div>
+      <div class="ilabel">전근무역</div><div class="ival">${escHtml(fmtHistoryWithGrades(emp.line2History, 0, ' - ', true) || '-')}</div>
+      <div class="ilabel">기존 근무지</div><div class="ival">${origStationTxt}</div>
+      <div class="ilabel">현재 배치역</div><div class="ival"><strong>${isExclEmp ? '전보예외(미배치)' : escHtml(emp.curStation||'미배치')}</strong> (${isExclEmp ? '-' : `${escHtml(emp.curShift||'-')} · ${escHtml(st?.grade||'-')}급지`})</div>
+      <div class="ilabel">관리역/2호선</div><div class="ival">${tenureTxt}</div>
+      <div class="ilabel">신호기/지상역</div><div class="ival">${emp.signal?'적합':'미보유'} / ${emp.hadGroundHistory?'지상역이력있음':'없음'}</div>
+      <div class="ilabel">거주지(거리)</div><div class="ival">${escHtml(emp.address||'-')} (${st && !isExclEmp ? getProximityScore(emp, st)+'점' : '-'})</div>
+      <div class="ilabel">매칭 근거</div><div class="ival">${escHtml(emp.matchNote || emp.reason || '-')}</div>
+    </div>
+    ${actionBoxHtml}`;
   document.getElementById('emp-drawer').classList.add('open');
 }
 function closeDrawer() { document.getElementById('emp-drawer').classList.remove('open'); state.selectedEmpId = null; }
@@ -6505,6 +6545,10 @@ function renderSpotlight(q) {
   state.employees.forEach(e => {
     if (kw && (`${e.name} ${e.id} ${e.origStation||''} ${e.curStation||''}`).toLowerCase().includes(kw))
       res.push({ type:'직원', title: `${e.name} (${e.rank}·${e.position})`, sub: `${e.id} · ${getDispStation(e)||'미배치'}`, fn: () => { closeSpotlight(); openEmpDrawer(e.id); } });
+  });
+  state.excluded.forEach(e => {
+    if (kw && (`${e.name} ${e.id} ${e.origStation||''} ${e.rawTeam||''} ${e.reason||''}`).toLowerCase().includes(kw))
+      res.push({ type:'예외직원', title: `${e.name} (${e.rank}·${e.position})`, sub: `${e.id} · ${e.reason||'전보예외'}`, fn: () => { closeSpotlight(); openEmpDrawer(e.id); } });
   });
   const listEl = document.getElementById('spot-list');
   listEl.innerHTML = res.slice(0, 20).map((it, i) => `
