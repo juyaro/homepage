@@ -434,7 +434,7 @@
       place-items: center;
       width: 52px;
       height: 52px;
-      border-radius: 12px; /* ≈ iOS squircle ratio 0.2237 */
+      border-radius: 12px;
       background: linear-gradient(180deg, var(--g1), var(--g2));
       box-shadow:
         inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
@@ -534,12 +534,13 @@
     .card-actions .icon-btn { width: 32px; height: 32px; }
     .card-actions .icon-btn svg { width: 17px; height: 17px; }
 
-    .copy-btn { opacity: 0; }
-    .fav-btn { opacity: 0.0; }
-    .card:hover .copy-btn,
+    .download-btn { opacity: 0; }
+    .fav-btn { opacity: 0; }
+    .card:hover .download-btn,
     .card:hover .fav-btn,
-    .card:focus-within .copy-btn,
+    .card:focus-within .download-btn,
     .card:focus-within .fav-btn { opacity: 1; }
+    .download-btn:hover { color: var(--accent); }
     .fav-btn[aria-pressed="true"] { opacity: 1; color: var(--star); }
     .fav-btn[aria-pressed="true"]:hover { color: var(--star); }
     .fav-btn .star-fill { opacity: 0; transition: opacity 160ms var(--ease); }
@@ -553,7 +554,7 @@
 
     /* 터치 기기: hover가 없으므로 항상 노출 */
     @media (hover: none) {
-      .copy-btn { display: none; }
+      .download-btn { opacity: 0.7; }
       .fav-btn { opacity: 0.55; }
       .card-arrow { opacity: 0.6; transform: none; }
     }
@@ -911,7 +912,7 @@
       <li><span>카드 간 이동</span><span class="shortcut-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span></li>
       <li><span>업무 열기</span><span class="shortcut-keys"><kbd>Enter</kbd></span></li>
       <li><span>즐겨찾기 추가 / 해제</span><span class="shortcut-keys"><kbd>F</kbd></span></li>
-      <li><span>링크 복사</span><span class="shortcut-keys"><kbd>C</kbd></span></li>
+      <li><span>실행파일 다운로드</span><span class="shortcut-keys"><kbd>D</kbd></span></li>
       <li><span>닫기</span><span class="shortcut-keys"><kbd>Esc</kbd></span></li>
       <li><span>단축키 보기</span><span class="shortcut-keys"><kbd>?</kbd></span></li>
     </ul>
@@ -938,23 +939,24 @@
       { id: 'ops', title: '운영 · 도구' }
     ];
 
+    /* exe: true 인 항목만 우측 상단에 실행파일(.exe) 다운로드 아이콘 표시 */
     var APPS = [
       { id: 'hr', group: 'admin', title: '인사', desc: '인사기록, 인사발령, 인사배치, 신호기 자격 등 조회',
-        url: 'https://homepage-juyaro.vercel.app/hr.html', icon: 'person', g: ['#6b9bff', '#2f5bea'], keywords: '인사기록 발령 배치 신호기 자격 전보 hr' },
+        url: 'https://homepage-juyaro.vercel.app/hr.html', exe: true, icon: 'person', g: ['#6b9bff', '#2f5bea'], keywords: '인사기록 발령 배치 신호기 자격 전보 hr' },
       { id: 'pa', group: 'admin', title: '행정', desc: '행정 관련 업무 및 결과 확인',
-        url: 'https://homepage-juyaro.vercel.app/pa.html', icon: 'doc', g: ['#8d8aff', '#4b47e0'], keywords: '평정 근무성적 평가 결과 pa' },
+        url: 'https://homepage-juyaro.vercel.app/pa.html', exe: true, icon: 'doc', g: ['#8d8aff', '#4b47e0'], keywords: '평정 근무성적 평가 결과 pa' },
       { id: 'employee', group: 'admin', title: '직원현황', desc: '부서별 인원 및 신호기 자격 현황',
-        url: 'https://homepage-juyaro.vercel.app/employee.html', icon: 'people', g: ['#5fdcc5', '#14a38a'], keywords: '직원 명부 인원 부서 신호기 자격' },
+        url: 'https://homepage-juyaro.vercel.app/employee.html', exe: false, icon: 'people', g: ['#5fdcc5', '#14a38a'], keywords: '직원 명부 인원 부서 신호기 자격' },
       { id: 'support', group: 'admin', title: '지원근무 현황', desc: '역별 지원근무 현황 및 분석',
-        url: 'https://homepage-juyaro.vercel.app/support.html', icon: 'calendar', g: ['#5ee08a', '#1fa347'], keywords: '지원근무 근무 역별 분석 support' },
+        url: 'https://homepage-juyaro.vercel.app/support.html', exe: true, icon: 'calendar', g: ['#5ee08a', '#1fa347'], keywords: '지원근무 근무 역별 분석 support' },
       { id: 'card', group: 'ops', title: '법인카드 청구내역 정리', desc: '거래내역 → 요약 → 검증',
-        url: 'https://homepage-juyaro.vercel.app/card.html', icon: 'card', g: ['#ffbe4d', '#ff8a00'], keywords: '법인카드 카드 청구 거래내역 회계 정산' },
+        url: 'https://homepage-juyaro.vercel.app/card.html', exe: false, icon: 'card', g: ['#ffbe4d', '#ff8a00'], keywords: '법인카드 카드 청구 거래내역 회계 정산' },
       { id: 'pdf', group: 'ops', title: 'PDF Pro', desc: '로컬 브라우저 & 다중 폴더 지원',
-        url: 'https://homepage-juyaro.vercel.app/pdf.html', icon: 'pdf', g: ['#ff7a72', '#e5322d'], keywords: 'pdf 피디에프 문서 병합 폴더' },
+        url: 'https://homepage-juyaro.vercel.app/pdf.html', exe: true, icon: 'pdf', g: ['#ff7a72', '#e5322d'], keywords: 'pdf 피디에프 문서 병합 폴더' },
       { id: 'cctv', group: 'ops', title: 'CCTV', desc: 'CCTV 영상 편집 및 배부용 제작',
-        url: 'https://homepage-juyaro.vercel.app/cctv.html', icon: 'video', g: ['#cf96ff', '#9b4de0'], keywords: 'cctv 씨씨티비 영상 편집 배부 동영상' },
+        url: 'https://homepage-juyaro.vercel.app/cctv.html', exe: true, icon: 'video', g: ['#cf96ff', '#9b4de0'], keywords: 'cctv 씨씨티비 영상 편집 배부 동영상' },
       { id: 'water', group: 'ops', title: '상하수도', desc: '상하수도 관련 업무 및 통계',
-        url: 'https://homepage-juyaro.vercel.app/water.html', icon: 'drop', g: ['#5ccfff', '#1a86e0'], keywords: '수도 상수도 하수도 요금 통계 water' }
+        url: 'https://homepage-juyaro.vercel.app/water.html', exe: true, icon: 'drop', g: ['#5ccfff', '#1a86e0'], keywords: '수도 상수도 하수도 요금 통계 water' }
     ];
 
     /* ───────── 저장소 (실패해도 동작하도록) ───────── */
@@ -995,8 +997,8 @@
       if (persist) {
         store.raw('theme_mode', mode);
       }
-      store.raw('theme_pref', theme); // 하위 페이지 호환
-      segButtons.forEach(function (b, i) {
+      store.raw('theme_pref', theme);
+      segButtons.forEach(function (b) {
         var on = b.dataset.mode === mode;
         b.setAttribute('aria-checked', on ? 'true' : 'false');
         b.tabIndex = on ? 0 : -1;
@@ -1064,6 +1066,7 @@
       var fav = favs.indexOf(a.id) !== -1;
       var last = usage[a.id] && usage[a.id].last;
       var rel = last ? relTime(last) : null;
+      var exeUrl = a.url.replace(/\.html$/i, '.exe');
       return '' +
         '<li class="card" data-id="' + a.id + '" style="--i:' + i + '">' +
           '<span class="app-icon" style="--g1:' + a.g[0] + ';--g2:' + a.g[1] + '" aria-hidden="true">' + SVG_OPEN + ICONS[a.icon] + '</svg></span>' +
@@ -1077,10 +1080,11 @@
             (rel ? '<p class="card-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>' + rel + ' 열람</p>' : '') +
           '</div>' +
           '<div class="card-actions">' +
-            '<button type="button" class="icon-btn copy-btn" data-action="copy" data-id="' + a.id + '" aria-label="' + esc(a.title) + ' 링크 복사" title="링크 복사 (C)">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>' +
-            '</button>' +
-            '<button type="button" class="icon-btn fav-btn" data-action="fav" data-id="' + a.id + '" aria-pressed="' + fav + '" aria-label="' + esc(a.title) + ' 즐겨찾기' + '" title="' + (fav ? '즐겨찾기 해제' : '즐겨찾기 추가') + ' (F)">' +
+            (a.exe ?
+              '<a class="icon-btn download-btn" href="' + exeUrl + '" download data-action="download" data-id="' + a.id + '" aria-label="' + esc(a.title) + ' 실행파일 다운로드" title="실행파일 다운로드 (D)">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>' +
+              '</a>' : '') +
+            '<button type="button" class="icon-btn fav-btn" data-action="fav" data-id="' + a.id + '" aria-pressed="' + fav + '" aria-label="' + esc(a.title) + ' 즐겨찾기" title="' + (fav ? '즐겨찾기 해제' : '즐겨찾기 추가') + ' (F)">' +
               '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path class="star-fill" fill="currentColor" d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/><path fill="none" d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>' +
             '</button>' +
           '</div>' +
@@ -1125,30 +1129,23 @@
       var focusedSel = btn ? '[data-action="fav"][data-id="' + id + '"]' : null;
       var inFavGrid = btn && btn.closest('#fav-grid');
       render({ animate: false });
-      // 포커스 유지
       if (focusedSel) {
         var target = (!inFavGrid && document.querySelector('#groups ' + focusedSel)) || document.querySelector(focusedSel);
         if (target) { target.focus(); target.classList.add('pop'); }
       }
     }
 
-    function copyLink(id) {
+    function downloadExe(id) {
       var app = findApp(id);
-      var done = function () { toast('링크를 복사했습니다'); };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(app.url).then(done, function () { fallbackCopy(app.url); done(); });
-      } else { fallbackCopy(app.url); done(); }
-    }
-    function fallbackCopy(text) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
+      if (!app || !app.exe) return;
+      var exeUrl = app.url.replace(/\.html$/i, '.exe');
+      var a = document.createElement('a');
+      a.href = exeUrl;
+      a.setAttribute('download', '');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('‘' + app.title + '’ 실행파일 다운로드 시작');
     }
 
     function recordOpen(id) {
@@ -1157,7 +1154,6 @@
       u.last = Date.now();
       usage[id] = u;
       store.set('portal_usage', usage);
-      // 새 창으로 이동한 뒤 돌아오면 반영되도록 약간 늦게 갱신
       setTimeout(function () { render({ animate: false }); }, 400);
     }
 
@@ -1173,15 +1169,18 @@
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-action]');
       if (btn) {
-        e.preventDefault();
-        if (btn.dataset.action === 'fav') toggleFav(btn.dataset.id, btn);
-        else if (btn.dataset.action === 'copy') copyLink(btn.dataset.id);
+        if (btn.dataset.action === 'fav') {
+          e.preventDefault();
+          toggleFav(btn.dataset.id, btn);
+        } else if (btn.dataset.action === 'download') {
+          var app = findApp(btn.dataset.id);
+          if (app) toast('‘' + app.title + '’ 실행파일 다운로드 시작');
+        }
         return;
       }
       var link = e.target.closest('.card-link');
       if (link) recordOpen(link.dataset.id);
     });
-    // 휠 클릭(새 탭)도 기록
     document.addEventListener('auxclick', function (e) {
       var link = e.target.closest('.card-link');
       if (link && e.button === 1) recordOpen(link.dataset.id);
@@ -1233,9 +1232,8 @@
         if (DIRS[e.key]) { e.preventDefault(); moveFocus(link, DIRS[e.key]); return; }
         var k = e.key.toLowerCase();
         if (k === 'f') { e.preventDefault(); toggleFavFromLink(link); return; }
-        if (k === 'c') { e.preventDefault(); copyLink(link.dataset.id); return; }
+        if (k === 'd') { e.preventDefault(); downloadExe(link.dataset.id); return; }
       } else if (e.key === 'ArrowDown' && el === document.body && window.scrollY < 40) {
-        // 페이지 첫 화면에서 ↓ 누르면 첫 카드로
         var first = visibleLinks()[0];
         if (first) { e.preventDefault(); first.focus(); }
       }
@@ -1245,7 +1243,6 @@
       var id = link.dataset.id;
       var inFav = !!link.closest('#fav-grid');
       toggleFav(id, null);
-      // 같은 카드로 포커스 복귀 (즐겨찾기에서 해제되면 전체 목록의 카드로)
       var sel = '.card-link[data-id="' + id + '"]';
       var target = (inFav && document.querySelector('#fav-grid ' + sel)) || document.querySelector('#groups ' + sel);
       if (target) {
@@ -1267,7 +1264,7 @@
       if (typeof sheetEl.close === 'function') sheetEl.close(); else sheetEl.removeAttribute('open');
     }
     sheetEl.addEventListener('close', function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
-    sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeHelp(); }); // 바깥 클릭 닫기
+    sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeHelp(); });
     $('help-btn').addEventListener('click', openHelp);
     $('footer-help').addEventListener('click', openHelp);
     $('help-close').addEventListener('click', closeHelp);
@@ -1278,7 +1275,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // 다른 탭에서 즐겨찾기/열람 기록이 바뀌면 동기화
     window.addEventListener('storage', function (e) {
       if (e.key === 'portal_favs' || e.key === 'portal_usage') {
         favs = store.get('portal_favs', []);
@@ -1286,7 +1282,6 @@
         render({ animate: false });
       }
     });
-    // 탭으로 돌아왔을 때 상대 시각 갱신
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) { tickClock(); render({ animate: false }); }
     });
@@ -1294,7 +1289,6 @@
     $('ai-link').addEventListener('click', function () { recordOpen('ai'); });
 
     render();
-    // 폰트 로드 후 세그먼트 썸 위치 재계산
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { applyTheme(root.dataset.mode, false); });
   })();
   </script>
