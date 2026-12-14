@@ -1075,7 +1075,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
           <button class="btn btn-s btn-sm" style="margin-left:auto" onclick="exportTableXlsx('intra-tbl','관리역내_발령현황')">엑셀 다운로드</button>
         </div>
         <div class="tw">
-          <table id="intra-tbl"><thead><tr><th>사번</th><th>이름</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>소속 관리역</th><th>현 근무역(조)</th><th>관리역 기간</th><th>거주지</th></tr></thead><tbody id="intra-tb"></tbody></table>
+          <table id="intra-tbl"><thead><tr><th>사번</th><th>이름</th><th>생년</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>소속 관리역</th><th>현 근무역(조)</th><th>관리역 기간</th><th>거주지</th></tr></thead><tbody id="intra-tb"></tbody></table>
         </div>
       </div>
     </section>
@@ -1098,7 +1098,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
           <button class="btn btn-s btn-sm" style="margin-left:auto" onclick="exportTableXlsx('inter-tbl','관리역간_발령대상')">엑셀 다운로드</button>
         </div>
         <div class="tw">
-          <table id="inter-tbl"><thead><tr><th>제어 토글 (전출제외 / 관리역제외 / 고정)</th><th>사번</th><th>이름</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>현 근무역</th><th>배치역(조)</th><th>관리역 기간</th><th>2호선 기간</th><th>지상역이력</th><th>신호기</th></tr></thead><tbody id="inter-tb"></tbody></table>
+          <table id="inter-tbl"><thead><tr><th>제어 토글 (전출제외 / 관리역제외 / 고정)</th><th>사번</th><th>이름</th><th>생년</th><th>성별</th><th>직렬</th><th>직급</th><th>직위</th><th>현 근무역</th><th>배치역(조)</th><th>관리역 기간</th><th>2호선 기간</th><th>지상역이력</th><th>신호기</th></tr></thead><tbody id="inter-tb"></tbody></table>
         </div>
       </div>
     </section>
@@ -5403,11 +5403,12 @@ function renderIntra() {
   document.getElementById('intra-tb').innerHTML = list.length ? list.map(e => `
     <tr style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
       <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td>
+      <td class="mono num">${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
       <td>${escHtml(e.jikl || '운영')}</td>
       <td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origMgmt||'-')}</td>
       <td>${escHtml(getDispStation(e)||'-')} (${escHtml(getDispShift(e))})</td><td>${fmtMonths(e.mgmtMonths)}</td><td>${escHtml(e.address||'-')}</td>
-    </tr>`).join('') : '<tr><td colspan="10" class="faint" style="text-align:center;padding:20px">해당 직원이 없습니다.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="11" class="faint" style="text-align:center;padding:20px">해당 직원이 없습니다.</td></tr>';
 }
 
 // 5. INTER
@@ -5433,13 +5434,14 @@ function renderInter() {
       </td>
       <td class="mono">${escHtml(e.id)}</td>
       <td><strong>${escHtml(e.name)}</strong></td>
+      <td class="mono num">${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
       <td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origStation||'전입')}</td>
       <td><strong>${escHtml(e.curStation||'미배치')}</strong> (${escHtml(e.curShift||'-')})</td>
       <td>${e.isIncoming ? '-' : fmtMonths(e.mgmtMonths)}</td><td>${e.isIncoming ? '-' : fmtMonths(e.deptMonths)}</td>
       <td>${e.hadGroundHistory ? '<span class="t t-w">이력있음</span>' : '-'}</td>
       <td>${e.signal ? '<span class="t t-mgmt">적합</span>' : '-'}</td>
-    </tr>`).join('') : '<tr><td colspan="13" class="faint" style="text-align:center;padding:20px">관리역 간 발령 대상자가 없습니다.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="14" class="faint" style="text-align:center;padding:20px">관리역 간 발령 대상자가 없습니다.</td></tr>';
 }
 
 function toggleEmpFlag(id, flag) {
@@ -5463,7 +5465,7 @@ function renderL2() {
 
   document.getElementById('l2-tb').innerHTML = list.length ? list.map(e => `
     <tr class="rd" style="cursor:pointer" onclick="openEmpDrawer('${escJsStr(e.id)}')">
-      <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td>${e.birthYear||'-'}</td>
+      <td class="mono">${escHtml(e.id)}</td><td><strong>${escHtml(e.name)}</strong></td><td class="mono num">${e.isIncoming || !e.birthYear ? '-' : e.birthYear}</td>
       <td><span class="t ${e.gender==='여'?'t-F':'t-M'}">${escHtml(e.gender)}</span></td>
       <td>${escHtml(e.jikl || '운영')}</td><td>${fmtRankTableHtml(e)}</td><td>${escHtml(e.position)}</td><td>${escHtml(e.origMgmt||'-')}</td>
       <td>${escHtml(getDispStation(e)||'-')}</td><td><span class="t t-d">${fmtMonths(e.deptMonths)}</span></td>
