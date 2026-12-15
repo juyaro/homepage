@@ -3364,26 +3364,6 @@ self.onmessage = async ({ data: { id, type, data: _data } }) => {
     autoChip.hidden = false;
   }
   function updateStageChip(){
-    const pending = allRegions().find(r => r.pendingPlace);
-    if(pending){
-      stageChip.hidden = false;
-      stageChip.innerHTML = `${ico(pending.reveal ? 'eye' : 'rect-dashed')}<span>${pending.reveal ? '제외 영역' : '모자이크 영역'}을 드래그해 그리세요 · 그리는 순간의 재생 위치가 시작 지점입니다</span><kbd>Esc</kbd><span>취소</span>`;
-      return;
-    }
-    if(selectedRegionIds.size > 1){
-      stageChip.hidden = false;
-      stageChip.innerHTML = `${ico('layers')}<span>${selectedRegionIds.size}개 영역 묶음 선택 · 드래그하면 함께 이동</span>`;
-      return;
-    }
-    if(selectedRegionIds.size === 1){
-      const r = allRegions().find(x => x.id === selectedRegionId);
-      if(r){
-        const rg = regionRange(r);
-        stageChip.hidden = false;
-        stageChip.innerHTML = `${ico(r.reveal ? 'eye' : 'rect-dashed')}<span>${r.reveal ? '제외 영역' : '모자이크 영역'} ${regionDisplayNumber(r)} · 표시 ${rg ? `${fmtPrecise(rg.start)} → ${fmtPrecise(rg.end)}${rg.count > 1 ? ` (${rg.count}구간)` : ''}` : '없음'}</span>`;
-        return;
-      }
-    }
     stageChip.hidden = true;
   }
 
