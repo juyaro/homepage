@@ -1308,6 +1308,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
             <option value="extra">추가정원 예외자</option>
             <option value="signal">신호기자격 보유</option>
             <option value="F">여직원</option>
+            <option value="exemptAge" id="opt-exempt-age">발령제외(차기 공로연수·68년생)</option>
           </select>
           <select class="sel" id="emp-rank-filter" onchange="renderEmp()" aria-label="직급별 필터">
             <option value="all">전체 직급</option>
@@ -2630,6 +2631,8 @@ function updateDateLabels() {
   const note = document.getElementById('date-rule-note');
   if (note) note.textContent = `${retireCutoffYear}년생 이전 원천제외 · ${retiringTrainYear}년생 공로연수(예외자) · ${transferExemptYear}년생 발령제외(유지)`;
   document.querySelectorAll('.lbl-ret-yr').forEach(el => el.textContent = String(retiringTrainYear).slice(-2));
+  const optExempt = document.getElementById('opt-exempt-age');
+  if (optExempt) optExempt.textContent = `발령제외(차기 공로연수·${String(transferExemptYear).slice(-2)}년생)`;
 }
 function onTargetDateChange() {
   state.targetDate = document.getElementById('target-date').value || '2027-01-01';
@@ -2774,7 +2777,7 @@ function buildRosterFromRaw() {
   const histMap = new Map();
   if (state.rawHist && state.rawHist.length > 1) {
     const h = state.rawHist[0].map(x => String(x || '').trim());
-    const idxId = h.indexOf('사번'), idxPos = h.indexOf('직위'), idxPer = h.indexOf('근무기간');
+    const idxId = h.indexOf('사번'), idxPos = (h.indexOf('직위') >= 0 ? h.indexOf('직위') : h.indexOf('직책')), idxPer = h.indexOf('근무기간');
     const idxHistSt = h.lastIndexOf('팀,역,분소'), idxMgmt = h.indexOf('관리역발령'), idxDept = h.indexOf('부서발령'), idxAddr = h.indexOf('거주지');
     let curId = null;
     for (let r = 1; r < state.rawHist.length; r++) {
@@ -2808,7 +2811,7 @@ function buildRosterFromRaw() {
   // 2) Parse 전직원명부
   const eh = state.rawEmp[0].map(x => String(x || '').trim());
   const col = n => eh.indexOf(n);
-  const cId = col('사번'), cName = col('성명'), cTeam = col('팀,역,분소'), cRank = col('직급'), cPos = col('직위');
+  const cId = col('사번'), cName = col('성명'), cTeam = col('팀,역,분소'), cRank = col('직급'), cPos = (col('직위') >= 0 ? col('직위') : col('직책'));
   const cBirth = col('생년월일'), cGen = col('성별'), cAddr = col('주소'), cAddr2 = col('상세주소');
   const cWt = col('근무형태'), cSt = col('근무상태'), cSh = col('근무조'), cSig = col('신호기'), cJikl = col('직렬');
 
@@ -3070,19 +3073,23 @@ async function importTransferInFile(ev) {
       const i = hdr.findIndex(h => keys.some(k => h.includes(k)));
       return i >= 0 ? i : def;
     };
+    const isScreenshotInFmt = hdrIdx >= 0 && hdr.some(h => h.includes('직책'));
     const jiklHdrIdx = hdrIdx >= 0
       ? hdr.findIndex(h => ['직렬','직종','직군','계열'].some(k => h === k || (h.includes(k) && !h.includes('직급'))))
       : -1;
     const sampleRows = rows.slice(startRow, startRow + 15);
     const col3LooksJikl = sampleRows.some(r => r && /(운영|업무|통신|수습|신규)/.test(String(r[3] || '')));
     const hasJiklCol = hdrIdx >= 0 ? (jiklHdrIdx >= 0) : (col3LooksJikl || sampleRows.some(r => r && r.length >= 9));
-    const iId = fIdx(['사번'], 0), iNm = fIdx(['성명','이름'], 1), iGn = fIdx(['성별'], 2);
+    const iId = isScreenshotInFmt ? fIdx(['사번'], -1) : fIdx(['사번'], 0);
+    const iNm = fIdx(['성명','이름'], isScreenshotInFmt ? 0 : 1);
+    const iGn = fIdx(['성별'], isScreenshotInFmt ? 5 : 2);
     const iJk = hasJiklCol ? (jiklHdrIdx >= 0 ? jiklHdrIdx : 3) : -1;
     const iRk = fIdx(['직급'], hasJiklCol ? 4 : 3);
-    const iPs = fIdx(['직위'], hasJiklCol ? 5 : 4);
-    const iSg = fIdx(['신호기'], hasJiklCol ? 6 : 5);
-    const iAd = fIdx(['거주지','주소'], hasJiklCol ? 7 : 6);
-    const iGr = fIdx(['급지'], hasJiklCol ? 8 : 7);
+    const iDuty = isScreenshotInFmt ? 2 : fIdx(['직책'], -1);
+    const iPs = isScreenshotInFmt ? 2 : fIdx(['직위', '직책'], hasJiklCol ? 5 : 4);
+    const iSg = fIdx(['신호기자격', '신호기'], hasJiklCol ? 6 : 5);
+    const iAd = fIdx(['거주지', '주소지', '주소'], hasJiklCol ? 7 : 6);
+    const iGr = isScreenshotInFmt ? fIdx(['급지'], -1) : fIdx(['급지'], hasJiklCol ? 8 : 7);
 
     let added = 0, updated = 0, skipped = 0;
     for (let r = startRow; r < rows.length; r++) {
@@ -3098,7 +3105,12 @@ async function importTransferInFile(ev) {
       const isTraineeRow = rawJk.includes('수습') || rawJk.includes('신규') || rawRkCell.includes('수습') || rawPsCell.includes('수습');
       const rawRk = rawRkCell || (isTraineeRow ? '9급' : '7급');
       const { jikl, rank, rankNum } = parseJiklAndRank(rawRk, isTraineeRow ? '수습' : rawJk);
-      const position = rawPsCell === '수습' ? '사원' : rawPsCell;
+      const rawDutyCell = iDuty >= 0 ? String(row[iDuty] || '').trim() : '';
+      const isDeptWord = v => /(처|원|사업소|본부|센터)$/.test(String(v || '').replace(/\s+/g, ''));
+      const cleanDuty = (rawDutyCell === '수습' || isDeptWord(rawDutyCell)) ? '' : rawDutyCell;
+      const cleanPos = (rawPsCell === '수습' || isDeptWord(rawPsCell)) ? '사원' : (rawPsCell || '사원');
+      const duty = cleanDuty;
+      const position = cleanDuty ? cleanDuty : cleanPos;
       const sigRaw = String(row[iSg] || '').trim();
       const address = String(row[iAd] || '').trim();
       const grRaw = String(row[iGr] || 'B').trim().toUpperCase();
@@ -3116,7 +3128,7 @@ async function importTransferInFile(ev) {
       const isChiefPos = isChiefRole(position);
       const defSh = isChiefPos ? '일근' : 'A조';
       const emp = {
-        id, name: name || id, gender, birthYear: null, rank, rankNum, position, jikl, inSeq,
+        id, name: name || id, gender, birthYear: null, rank, rankNum, position, duty, jikl, inSeq,
         curStation: null, curShift: defSh, origStation: null, origShift: defSh, origMgmt: '', origGrade,
         signal: sigRaw === '적합' || sigRaw.toUpperCase() === 'Y' || sigRaw === 'O',
         isIncoming: true, hadGroundHistory: origGrade === '지상', line2History: [], mgmtMonths: null, deptMonths: null,
@@ -3177,7 +3189,11 @@ async function importTransferOutFile(ev) {
       const i = hdr.findIndex(h => keys.some(k => h.includes(k)));
       return i >= 0 ? i : def;
     };
-    const iId = fIdx(['사번'], 0), iNm = fIdx(['성명','이름'], 1), iRk = fIdx(['직급'], -1), iBd = fIdx(['생년월일','생년'], -1);
+    const isScreenshotOutFmt = hdrIdx >= 0 && hdr.some(h => h.includes('직책')) && hdr.some(h => h.includes('성명') || h.includes('이름'));
+    const iId = isScreenshotOutFmt ? fIdx(['사번'], -1) : fIdx(['사번'], 0);
+    const iNm = fIdx(['성명','이름'], isScreenshotOutFmt ? 5 : 1);
+    const iRk = fIdx(['직급'], isScreenshotOutFmt ? 3 : -1);
+    const iBd = fIdx(['생년월일','생년'], -1);
 
     let removed = 0, dupCount = 0;
     const unmatched = [];
@@ -5720,6 +5736,7 @@ function getPlanBaseList(filterEmpIds = null) {
       if (f === 'eligible' && e.eligibility !== 'eligible') return false;
       if (f === 'locked' && !e.manualLocked) return false;
       if (f === 'extra' && !e.isExtraQuota) return false;
+    if (f === 'exemptAge' && !(e.isTransferExemptAge || e.birthYear === getTargetYears().transferExemptYear)) return false;
       if (f === 'retained' && e.eligibility !== 'retained') return false;
       if (f === 'incoming' && !e.isIncoming) return false;
     }
@@ -6114,6 +6131,7 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
           if (f === 'extra' && !emp.isExtraQuota) dim = true;
           if (f === 'signal' && !emp.signal) dim = true;
           if (f === 'F' && emp.gender !== '여') dim = true;
+          if (f === 'exemptAge' && !(emp.isTransferExemptAge || emp.birthYear === getTargetYears().transferExemptYear)) dim = true;
         }
         if (!dim && rf !== 'all' && String(emp.rankNum) !== rf) dim = true;
         if (!dim) {
@@ -6744,12 +6762,14 @@ function exportAppointmentOrderXlsx() {
       const curOfficial = toOfficialStName(curSt.id);
       const dMgPrefix = (curSt.mgmt || '').replace(/관리역$/, '').replace(/역$/, '');
       const destLoc = ['수영','덕천','사상'].includes(curSt.id) ? `${curOfficial}역` : `${dMgPrefix}관리(${curOfficial})역`;
-      if (isChiefRole(e.position)) {
-        orderTxt = (curSt.type === '환승역' || curSt.type === '독립역') ? `${curOfficial}역장에 보함.` : `${curSt.mgmt}장에 보함.`;
-      } else if (e.position === '운용역장') {
-        orderTxt = `${destLoc} 운용역장에 보함.`;
-      } else if (e.position === '부역장') {
-        orderTxt = `${destLoc} 부역장에 보함.`;
+      const rawPosLabel = String(e.duty || e.position || '').trim();
+      const posLabel = /(처|원|사업소|본부|센터)$/.test(rawPosLabel.replace(/\s+/g, '')) ? '' : rawPosLabel;
+      if (isChiefRole(posLabel)) {
+        if (curSt.type === '환승역') orderTxt = `${curOfficial} 환승역장에 보함.`;
+        else if (curSt.type === '독립역') orderTxt = `${curOfficial}역장에 보함.`;
+        else orderTxt = `${curSt.mgmt}장에 보함.`;
+      } else if (posLabel && posLabel !== '사원' && posLabel !== '-') {
+        orderTxt = `${destLoc} ${posLabel}에 보함.`;
       } else {
         orderTxt = `${destLoc} 근무를 명함.`;
       }
