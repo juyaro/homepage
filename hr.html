@@ -6677,7 +6677,16 @@ function exportAppointmentOrderXlsx() {
   if (!movedList.length) {
     return toast('생성할 발령 내역(이동·전입 인원)이 없습니다. 먼저 자동 매칭을 실행해 주세요.', 'warn');
   }
-  const posWeight = p => {
+  const INDEPENDENT_STATIONS = ['사상', '자갈치', '남포', '미남', '대저'];
+  const isIndChiefByDest = e => {
+    if (!e) return false;
+    const p = String(e.duty || e.position || '').trim();
+    const curId = String(e.curStation || '').trim();
+    if (p.includes('독립역장')) return true;
+    return INDEPENDENT_STATIONS.includes(curId) && (e.rankNum === 3 || p.includes('운용역장') || isChiefRole(p));
+  };
+  const posWeight = (p, e = null) => {
+    if (e && isIndChiefByDest(e)) return 2; // 독립역장: 관리역장·환승역장(1)과 운용역장(3) 중간
     if (!p) return 99;
     if (p.includes('관리역장') || p.includes('환승역장')) return 1;
     if (p.includes('독립역장')) return 2;
@@ -6714,7 +6723,7 @@ function exportAppointmentOrderXlsx() {
     const rA = a.rankNum;
     const rB = b.rankNum;
     if (rA !== rB) return rA - rB;
-    const wA = posWeight(a.position), wB = posWeight(b.position);
+    const wA = posWeight(a.duty || a.position, a), wB = posWeight(b.duty || b.position, b);
     if (wA !== wB) return wA - wB;
     const jA = getJiklOrder(a.jikl || '운영');
     const jB = getJiklOrder(b.jikl || '운영');
@@ -6764,7 +6773,9 @@ function exportAppointmentOrderXlsx() {
       const destLoc = ['수영','덕천','사상'].includes(curSt.id) ? `${curOfficial}역` : `${dMgPrefix}관리(${curOfficial})역`;
       const rawPosLabel = String(e.duty || e.position || '').trim();
       const posLabel = /(처|원|사업소|본부|센터)$/.test(rawPosLabel.replace(/\s+/g, '')) ? '' : rawPosLabel;
-      if (isChiefRole(posLabel)) {
+      if (isIndChiefByDest(e)) {
+        orderTxt = `${curOfficial}역장에 보함.`;
+      } else if (isChiefRole(posLabel)) {
         if (curSt.type === '환승역') orderTxt = `${curOfficial} 환승역장에 보함.`;
         else if (curSt.type === '독립역') orderTxt = `${curOfficial}역장에 보함.`;
         else orderTxt = `${curSt.mgmt}장에 보함.`;
