@@ -957,6 +957,10 @@ table.roster-table td.diff-zero { color: var(--ok); }
             <span class="ov-kpi-hint" id="ov-hint-in" style="color:var(--ok);background:rgba(var(--ok-rgb),.14)">목록 보기 ▾</span>
             <div class="n" style="color:var(--ok)" id="ov-in">0</div><div class="l">전입<br>(타호선 전입)</div>
           </div>
+          <div class="smi ov-kpi-btn" id="ov-btn-out" role="button" tabindex="0" onclick="toggleOverviewDetail('out')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOverviewDetail('out');}" title="클릭하여 타호선 전출 인원 상세 목록 보기">
+            <span class="ov-kpi-hint" id="ov-hint-out" style="color:var(--warn);background:rgba(var(--warn-rgb),.14)">목록 보기 ▾</span>
+            <div class="n" style="color:var(--warn)" id="ov-out">0</div><div class="l">전출<br>(타호선 전출)</div>
+          </div>
           <div class="smi ov-kpi-btn" id="ov-btn-l2" role="button" tabindex="0" onclick="toggleOverviewDetail('l2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOverviewDetail('l2');}" title="클릭하여 타호선 발령 대상 상세 목록 보기">
             <span class="ov-kpi-hint" id="ov-hint-l2" style="color:var(--danger);background:rgba(var(--danger-rgb),.14)">목록 보기 ▾</span>
             <div class="n" style="color:var(--danger)" id="ov-l2">0</div><div class="l">타호선 발령 대상<br><span id="ov-l2-lbl">(2호선 54개월+)</span></div>
@@ -5204,7 +5208,9 @@ function renderGlobalKPIs() {
   setTxt('nb-intra', intraCnt); setTxt('nb-inter', interCnt); setTxt('nb-l2', l2Cnt);
   setTxt('nb-plan', state.planItems.length); setTxt('nb-emp', tot); setTxt('nb-emp-p', tot); setTxt('nb-excl', state.excluded.length);
   const inCnt = state.employees.filter(e => e.isIncoming).length;
-  setTxt('ov-tot', tot); setTxt('ov-in', inCnt); setTxt('ov-inter', interCnt); setTxt('ov-l2', l2Cnt);
+  const outList = state.excluded.filter(e => (e.reason || '').includes('전출') || hasOutCsvId(e.id));
+  const outCnt = Math.max(outList.length, (state.outCsvIds && state.outCsvIds.size) ? state.outCsvIds.size : 0);
+  setTxt('ov-tot', tot); setTxt('ov-in', inCnt); setTxt('ov-out', outCnt); setTxt('ov-inter', interCnt); setTxt('ov-l2', l2Cnt);
   setTxt('ov-ret', retCnt); setTxt('ov-rate', rate + '%'); setTxt('ov-quota-txt', `${curShiftSum} / ${quotaSum}`);
   setTxt('ov-warn', val.totalHard);
 
@@ -5268,6 +5274,27 @@ function getOverviewDetailBaseList() {
   if (type === 'in') {
     return state.employees.filter(e => e.isIncoming && matchQ(e));
   }
+  if (type === 'out') {
+    const byId = new Map();
+    state.excluded.forEach(e => {
+      if ((e.reason || '').includes('전출') || hasOutCsvId(e.id)) byId.set(normOutIdKey(e.id) || e.id, e);
+    });
+    if (state.outCsvIds && state.outCsvIds.size) {
+      state.outCsvIds.forEach(k => {
+        if (!Array.from(byId.keys()).some(x => normOutIdKey(x) === k)) {
+          const foundEx = state.excluded.find(e => normOutIdKey(e.id) === k);
+          if (foundEx) byId.set(k, foundEx);
+          else byId.set(k, {
+            id: k, name: '(명부 미일치)', gender: '남', jikl: '운영', rank: '-', rankNum: 9,
+            position: '-', origStation: '-', origShift: '-', origMgmt: '-', origGrade: '-',
+            curStation: null, curShift: '-', eligibility: 'excluded', reason: '전출 예정 (업로드)',
+            matchNote: '타호선 전출'
+          });
+        }
+      });
+    }
+    return Array.from(byId.values()).filter(matchQ);
+  }
   const { inter: thInter, l2: thL2 } = getThresholds();
   if (type === 'inter') {
     return state.employees.filter(e => !e.isRetiringTraining && !isIndependentChief(e) && ((e.mgmtMonths || 0) >= thInter || e.manualEligible || e.isIncoming) && matchQ(e));
@@ -5330,6 +5357,7 @@ function renderOverviewDetail() {
   const kpiDefs = [
     { key:'all',   btn:'ov-btn-all',   hint:'ov-hint-all',   cls:'ov-on',        idle:'목록 보기 ▾' },
     { key:'in',    btn:'ov-btn-in',    hint:'ov-hint-in',    cls:'ov-on-ok',     idle:'목록 보기 ▾' },
+    { key:'out',   btn:'ov-btn-out',   hint:'ov-hint-out',   cls:'ov-on-warn',   idle:'목록 보기 ▾' },
     { key:'inter', btn:'ov-btn-inter', hint:'ov-hint-inter', cls:'ov-on-warn',   idle:'목록 보기 ▾' },
     { key:'l2',    btn:'ov-btn-l2',    hint:'ov-hint-l2',    cls:'ov-on-danger', idle:'목록 보기 ▾' },
     { key:'ret',   btn:'ov-btn-ret',   hint:'ov-hint-ret',   cls:'ov-on-purple', idle:'목록 보기 ▾' },
@@ -5354,6 +5382,7 @@ function renderOverviewDetail() {
   const titles = {
     all:   '전체 배치 직원 상세 목록 (42개 역 기준)',
     in:    '타호선 전입 인원 상세 목록',
+    out:   '타호선 전출 인원 상세 목록',
     inter: '관리역 간 전보대상 상세 목록 (관리역 18개월+ · 공로연수 제외)',
     l2:    '타호선 발령 대상 상세 목록 (2호선 연속근무 54개월+)',
     ret:   `공로연수 예정자 상세 목록 (${retiringTrainYear}년생 자동제외)`,
@@ -5363,6 +5392,7 @@ function renderOverviewDetail() {
   const emptyMsgs = {
     all:   '업로드된 직원 데이터가 없습니다. 우측 워크플로우에서 엑셀 파일을 불러오세요.',
     in:    '표시할 타호선 전입 인원이 없습니다.',
+    out:   '표시할 타호선 전출 인원이 없습니다.',
     inter: '표시할 관리역 간 전보대상자가 없습니다.',
     l2:    '표시할 타호선 발령 대상자(2호선 54개월+)가 없습니다.',
     ret:   '표시할 공로연수 예정자가 없습니다.',
@@ -5416,6 +5446,7 @@ function exportOverviewDetailXlsx() {
   const names = {
     all:   '전체배치직원_상세목록',
     in:    '타호선_전입인원_상세목록',
+    out:   '타호선_전출인원_상세목록',
     inter: '관리역간_전보대상_상세목록',
     l2:    '타호선_발령대상_상세목록',
     ret:   '공로연수_예정자_상세목록',
