@@ -1304,6 +1304,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
             <option value="all">전체 강조/표시</option>
             <option value="eligible">전보대상자</option>
             <option value="moved">전보이동 인원</option>
+            <option value="incoming">전입 인원</option>
             <option value="locked">수동고정(잠금)</option>
             <option value="extra">추가정원 예외자</option>
             <option value="signal">신호기자격 보유</option>
@@ -6127,6 +6128,7 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
         if (!dim && f !== 'all') {
           if (f === 'eligible' && emp.eligibility !== 'eligible') dim = true;
           if (f === 'moved' && !moved) dim = true;
+          if (f === 'incoming' && !emp.isIncoming) dim = true;
           if (f === 'locked' && !emp.manualLocked) dim = true;
           if (f === 'extra' && !emp.isExtraQuota) dim = true;
           if (f === 'signal' && !emp.signal) dim = true;
@@ -6226,6 +6228,7 @@ function getEmpTableList(q, f, rf) {
     if (f === 'locked' && !e.manualLocked) return false;
     if (f === 'eligible' && e.eligibility !== 'eligible') return false;
     if (f === 'moved' && !(e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift))) return false;
+    if (f === 'incoming' && !e.isIncoming) return false;
     if (f === 'extra' && !e.isExtraQuota) return false;
     if (rf && rf !== 'all' && String(e.rankNum) !== rf) return false;
     return true;
