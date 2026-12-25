@@ -301,6 +301,38 @@ body.rail .nitem .lbl, body.rail .nitem .nbadge, body.rail .side-settings, body.
 .srch { width: 210px; }
 .srch:focus, .q:focus { background: var(--bg2); border-color: var(--ac); }
 .sel { height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--bd); background: var(--bg2); color: var(--tx); font-size: 12.5px; }
+/* MULTI-SELECT FILTER (Ctrl+Click 복수 선택) */
+.msel-wrap { position: relative; display: inline-block; }
+.msel-btn {
+  height: 30px; padding: 0 26px 0 10px; border-radius: 9px; border: 1px solid var(--bd);
+  background: var(--bg2); color: var(--tx); font-size: 12.5px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; position: relative;
+  max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+}
+.msel-btn::after {
+  content: "▾"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  font-size: 11px; color: var(--tx2); pointer-events: none;
+}
+.msel-btn:hover, .msel-wrap.open .msel-btn { border-color: var(--ac); }
+.msel-menu {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 950;
+  min-width: 225px; background: var(--bg2); border: 1px solid var(--bd2); border-radius: 10px;
+  padding: 5px; box-shadow: var(--shadow-lg);
+}
+.msel-wrap.open .msel-menu { display: block; }
+.msel-hint {
+  font-size: 10.5px; color: var(--tx3); padding: 4px 8px 6px; margin-bottom: 3px;
+  border-bottom: 1px solid var(--bd); white-space: nowrap;
+}
+.msel-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 9px; border-radius: 7px; font-size: 12.5px; color: var(--tx);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.msel-item:hover { background: var(--hover); }
+.msel-item.active { background: rgba(var(--ac-rgb), .18); color: var(--ac); font-weight: 700; }
+.msel-item .msel-chk { font-size: 11px; font-weight: 800; opacity: 0; }
+.msel-item.active .msel-chk { opacity: 1; }
 .btn { height: 31px; padding: 0 13px; border-radius: 9px; border: 0; font-size: 12.5px; font-weight: 600; background: rgba(var(--tx-rgb), .08); color: var(--tx); display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .btn:hover { background: rgba(var(--tx-rgb), .14); }
 .btn-p { background: var(--ac); color: #fff; }
@@ -460,6 +492,7 @@ table.roster-table thead tr th.sticky-col { left: 0; z-index: 9 !important; back
 .emp-chip.is-incoming { background: rgba(16, 185, 129, .18); border-color: rgba(16, 185, 129, .60); border-left: 3px solid #059669; }
 .emp-chip.is-extra { background: rgba(var(--warn-rgb), .18) !important; border: 1.5px solid var(--warn) !important; border-left: 3px solid var(--warn) !important; }
 .emp-chip.is-locked { background: rgba(var(--danger-rgb), .15) !important; border: 1.5px solid var(--danger) !important; border-left: 3px solid var(--danger) !important; }
+.emp-chip.is-manual-moved { background: rgba(var(--purple-rgb), .18) !important; border: 1.5px solid var(--purple) !important; border-left: 3px solid var(--purple) !important; }
 .emp-chip.is-before-excl { background: rgba(var(--purple-rgb), .13); border: 1px dashed rgba(var(--purple-rgb), .55); border-left: 3px solid var(--purple); }
 .chip-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; color: var(--tx2); margin-bottom: 8px; align-items: center; }
 .chip-legend span { display: inline-flex; align-items: center; gap: 4px; }
@@ -1229,6 +1262,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
             <option value="moved" selected>이동·전입 인원만</option>
             <option value="eligible">전보대상자 전체</option>
             <option value="locked">수동고정만</option>
+            <option value="manualMoved">수동이동·고정(잠금)</option>
             <option value="extra">추가정원 예외자</option>
             <option value="retained">기존유지만</option>
             <option value="incoming">전입 인원만</option>
@@ -1300,17 +1334,22 @@ table.roster-table td.diff-zero { color: var(--ok); }
         <div class="ctitle" id="emp-top-bar">
           <span>직원 관리 · 42개 역 직원일람표</span>
           <input class="srch" id="emp-q" placeholder="성명 · 사번 · 역명 · 직급 검색" oninput="renderEmp()">
-          <select class="sel" id="emp-filter" onchange="renderEmp()">
-            <option value="all">전체 강조/표시</option>
-            <option value="eligible">전보대상자</option>
-            <option value="moved">전보이동 인원</option>
-            <option value="incoming">전입 인원</option>
-            <option value="locked">수동고정(잠금)</option>
-            <option value="extra">추가정원 예외자</option>
-            <option value="signal">신호기자격 보유</option>
-            <option value="F">여직원</option>
-            <option value="exemptAge" id="opt-exempt-age">발령제외(차기 공로연수·68년생)</option>
-          </select>
+          <div class="msel-wrap" id="emp-filter-wrap">
+            <button type="button" class="msel-btn" id="emp-filter-btn" onclick="toggleEmpFilterMenu(event)" title="클릭: 단일 선택 · Ctrl+클릭: 복수 선택">전체 강조/표시</button>
+            <div class="msel-menu" id="emp-filter-menu" role="listbox" aria-multiselectable="true">
+              <div class="msel-hint">클릭: 단일 · Ctrl+클릭: 복수 선택</div>
+              <div class="msel-item active" data-val="all" onclick="onEmpFilterItemClick(event,'all')"><span>전체 강조/표시</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="eligible" onclick="onEmpFilterItemClick(event,'eligible')"><span>전보대상자</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="moved" onclick="onEmpFilterItemClick(event,'moved')"><span>전보이동 인원</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="incoming" onclick="onEmpFilterItemClick(event,'incoming')"><span>전입 인원</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="locked" onclick="onEmpFilterItemClick(event,'locked')"><span>수동고정(잠금)</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="manualMoved" onclick="onEmpFilterItemClick(event,'manualMoved')"><span>수동이동·고정(잠금)</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="extra" onclick="onEmpFilterItemClick(event,'extra')"><span>추가정원 예외자</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="signal" onclick="onEmpFilterItemClick(event,'signal')"><span>신호기자격 보유</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="F" onclick="onEmpFilterItemClick(event,'F')"><span>여직원</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="exemptAge" onclick="onEmpFilterItemClick(event,'exemptAge')"><span id="opt-exempt-age">발령제외(차기 공로연수·68년생)</span><span class="msel-chk">✓</span></div>
+            </div>
+          </div>
           <select class="sel" id="emp-rank-filter" onchange="renderEmp()" aria-label="직급별 필터">
             <option value="all">전체 직급</option>
             <option value="2">2급</option><option value="3">3급</option><option value="4">4급</option>
@@ -2097,7 +2136,7 @@ const state = {
   weights: { vac: 40, addr: 90, grade: 80, rank: 20 },
   scoreWeights: { addr: 40, grade: 40, rank: 10, sig: 10 },
   thresholds: { intra: 0, inter: 18, l2: 54 },
-  filters: { empView: 'roster' },
+  filters: { empView: 'roster', empFilters: ['all'] },
   activeConstraintFilter: null,
   planSort: { key: null, dir: 'asc' },
   planColFilters: {},
@@ -5018,9 +5057,7 @@ async function runHybridMatching(opts = {}) {
   if (!externalProgress) progOv.classList.remove('on');
   if (!skipRender) { renderAll(); scheduleAutoSave(); }
 
-  const movedAfterCnt = state.employees.filter(e =>
-    e.isIncoming || (e.origStation && e.curStation && (e.curStation !== e.origStation || e.curShift !== e.origShift))
-  ).length;
+  const movedAfterCnt = getStationTransferList().length;
 
   if (!quietToast) {
     if (movedAfterCnt === 0) {
@@ -5056,7 +5093,7 @@ function buildPlacementReason(emp) {
   if (emp.isIncoming) {
     return `[타호선 전입] 기존 ${emp.origGrade}급지 → ${st ? st.id+'('+st.grade+'급지)' : '미배치'} · 거주지(${addrShort}) 거리 ${prox}점 · ${emp.matchNote || '전입 배치'}`;
   }
-  const moved = emp.origStation && emp.curStation && (emp.curStation !== emp.origStation || emp.curShift !== emp.origShift);
+  const moved = emp.origStation && emp.curStation && emp.curStation !== emp.origStation;
   if (!moved) {
     return `[기존유지] ${emp.reason || `관리역 근무 ${fmtMonths(emp.mgmtMonths)}`} · 현 위치(${emp.origStation||'-'} ${emp.origShift||'-'}) 유지`;
   }
@@ -5064,24 +5101,46 @@ function buildPlacementReason(emp) {
   return `[${emp.matchNote || '자동매칭'}] ${grTxt} · 거주지(${addrShort}) 거리 ${prox}점${emp.signal ? ' · 신호기 적합' : ''}`;
 }
 
+function isManualMovedEmp(emp) {
+  return Boolean(emp && emp.manualLocked && String(emp.matchNote || '').includes('수동이동'));
+}
+
 function getChipCategoryClass(emp) {
+  if (isManualMovedEmp(emp)) return 'is-manual-moved';
   if (emp.manualLocked) return 'is-locked';
   if (emp.isExtraQuota || (emp.matchNote && emp.matchNote.includes('6급 관리자 예외'))) return 'is-extra';
   if (emp.isIncoming) return 'is-incoming';
   if (emp.matchNote && emp.matchNote.includes('신호기')) return 'is-signal-swap';
-  const moved = emp.origStation && emp.curStation && (emp.curStation !== emp.origStation || emp.curShift !== emp.origShift);
+  const moved = emp.origStation && emp.curStation && emp.curStation !== emp.origStation;
   if (moved) return 'is-moved';
   return 'is-retained';
 }
 
+function getStationTransferList() {
+  const list = state.employees.filter(e =>
+    e.isIncoming || (e.origStation && e.curStation && e.curStation !== e.origStation)
+  );
+  const inSeqMap = new Map();
+  (state.inCsvList || []).forEach((inc, idx) => {
+    const seq = inc.inSeq || (idx + 1);
+    inSeqMap.set(cleanEmpId(inc.id), seq);
+    if (hasOutCsvId(inc.id)) return;
+    const existing = list.find(e => isSameEmpId(e.id, inc.id));
+    if (existing) {
+      if (!existing.inSeq) existing.inSeq = seq;
+    } else {
+      list.push({ ...inc, inSeq: seq });
+    }
+  });
+  return list;
+}
+
 function rebuildPlanItems() {
   state.employees.forEach(e => { e.placementReason = buildPlacementReason(e); });
-  state.planItems = state.employees
-    .filter(e => e.isIncoming || (e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift)))
-    .map(e => ({
-      empId: e.id, name: e.name, fromStation: e.origStation || '타호선전입', fromShift: e.origShift || '-',
-      toStation: e.curStation || '미배치', toShift: e.curShift || '-', note: e.matchNote || e.reason
-    }));
+  state.planItems = getStationTransferList().map(e => ({
+    empId: e.id, name: e.name, fromStation: e.origStation || '타호선전입', fromShift: e.origShift || '-',
+    toStation: e.curStation || '미배치', toShift: e.curShift || '-', note: e.matchNote || e.reason
+  }));
 }
 
 function setMode(m) {
@@ -5614,7 +5673,7 @@ function renderDetailTableRows(tbody, list, emptyMsg) {
     const dispStId = getDispStation(e);
     const dispSh = getDispShift(e);
     const curSt = dispStId ? getStation(dispStId) : null;
-    const moved = e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift);
+    const moved = e.origStation && e.curStation && e.curStation !== e.origStation;
     const prox = curSt ? getProximityScore(e, curSt) : '-';
     const isExcl = e.eligibility === 'excluded';
     let stBadge = '<span class="t t-ok">기존유지</span>';
@@ -5731,11 +5790,13 @@ function getPlanBaseList(filterEmpIds = null) {
   const f = document.getElementById('plan-filter')?.value || 'moved';
   return state.employees.filter(e => {
     if (ids && !ids.has(e.id)) return false;
-    const moved = e.isIncoming || (e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift));
+    const moved = e.isIncoming || (e.origStation && e.curStation && e.curStation !== e.origStation);
     if (!ids) {
       if (f === 'moved' && !moved) return false;
       if (f === 'eligible' && e.eligibility !== 'eligible') return false;
       if (f === 'locked' && !e.manualLocked) return false;
+      if (f === 'manualMoved' && !isManualMovedEmp(e)) return false;
+    if (f === 'manualMoved' && !isManualMovedEmp(e)) return false;
       if (f === 'extra' && !e.isExtraQuota) return false;
     if (f === 'exemptAge' && !(e.isTransferExemptAge || e.birthYear === getTargetYears().transferExemptYear)) return false;
       if (f === 'retained' && e.eligibility !== 'retained') return false;
@@ -6071,7 +6132,9 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
     else mgmtSpans.push({ mgmt: st.mgmt, span: 1 });
   }
   const idx = buildStationIndex(pool, isBefore);
-  const isFiltered = Boolean(q || f !== 'all' || rf !== 'all');
+  const fArr = Array.isArray(f) ? f : (f ? [f] : ['all']);
+  const hasEmpFilter = fArr.length > 0 && !(fArr.length === 1 && fArr[0] === 'all');
+  const isFiltered = Boolean(q || hasEmpFilter || rf !== 'all');
   const stFilterCounts = {};
   state.stations.forEach(st => { stFilterCounts[st.id] = 0; });
   let totalFilterMatched = 0;
@@ -6095,7 +6158,8 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
       <span><i style="background:rgba(20,184,166,.24);border-color:#0d9488"></i>신호기 보충교환</span>
       <span><i style="background:rgba(16,185,129,.24);border-color:#059669"></i>타호선 전입</span>
       <span><i style="background:rgba(var(--warn-rgb),.24);border-color:var(--warn)"></i>추가정원·6급 예외</span>
-      <span><i style="background:rgba(var(--danger-rgb),.22);border-color:var(--danger)"></i>수동고정·이동</span>
+      <span><i style="background:rgba(var(--danger-rgb),.22);border-color:var(--danger)"></i>수동고정(잠금)</span>
+      <span><i style="background:rgba(var(--purple-rgb),.24);border-color:var(--purple)"></i>수동이동·고정(잠금)</span>
       <span><b class="e-rank e-rank-biz" style="margin-left:0">업6</b>업무</span>
       <span><b class="e-rank e-rank-comm" style="margin-left:0">통6</b>통신</span>
       <span><b class="e-rank e-rank-trainee" style="margin-left:0">수습</b>신규</span>
@@ -6125,15 +6189,8 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
         const moved = emp.origStation && (emp.curStation !== emp.origStation || emp.curShift !== emp.origShift);
         let dim = false;
         if (q && !`${emp.name} ${emp.id} ${emp.jikl || ''} ${emp.rank} ${st.id} ${emp.position} ${isBefore ? (emp.reason || '') : ''}`.toLowerCase().includes(q)) dim = true;
-        if (!dim && f !== 'all') {
-          if (f === 'eligible' && emp.eligibility !== 'eligible') dim = true;
-          if (f === 'moved' && !moved) dim = true;
-          if (f === 'incoming' && !emp.isIncoming) dim = true;
-          if (f === 'locked' && !emp.manualLocked) dim = true;
-          if (f === 'extra' && !emp.isExtraQuota) dim = true;
-          if (f === 'signal' && !emp.signal) dim = true;
-          if (f === 'F' && emp.gender !== '여') dim = true;
-          if (f === 'exemptAge' && !(emp.isTransferExemptAge || emp.birthYear === getTargetYears().transferExemptYear)) dim = true;
+        if (!dim && hasEmpFilter) {
+          if (!matchesAnyEmpFilter(emp, fArr, moved)) dim = true;
         }
         if (!dim && rf !== 'all' && String(emp.rankNum) !== rf) dim = true;
         if (!dim) {
@@ -6220,24 +6277,114 @@ function getEmpEligibleList(q) {
   );
 }
 
+function getEmpFilterValues() {
+  const arr = state.filters && Array.isArray(state.filters.empFilters) ? state.filters.empFilters : ['all'];
+  return arr.length ? arr : ['all'];
+}
+
+function matchesSingleEmpFilter(emp, fv, moved) {
+  if (fv === 'all') return true;
+  if (fv === 'eligible') return emp.eligibility === 'eligible';
+  if (fv === 'moved') return Boolean(moved);
+  if (fv === 'incoming') return Boolean(emp.isIncoming);
+  if (fv === 'locked') return Boolean(emp.manualLocked);
+  if (fv === 'manualMoved') return isManualMovedEmp(emp);
+  if (fv === 'extra') return Boolean(emp.isExtraQuota);
+  if (fv === 'signal') return Boolean(emp.signal);
+  if (fv === 'F') return emp.gender === '여';
+  if (fv === 'exemptAge') return Boolean(emp.isTransferExemptAge || emp.birthYear === getTargetYears().transferExemptYear);
+  return false;
+}
+
+function matchesAnyEmpFilter(emp, fArr, moved) {
+  if (!fArr || !fArr.length || fArr.includes('all')) return true;
+  return fArr.some(fv => matchesSingleEmpFilter(emp, fv, moved));
+}
+
+function toggleEmpFilterMenu(ev) {
+  ev.stopPropagation();
+  const wrap = document.getElementById('emp-filter-wrap');
+  if (wrap) wrap.classList.toggle('open');
+}
+
+function closeEmpFilterMenu() {
+  document.getElementById('emp-filter-wrap')?.classList.remove('open');
+}
+
+function syncEmpFilterUI() {
+  const fArr = getEmpFilterValues();
+  const isAll = fArr.length === 1 && fArr[0] === 'all';
+  const menu = document.getElementById('emp-filter-menu');
+  const btn = document.getElementById('emp-filter-btn');
+  const labels = [];
+  if (menu) {
+    menu.querySelectorAll('.msel-item').forEach(item => {
+      const val = item.dataset.val;
+      const active = fArr.includes(val);
+      item.classList.toggle('active', active);
+      if (active) labels.push(item.querySelector('span')?.textContent?.trim() || val);
+    });
+  }
+  if (btn) {
+    if (isAll || !labels.length) {
+      btn.textContent = '전체 강조/표시';
+      btn.title = '클릭: 단일 선택 · Ctrl+클릭: 복수 선택';
+    } else if (labels.length === 1) {
+      btn.textContent = labels[0];
+      btn.title = `${labels[0]} (Ctrl+클릭으로 복수 선택 가능)`;
+    } else {
+      btn.textContent = `${labels[0]} 외 ${labels.length - 1}개`;
+      btn.title = `선택된 필터: ${labels.join(', ')}`;
+    }
+  }
+}
+
+function onEmpFilterItemClick(ev, val) {
+  ev.stopPropagation();
+  const isMulti = ev.ctrlKey || ev.metaKey;
+  let cur = getEmpFilterValues().slice();
+  if (val === 'all') {
+    cur = ['all'];
+    closeEmpFilterMenu();
+  } else if (isMulti) {
+    cur = cur.filter(x => x !== 'all');
+    const idx = cur.indexOf(val);
+    if (idx >= 0) cur.splice(idx, 1);
+    else cur.push(val);
+    if (!cur.length) cur = ['all'];
+  } else {
+    cur = [val];
+    closeEmpFilterMenu();
+  }
+  state.filters.empFilters = cur;
+  syncEmpFilterUI();
+  renderEmp();
+}
+
+document.addEventListener('click', ev => {
+  const wrap = document.getElementById('emp-filter-wrap');
+  if (wrap && !wrap.contains(ev.target)) wrap.classList.remove('open');
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') closeEmpFilterMenu();
+});
+
 function getEmpTableList(q, f, rf) {
+  const fArr = Array.isArray(f) ? f : (f ? [f] : ['all']);
+  const hasEmpFilter = fArr.length > 0 && !(fArr.length === 1 && fArr[0] === 'all');
   return state.employees.filter(e => {
     if (q && !`${e.name} ${e.id} ${getDispStation(e)||''} ${e.address}`.toLowerCase().includes(q)) return false;
-    if (f === 'F' && e.gender !== '여') return false;
-    if (f === 'signal' && !e.signal) return false;
-    if (f === 'locked' && !e.manualLocked) return false;
-    if (f === 'eligible' && e.eligibility !== 'eligible') return false;
-    if (f === 'moved' && !(e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift))) return false;
-    if (f === 'incoming' && !e.isIncoming) return false;
-    if (f === 'extra' && !e.isExtraQuota) return false;
+    const moved = e.origStation && e.curStation && e.curStation !== e.origStation;
+    if (hasEmpFilter && !matchesAnyEmpFilter(e, fArr, moved)) return false;
     if (rf && rf !== 'all' && String(e.rankNum) !== rf) return false;
     return true;
   });
 }
 
 function renderEmp() {
+  syncEmpFilterUI();
   const q = (document.getElementById('emp-q').value || '').toLowerCase();
-  const f = document.getElementById('emp-filter').value;
+  const f = getEmpFilterValues();
   const rf = document.getElementById('emp-rank-filter')?.value || 'all';
   const view = state.filters.empView;
   const body = document.getElementById('emp-body');
@@ -6659,22 +6806,10 @@ function renderSpotlight(q) {
 
 // [발령문 작성] hr (29).html exportPlanCSV() 정렬 및 공식 발령문 포맷 .xlsx 출력
 function exportAppointmentOrderXlsx() {
-  // 1) 현재 배치된 이동·전입 직원 수집
-  const movedList = state.employees.filter(e =>
-    e.isIncoming || (e.origStation && e.curStation && e.curStation !== e.origStation)
-  );
-  // 2) 누적 업로드/수동 추가된 타호선 전입자(state.inCsvList) 전원이 누락 없이 반영되도록 병합
+  const movedList = getStationTransferList();
   const inSeqMap = new Map();
-  state.inCsvList.forEach((inc, idx) => {
-    const seq = inc.inSeq || (idx + 1);
-    inSeqMap.set(cleanEmpId(inc.id), seq);
-    if (hasOutCsvId(inc.id)) return;
-    const existing = movedList.find(e => isSameEmpId(e.id, inc.id));
-    if (existing) {
-      if (!existing.inSeq) existing.inSeq = seq;
-    } else {
-      movedList.push({ ...inc, inSeq: seq });
-    }
+  (state.inCsvList || []).forEach((inc, idx) => {
+    inSeqMap.set(cleanEmpId(inc.id), inc.inSeq || (idx + 1));
   });
 
   if (!movedList.length) {
