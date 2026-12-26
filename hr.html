@@ -5176,7 +5176,17 @@ function renderAll() {
   rebuildPlanItems();
   renderGlobalKPIs();
   const activePage = PAGES.find(p => document.getElementById('pg-' + p)?.classList.contains('on')) || 'overview';
+  const curWrap = document.querySelector('#emp-body .roster-wrap');
+  const savedLeft = curWrap ? curWrap.scrollLeft : null;
+  const savedTop = curWrap ? curWrap.scrollTop : null;
   renderPage(activePage);
+  if (activePage === 'emp' && savedLeft !== null) {
+    const nxtWrap = document.querySelector('#emp-body .roster-wrap');
+    if (nxtWrap) {
+      nxtWrap.scrollLeft = savedLeft;
+      nxtWrap.scrollTop = savedTop;
+    }
+  }
   if (state.selectedEmpId && (state.employees.some(e => e.id === state.selectedEmpId) || state.excluded.some(e => e.id === state.selectedEmpId))) {
     openEmpDrawer(state.selectedEmpId, false);
   }
@@ -6446,7 +6456,15 @@ function renderEmp() {
 
   if (view === 'roster') {
     if (!state.employees.length) { body.innerHTML = '<div class="empty">업로드된 직원 명부가 없습니다. <b>전체 현황</b>에서 엑셀 파일을 불러오세요.</div>'; return; }
+    const prevWrap = body.querySelector('.roster-wrap');
+    const prevScrollLeft = prevWrap ? prevWrap.scrollLeft : 0;
+    const prevScrollTop = prevWrap ? prevWrap.scrollTop : 0;
     body.innerHTML = renderRosterMatrix({ pool: state.employees, isBefore: false, q, f, rf });
+    const nextWrap = body.querySelector('.roster-wrap');
+    if (nextWrap && prevWrap) {
+      nextWrap.scrollLeft = prevScrollLeft;
+      nextWrap.scrollTop = prevScrollTop;
+    }
     bindChipEvents(body);
   } else if (view === 'before') {
     if (!beforePool.length) {
@@ -6730,22 +6748,13 @@ function manualMoveEmployee(empId, targetStId, targetShift) {
   if (!emp || !st) return;
   const isChief = isChiefRole(emp.position);
   const effShift = isChief ? '일근' : targetShift;
-  if (isChief) {
-    if (st.type !== '관리역' && st.type !== '환승역' && st.type !== '독립역' && !(st.chiefQuota > 0)) {
-      return toast(`배치 불가(H4): ${emp.position}은 관리역·환승역·독립역에만 배치할 수 있습니다.`, 'err');
-    }
-    const existingChief = state.employees.find(e => e.id !== emp.id && getDispStation(e) === targetStId && isChiefRole(e.position));
-    if (existingChief) {
-      return toast(`중복 배치 금지(H4): ${targetStId}역에는 이미 ${existingChief.name}(${existingChief.position})이 배치되어 있습니다. (역당 1명 엄격 제한)`, 'err');
-    }
-  }
   const check = checkHardConstraints(emp, st, effShift, null, { ignoreTenure: true, ignoreRetire: true });
   pushHistory(`수동 이동(${emp.name}→${targetStId})`);
   emp.curStation = targetStId; emp.curShift = effShift;
   emp.manualLocked = true; emp.matchNote = '수동이동·고정';
   state.mode = 'after';
   renderAll(); openEmpDrawer(empId, false); scheduleAutoSave();
-  if (!check.ok) toast(`주의(하드제약 경고): ${check.violations.join(' / ')} — 수동 배치는 반영됨`, 'warn');
+  if (!check.ok) toast(`주의(하드제약 경고): ${check.violations.join(' / ')} — 수동 배치는 반영됨 (연쇄 이동 후 조정하세요)`, 'warn');
   else toast(`${emp.name} → ${targetStId} (${effShift}) 이동 및 고정 완료`, 'ok');
 }
 
