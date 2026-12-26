@@ -2379,7 +2379,7 @@ function restoreSnapshotData(d) {
   state.selectedProposal = d.selectedProposal || '1';
   state.inCsvList = d.inCsvList || [];
   state.inSeqCounter = d.inSeqCounter || state.inCsvList.length;
-  state.outCsvIds = new Set((d.outCsvIds || []).map(normOutIdKey).filter(Boolean));
+  state.outCsvIds = new Set((d.outCsvIds || []).map(normOutIdKey).filter(k => k && (/^\d+$/.test(k) || /^IN-/i.test(k))));
   applyExtraQuotaRules(state.employees, state.targetDate);
   Object.values(state.proposals || {}).forEach(snap => {
     if (snap && Array.isArray(snap.employees)) applyExtraQuotaRules(snap.employees, state.targetDate);
@@ -3249,7 +3249,7 @@ async function importTransferOutFile(ev) {
       const birthHint = iBd >= 0 ? String(row[iBd] || '').trim() : '';
       if (!rawId && !name) continue;
 
-      if (rawId) addOutCsvId(rawId);
+      if (rawId && (/^\d+$/.test(rawId) || /^IN-/i.test(rawId))) addOutCsvId(rawId);
 
       // 이미 제외된 인원인지 확인 (사번 정규화 또는 성명 일치 시 중복 제외 방지)
       if (state.excluded.some(e => (rawId && isSameEmpId(e.id, rawId)) || (!rawId && name && e.name === name))) {
@@ -5291,6 +5291,7 @@ function getOverviewDetailBaseList() {
     });
     if (state.outCsvIds && state.outCsvIds.size) {
       state.outCsvIds.forEach(k => {
+        if (!/^\d+$/.test(k) && !/^IN-/i.test(k)) return;
         if (!Array.from(byId.keys()).some(x => normOutIdKey(x) === k)) {
           const foundEx = state.excluded.find(e => normOutIdKey(e.id) === k);
           if (foundEx) byId.set(k, foundEx);
@@ -5773,7 +5774,7 @@ function getPlanColValue(e, colKey) {
   const dispStId = getDispStation(e);
   const dispSh = getDispShift(e);
   const curSt = dispStId ? getStation(dispStId) : null;
-  const moved = e.origStation && (e.curStation !== e.origStation || e.curShift !== e.origShift);
+  const moved = e.origStation && e.curStation && e.curStation !== e.origStation;
   switch (colKey) {
     case 'lock': return e.manualLocked ? '수동고정' : '일반';
     case 'id': return String(e.id || '');
@@ -6227,7 +6228,7 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
       html += `<td class="shift-cell ${warn ? 'warn-cell' : ''}"${tdAttrs}>`;
       for (const emp of list) {
         const isExcl = emp.eligibility === 'excluded';
-        const moved = emp.origStation && (emp.curStation !== emp.origStation || emp.curShift !== emp.origShift);
+        const moved = emp.origStation && emp.curStation && emp.curStation !== emp.origStation;
         let dim = false;
         if (q && !`${emp.name} ${emp.id} ${emp.jikl || ''} ${emp.rank} ${st.id} ${emp.position} ${isBefore ? (emp.reason || '') : ''}`.toLowerCase().includes(q)) dim = true;
         if (!dim && hasEmpFilter) {
@@ -7007,7 +7008,7 @@ function exportStyledXlsx() {
       for (let c = 0; c < state.stations.length; c++) {
         const emp = cols[c][i];
         if (!emp) { row.push({ v: '', s: 0 }); continue; }
-        const moved = emp.origStation && (emp.curStation !== emp.origStation || emp.curShift !== emp.origShift);
+        const moved = emp.origStation && emp.curStation && emp.curStation !== emp.origStation;
         let stId = emp.gender === '남' ? 3 : 4;
         if (sh === '일근' && emp.position.includes('역장')) stId = emp.gender === '남' ? 5 : 6;
         if (moved) stId = emp.gender === '남' ? 8 : 9;
@@ -7051,7 +7052,7 @@ function exportStyledXlsx() {
   // Sheet 3: 발령상세내역
   const sh3Rows = [['사번','성명','성별','직렬','직급','직위','기존역','기존조','배치역','배치조','상태','거리점수','매칭근거'].map(h => ({ v:h, s:1 }))];
   state.employees.forEach(e => {
-    const st = getStation(e.curStation), moved = e.origStation !== e.curStation || e.curShift !== e.origShift;
+    const st = getStation(e.curStation), moved = e.origStation && e.curStation && e.curStation !== e.origStation;
     const status = e.manualLocked ? '수동고정' : (e.isExtraQuota ? '추가정원예외' : (e.isIncoming ? '타호선전입' : (moved ? '전보이동' : '기존유지')));
     sh3Rows.push([
       e.id, { v:e.name, s:e.gender==='남'?3:4 }, e.gender, e.jikl || '운영', e.rank, e.position,
