@@ -6909,10 +6909,6 @@ function exportAppointmentOrderXlsx() {
     if (jA !== jB) return jA - jB;
     const sA = stOrder(a.origStation), sB = stOrder(b.origStation);
     if (sA !== sB) return sA - sB;
-    if (a.isIncoming && b.isIncoming) {
-      const seqA = getInSeq(a), seqB = getInSeq(b);
-      if (seqA !== seqB) return seqA - seqB;
-    }
     return (a.name || '').localeCompare(b.name || '', 'ko');
   });
 
@@ -6944,7 +6940,7 @@ function exportAppointmentOrderXlsx() {
     const { jikl: jiklClean, rank: rankClean } = parseJiklAndRank(e.rank, e.jikl);
     const gradeCol = isTraineeEmp(e)
       ? '(수습) 운영 9급'
-      : `${jiklClean} ${rankClean}`;
+      : (e.rankNum === 1 || rankClean === '1급' ? rankClean : `${jiklClean} ${rankClean}`);
     let orderTxt = '대기/미정';
     if (curSt) {
       const curOfficial = toOfficialStName(curSt.id);
