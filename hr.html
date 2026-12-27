@@ -1355,14 +1355,37 @@ table.roster-table td.diff-zero { color: var(--ok); }
               <div class="msel-item" data-val="exemptAge" onclick="onEmpFilterItemClick(event,'exemptAge')"><span id="opt-exempt-age">발령제외(차기 공로연수·68년생)</span><span class="msel-chk">✓</span></div>
             </div>
           </div>
-          <select class="sel" id="emp-rank-filter" onchange="renderEmp()" aria-label="직급별 필터">
-            <option value="all">전체 직급</option>
-            <option value="1">1급</option>
-            <option value="2">2급</option><option value="3">3급</option><option value="4">4급</option>
-            <option value="5">5급</option><option value="6">6급</option><option value="7">7급</option>
-            <option value="8">8급</option><option value="9">9급</option>
-            <option value="biz">업무</option><option value="10">수습</option>
-          </select>
+          <div class="msel-wrap" id="emp-rank-filter-wrap">
+            <button type="button" class="msel-btn" id="emp-rank-filter-btn" onclick="toggleEmpRankFilterMenu(event)" title="클릭: 단일 선택 · Ctrl+클릭: 복수 선택">전체 직급</button>
+            <div class="msel-menu" id="emp-rank-filter-menu" role="listbox" aria-multiselectable="true">
+              <div class="msel-hint">클릭: 단일 · Ctrl+클릭: 복수 선택</div>
+              <div class="msel-item active" data-val="all" onclick="onEmpRankFilterItemClick(event,'all')"><span>전체 직급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="1" onclick="onEmpRankFilterItemClick(event,'1')"><span>1급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="2" onclick="onEmpRankFilterItemClick(event,'2')"><span>2급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="3" onclick="onEmpRankFilterItemClick(event,'3')"><span>3급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="4" onclick="onEmpRankFilterItemClick(event,'4')"><span>4급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="5" onclick="onEmpRankFilterItemClick(event,'5')"><span>5급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="6" onclick="onEmpRankFilterItemClick(event,'6')"><span>6급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="7" onclick="onEmpRankFilterItemClick(event,'7')"><span>7급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="8" onclick="onEmpRankFilterItemClick(event,'8')"><span>8급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="9" onclick="onEmpRankFilterItemClick(event,'9')"><span>9급</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="biz" onclick="onEmpRankFilterItemClick(event,'biz')"><span>업무</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="10" onclick="onEmpRankFilterItemClick(event,'10')"><span>수습</span><span class="msel-chk">✓</span></div>
+            </div>
+          </div>
+          <div class="msel-wrap" id="emp-grade-filter-wrap">
+            <button type="button" class="msel-btn" id="emp-grade-filter-btn" onclick="toggleEmpGradeFilterMenu(event)" title="클릭: 단일 선택 · Ctrl+클릭: 복수 선택 (이전 근무역 급지)">급지</button>
+            <div class="msel-menu" id="emp-grade-filter-menu" role="listbox" aria-multiselectable="true">
+              <div class="msel-hint">이전 근무역 급지 · Ctrl+클릭: 복수 선택</div>
+              <div class="msel-item active" data-val="all" onclick="onEmpGradeFilterItemClick(event,'all')"><span>전체 급지</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="A" onclick="onEmpGradeFilterItemClick(event,'A')"><span>A</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="B" onclick="onEmpGradeFilterItemClick(event,'B')"><span>B</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="C" onclick="onEmpGradeFilterItemClick(event,'C')"><span>C</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="D" onclick="onEmpGradeFilterItemClick(event,'D')"><span>D</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="E" onclick="onEmpGradeFilterItemClick(event,'E')"><span>E</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="지상" onclick="onEmpGradeFilterItemClick(event,'지상')"><span>지상</span><span class="msel-chk">✓</span></div>
+            </div>
+          </div>
           <button type="button" class="btn btn-p btn-sm" id="btn-emp-fullscreen" onclick="toggleEmpFullscreen()" title="직원일람표 전체화면 확대/축소 (Esc 닫기)">🔍 전체화면 확대</button>
           <span class="emp-fs-zoom" id="emp-fs-zoom">
             <span>배율</span>
@@ -2143,7 +2166,7 @@ const state = {
   weights: { vac: 40, addr: 90, grade: 80, rank: 20 },
   scoreWeights: { addr: 40, grade: 40, rank: 10, sig: 10 },
   thresholds: { intra: 0, inter: 18, l2: 54 },
-  filters: { empView: 'roster', empFilters: ['all'] },
+  filters: { empView: 'roster', empFilters: ['all'], empRankFilters: ['all'], empGradeFilters: ['all'] },
   activeConstraintFilter: null,
   planSort: { key: null, dir: 'asc' },
   planColFilters: {},
@@ -6172,7 +6195,7 @@ function setEmpZoom(pct) {
   if (lbl) lbl.textContent = val + '%';
 }
 
-function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
+function renderRosterMatrix({ pool, isBefore, q, f, rf, gf }) {
   const mgmtSpans = [];
   for (const st of state.stations) {
     if (mgmtSpans.length && mgmtSpans[mgmtSpans.length - 1].mgmt === st.mgmt) mgmtSpans[mgmtSpans.length - 1].span++;
@@ -6181,7 +6204,11 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
   const idx = buildStationIndex(pool, isBefore);
   const fArr = Array.isArray(f) ? f : (f ? [f] : ['all']);
   const hasEmpFilter = fArr.length > 0 && !(fArr.length === 1 && fArr[0] === 'all');
-  const isFiltered = Boolean(q || hasEmpFilter || rf !== 'all');
+  const rfArr = Array.isArray(rf) ? rf : (rf ? [rf] : ['all']);
+  const hasRankFilter = rfArr.length > 0 && !(rfArr.length === 1 && rfArr[0] === 'all');
+  const gfArr = Array.isArray(gf) ? gf : (gf ? [gf] : ['all']);
+  const hasGradeFilter = gfArr.length > 0 && !(gfArr.length === 1 && gfArr[0] === 'all');
+  const isFiltered = Boolean(q || hasEmpFilter || hasRankFilter || hasGradeFilter);
   const stFilterCounts = {};
   state.stations.forEach(st => { stFilterCounts[st.id] = 0; });
   let totalFilterMatched = 0;
@@ -6239,9 +6266,11 @@ function renderRosterMatrix({ pool, isBefore, q, f, rf }) {
         if (!dim && hasEmpFilter) {
           if (!matchesAnyEmpFilter(emp, fArr, moved)) dim = true;
         }
-        if (!dim && rf !== 'all') {
-          if (rf === 'biz') { if (emp.jikl !== '업무') dim = true; }
-          else if (String(emp.rankNum) !== rf) dim = true;
+        if (!dim && hasRankFilter) {
+          if (!matchesAnyEmpRankFilter(emp, rfArr)) dim = true;
+        }
+        if (!dim && hasGradeFilter) {
+          if (!matchesAnyEmpGradeFilter(emp, gfArr)) dim = true;
         }
         if (!dim) {
           stFilterCounts[st.id]++;
@@ -6412,41 +6441,187 @@ function onEmpFilterItemClick(ev, val) {
   renderEmp();
 }
 
+function getEmpRankFilterValues() {
+  const arr = state.filters && Array.isArray(state.filters.empRankFilters) ? state.filters.empRankFilters : ['all'];
+  return arr.length ? arr : ['all'];
+}
+function matchesAnyEmpRankFilter(emp, rfArr) {
+  if (!rfArr || !rfArr.length || rfArr.includes('all')) return true;
+  return rfArr.some(rv => rv === 'biz' ? (emp.jikl === '업무') : (String(emp.rankNum) === rv));
+}
+function toggleEmpRankFilterMenu(ev) {
+  ev.stopPropagation();
+  closeEmpFilterMenu();
+  closeEmpGradeFilterMenu();
+  document.getElementById('emp-rank-filter-wrap')?.classList.toggle('open');
+}
+function closeEmpRankFilterMenu() {
+  document.getElementById('emp-rank-filter-wrap')?.classList.remove('open');
+}
+function syncEmpRankFilterUI() {
+  const rfArr = getEmpRankFilterValues();
+  const isAll = rfArr.length === 1 && rfArr[0] === 'all';
+  const menu = document.getElementById('emp-rank-filter-menu');
+  const btn = document.getElementById('emp-rank-filter-btn');
+  const labels = [];
+  if (menu) {
+    menu.querySelectorAll('.msel-item').forEach(item => {
+      const val = item.dataset.val;
+      const active = rfArr.includes(val);
+      item.classList.toggle('active', active);
+      if (active) labels.push(item.querySelector('span')?.textContent?.trim() || val);
+    });
+  }
+  if (btn) {
+    if (isAll || !labels.length) {
+      btn.textContent = '전체 직급';
+      btn.title = '클릭: 단일 선택 · Ctrl+클릭: 복수 선택';
+    } else if (labels.length === 1) {
+      btn.textContent = labels[0];
+      btn.title = `${labels[0]} (Ctrl+클릭으로 복수 선택 가능)`;
+    } else {
+      btn.textContent = `${labels[0]} 외 ${labels.length - 1}개`;
+      btn.title = `선택된 직급: ${labels.join(', ')}`;
+    }
+  }
+}
+function onEmpRankFilterItemClick(ev, val) {
+  ev.stopPropagation();
+  const isMulti = ev.ctrlKey || ev.metaKey;
+  let cur = getEmpRankFilterValues().slice();
+  if (val === 'all') {
+    cur = ['all'];
+    closeEmpRankFilterMenu();
+  } else if (isMulti) {
+    cur = cur.filter(x => x !== 'all');
+    const idx = cur.indexOf(val);
+    if (idx >= 0) cur.splice(idx, 1);
+    else cur.push(val);
+    if (!cur.length) cur = ['all'];
+  } else {
+    cur = [val];
+    closeEmpRankFilterMenu();
+  }
+  state.filters.empRankFilters = cur;
+  syncEmpRankFilterUI();
+  renderEmp();
+}
+
+function getEmpGradeFilterValues() {
+  const arr = state.filters && Array.isArray(state.filters.empGradeFilters) ? state.filters.empGradeFilters : ['all'];
+  return arr.length ? arr : ['all'];
+}
+function matchesAnyEmpGradeFilter(emp, gfArr) {
+  if (!gfArr || !gfArr.length || gfArr.includes('all')) return true;
+  const g = String(emp.origGrade || '').trim();
+  return gfArr.includes(g);
+}
+function toggleEmpGradeFilterMenu(ev) {
+  ev.stopPropagation();
+  closeEmpFilterMenu();
+  closeEmpRankFilterMenu();
+  document.getElementById('emp-grade-filter-wrap')?.classList.toggle('open');
+}
+function closeEmpGradeFilterMenu() {
+  document.getElementById('emp-grade-filter-wrap')?.classList.remove('open');
+}
+function syncEmpGradeFilterUI() {
+  const gfArr = getEmpGradeFilterValues();
+  const isAll = gfArr.length === 1 && gfArr[0] === 'all';
+  const menu = document.getElementById('emp-grade-filter-menu');
+  const btn = document.getElementById('emp-grade-filter-btn');
+  const labels = [];
+  if (menu) {
+    menu.querySelectorAll('.msel-item').forEach(item => {
+      const val = item.dataset.val;
+      const active = gfArr.includes(val);
+      item.classList.toggle('active', active);
+      if (active) labels.push(item.querySelector('span')?.textContent?.trim() || val);
+    });
+  }
+  if (btn) {
+    if (isAll || !labels.length) {
+      btn.textContent = '급지';
+      btn.title = '클릭: 단일 선택 · Ctrl+클릭: 복수 선택 (이전 근무역 급지)';
+    } else if (labels.length === 1) {
+      btn.textContent = `급지: ${labels[0]}`;
+      btn.title = `이전 근무역 급지: ${labels[0]} (Ctrl+클릭으로 복수 선택 가능)`;
+    } else {
+      btn.textContent = `급지: ${labels[0]} 외 ${labels.length - 1}`;
+      btn.title = `이전 근무역 급지: ${labels.join(', ')}`;
+    }
+  }
+}
+function onEmpGradeFilterItemClick(ev, val) {
+  ev.stopPropagation();
+  const isMulti = ev.ctrlKey || ev.metaKey;
+  let cur = getEmpGradeFilterValues().slice();
+  if (val === 'all') {
+    cur = ['all'];
+    closeEmpGradeFilterMenu();
+  } else if (isMulti) {
+    cur = cur.filter(x => x !== 'all');
+    const idx = cur.indexOf(val);
+    if (idx >= 0) cur.splice(idx, 1);
+    else cur.push(val);
+    if (!cur.length) cur = ['all'];
+  } else {
+    cur = [val];
+    closeEmpGradeFilterMenu();
+  }
+  state.filters.empGradeFilters = cur;
+  syncEmpGradeFilterUI();
+  renderEmp();
+}
+
 document.addEventListener('click', ev => {
   const wrap = document.getElementById('emp-filter-wrap');
   if (wrap && !wrap.contains(ev.target)) wrap.classList.remove('open');
+  const rWrap = document.getElementById('emp-rank-filter-wrap');
+  if (rWrap && !rWrap.contains(ev.target)) rWrap.classList.remove('open');
+  const gWrap = document.getElementById('emp-grade-filter-wrap');
+  if (gWrap && !gWrap.contains(ev.target)) gWrap.classList.remove('open');
 });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') closeEmpFilterMenu();
+  if (ev.key === 'Escape') {
+    closeEmpFilterMenu();
+    closeEmpRankFilterMenu();
+    closeEmpGradeFilterMenu();
+  }
 });
 
-function getEmpTableList(q, f, rf) {
+function getEmpTableList(q, f, rf, gf) {
   const fArr = Array.isArray(f) ? f : (f ? [f] : ['all']);
   const hasEmpFilter = fArr.length > 0 && !(fArr.length === 1 && fArr[0] === 'all');
+  const rfArr = Array.isArray(rf) ? rf : (rf ? [rf] : ['all']);
+  const hasRankFilter = rfArr.length > 0 && !(rfArr.length === 1 && rfArr[0] === 'all');
+  const gfArr = Array.isArray(gf) ? gf : (gf ? [gf] : ['all']);
+  const hasGradeFilter = gfArr.length > 0 && !(gfArr.length === 1 && gfArr[0] === 'all');
   return state.employees.filter(e => {
     if (q && !`${e.name} ${e.id} ${getDispStation(e)||''} ${e.address}`.toLowerCase().includes(q)) return false;
     const moved = e.origStation && e.curStation && e.curStation !== e.origStation;
     if (hasEmpFilter && !matchesAnyEmpFilter(e, fArr, moved)) return false;
-    if (rf && rf !== 'all') {
-      if (rf === 'biz') { if (e.jikl !== '업무') return false; }
-      else if (String(e.rankNum) !== rf) return false;
-    }
+    if (hasRankFilter && !matchesAnyEmpRankFilter(e, rfArr)) return false;
+    if (hasGradeFilter && !matchesAnyEmpGradeFilter(e, gfArr)) return false;
     return true;
   });
 }
 
 function renderEmp() {
   syncEmpFilterUI();
+  syncEmpRankFilterUI();
+  syncEmpGradeFilterUI();
   const q = (document.getElementById('emp-q').value || '').toLowerCase();
   const f = getEmpFilterValues();
-  const rf = document.getElementById('emp-rank-filter')?.value || 'all';
+  const rf = getEmpRankFilterValues();
+  const gf = getEmpGradeFilterValues();
   const view = state.filters.empView;
   const body = document.getElementById('emp-body');
   const unpBox = document.getElementById('emp-unplaced');
 
   const beforePool = getEmpBeforePool();
   const eligibleList = getEmpEligibleList(q);
-  const tableList = getEmpTableList(q, f, rf);
+  const tableList = getEmpTableList(q, f, rf, gf);
 
   const bRoster = document.getElementById('emp-v-roster');
   const bBefore = document.getElementById('emp-v-before');
@@ -6472,7 +6647,7 @@ function renderEmp() {
     const prevWrap = body.querySelector('.roster-wrap');
     const prevScrollLeft = prevWrap ? prevWrap.scrollLeft : 0;
     const prevScrollTop = prevWrap ? prevWrap.scrollTop : 0;
-    body.innerHTML = renderRosterMatrix({ pool: state.employees, isBefore: false, q, f, rf });
+    body.innerHTML = renderRosterMatrix({ pool: state.employees, isBefore: false, q, f, rf, gf });
     const nextWrap = body.querySelector('.roster-wrap');
     if (nextWrap && prevWrap) {
       nextWrap.scrollLeft = prevScrollLeft;
@@ -6484,7 +6659,7 @@ function renderEmp() {
       body.innerHTML = '<div class="empty">업로드된 발령 전 직원 명부가 없습니다. <b>전체 현황</b>에서 전직원명부 엑셀 파일을 불러오세요.</div>';
       return;
     }
-    body.innerHTML = renderRosterMatrix({ pool: beforePool, isBefore: true, q, f, rf });
+    body.innerHTML = renderRosterMatrix({ pool: beforePool, isBefore: true, q, f, rf, gf });
     bindChipEvents(body);
   } else if (view === 'eligible') {
     const list = eligibleList;
