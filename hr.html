@@ -1351,6 +1351,7 @@ table.roster-table td.diff-zero { color: var(--ok); }
               <div class="msel-item" data-val="extra" onclick="onEmpFilterItemClick(event,'extra')"><span>추가정원 예외자</span><span class="msel-chk">✓</span></div>
               <div class="msel-item" data-val="signal" onclick="onEmpFilterItemClick(event,'signal')"><span>신호기자격 보유</span><span class="msel-chk">✓</span></div>
               <div class="msel-item" data-val="F" onclick="onEmpFilterItemClick(event,'F')"><span>여직원</span><span class="msel-chk">✓</span></div>
+              <div class="msel-item" data-val="movedUnder18" onclick="onEmpFilterItemClick(event,'movedUnder18')"><span>전보발령(18개월 미만)</span><span class="msel-chk">✓</span></div>
               <div class="msel-item" data-val="birthNext" onclick="onEmpFilterItemClick(event,'birthNext')"><span id="opt-birth-next">1969년생</span><span class="msel-chk">✓</span></div>
               <div class="msel-item" data-val="exemptAge" onclick="onEmpFilterItemClick(event,'exemptAge')"><span id="opt-exempt-age">발령제외(차기 공로연수·68년생)</span><span class="msel-chk">✓</span></div>
             </div>
@@ -6371,6 +6372,15 @@ function matchesSingleEmpFilter(emp, fv, moved) {
   if (fv === 'extra') return Boolean(emp.isExtraQuota);
   if (fv === 'signal') return Boolean(emp.signal);
   if (fv === 'F') return emp.gender === '여';
+  if (fv === 'movedUnder18') {
+    const thInter = getThresholds().inter;
+    if (!moved || emp.isIncoming || (emp.mgmtMonths || 0) >= thInter) return false;
+    const origSt = getStation(emp.origStation);
+    const curSt = getStation(emp.curStation);
+    const origMgmt = emp.origMgmt || (origSt ? origSt.mgmt : '');
+    const curMgmt = curSt ? curSt.mgmt : '';
+    return Boolean(origMgmt && curMgmt && origMgmt !== curMgmt);
+  }
   if (fv === 'birthNext') return Boolean(emp.birthYear === getTargetYears().transferExemptYear + 1);
   if (fv === 'exemptAge') return Boolean(emp.isTransferExemptAge || emp.birthYear === getTargetYears().transferExemptYear);
   return false;
