@@ -565,6 +565,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
   <details class="card">
     <summary class="ch"><span class="step">11</span><h2>수신처 (관련부서)</h2><span class="chev">▶</span></summary>
     <div class="cb">
+      <p class="help">기본 4곳(안전관리처·종합관제소·여객사업처·제N여객사업소)은 늘 포함되고, <b>사고 유형(분류·1차원인 상세)</b>에 따라 기술부서가 자동으로 붙습니다 — <b>기계·승강설비</b>: 기계환경사업소 / <b>누수·배수</b>: 기계환경사업소·시설사업소 / <b>차량고장</b>: 차량처 / <b>조명·전력·정전</b>: 전기사업소. 비설비 사고는 기본 4곳만 유지됩니다.</p>
       <div class="dlist" id="listRecipients"></div>
       <div class="dbar">
         <button type="button" class="btn xs" data-add="recipients">+ 수신처 추가</button>
@@ -872,13 +873,33 @@ function normArrows(s){
 var LS_KEY = 'trendReportDashboard.v3';
 var LS_KEY_OLD = 'trendReportDashboard.v2';
 var LS_KEY_V1 = 'trendReportDashboard.v1';
+/* v3.3 기본 수신처 4곳 (기술부서 행은 사고 유형에 따라 syncRecipientsByType 이 자동 관리) */
 var DEFAULT_RECIPIENTS = [
   ['안전수송본부', '안전관리처'],
   ['안전수송본부', '종합관제소'],
   ['경영지원본부', '여객사업처'],
-  ['경영지원본부', '제1여객사업소'],
-  ['기술혁신본부', '기계환경사업소']
+  ['경영지원본부', '제1여객사업소']
 ];
+/* v3.3 사고 유형별 기술부서 수신처 — 부산교통공사 공식 조직도(2026) 기준
+   기술혁신본부: 차량처 / 전기기계환경처 > 전기사업소·기계환경사업소 / 신호통신처 > 신호통신사업소
+   철도건설본부: 시설건설처 > 시설사업소 */
+var TECH_PARENT_BY_DEPT = {
+  '기계환경사업소': '기술혁신본부',
+  '차량처': '기술혁신본부',
+  '전기사업소': '기술혁신본부',
+  '시설사업소': '철도건설본부'
+};
+/* 사고 유형 → 자동 포함할 기술부서 (표에 나열되는 순서) */
+var TECH_ROUTING = {
+  mech:     ['기계환경사업소'],
+  leak:     ['기계환경사업소', '시설사업소'],
+  vehicle:  ['차량처'],
+  electric: ['전기사업소']
+};
+var TECH_DEPTS = ['기계환경사업소', '차량처', '전기사업소', '시설사업소'];
+function isTechDept(dept){
+  return TECH_DEPTS.indexOf(String(dept == null ? '' : dept).trim()) !== -1;
+}
 /* v3.2 호선별 보고(수신)부서 연동 — 1호선 제1여객사업소 · 2호선 제2여객사업소 · 3호선 제3여객사업소 */
 var LINE_OFFICE_MAP = {'1': '제1여객사업소', '2': '제2여객사업소', '3': '제3여객사업소'};
 var LINE_OFFICE_RE = /^제[123]여객사업소$/;
@@ -915,13 +936,87 @@ function activeLineKey(st){
   var lk = lineFromState(st);
   return (lk === '1' || lk === '2' || lk === '3') ? lk : '';
 }
-function defaultRecipients(line){
+/* v3.3 사고 유형 판별 — 분류(중·소분류)와 1차원인상세 기준
+   mech: 기계·승강(E/L·E/S·PSD) 설비 · leak: 누수·배수·침수·수배관 · vehicle: 차량고장 · electric: 조명·전력·정전 · none: 비설비 사고
+   우선순위: 소분류(구체적인 분류) → 중분류 '차량이상' → 1차원인상세(분류가 '기타'일 때의 보완)
+   '역사 설비 고장'처럼 넓은 설비 분류는 상황·제목의 누수·배수 신호를 보고 leak / mech 를 가른다. */
+var LEAK_RE = /누수|배수|침수|수배관|급배수|배관|오수|폐수/;
+function incidentType(st){
+  var m = (st && st.meta) || {}, q = (st && st.quick) || {};
+  var catM = String(m.catM || '').trim();
+  var catS = String(m.catS || '').trim();
+  var c1d = String(m.cause1d || '').trim();
+  var situ = String(q.situ || '').trim();
+  var title = String(m.title || '').trim();
+  if(catS){
+    if(/전동차|차량/.test(catS)) return 'vehicle';
+    if(/전력|전기|조명|정전|전원|분전반/.test(catS)) return 'electric';
+    if(LEAK_RE.test(catS)) return 'leak';
+    if(/승강|기계|PSD|승강장\s*안전문/.test(catS)) return 'mech';
+    if(/신호/.test(catS)) return 'none';
+    if(/역사\s*설비|설비\s*고장/.test(catS)) return LEAK_RE.test(c1d + ' ' + situ + ' ' + title) ? 'leak' : 'mech';
+  }
+  if(/차량|전동차/.test(catM)) return 'vehicle';
+  if(c1d){
+    if(/전동차|차량/.test(c1d)) return 'vehicle';
+    if(/전원|전기|전력|조명|정전|분전반/.test(c1d)) return 'electric';
+    if(LEAK_RE.test(c1d)) return 'leak';
+    if(/E\s*\/?\s*[LS](?![A-Za-z])|엘리베이터|에스컬레이터|승강기|PSD|승강장\s*안전문|기계|설비|파손/.test(c1d)) return 'mech';
+    if(/신호/.test(c1d)) return 'none';
+  }
+  if(LEAK_RE.test(situ + ' ' + title)) return 'leak';
+  return 'none';
+}
+/* v3.3 기술부서 수신처 자동 연동 — 유형에 맞는 기술부서 행만 관리한다.
+   · 유형에 맞는 행이 없으면 제N여객사업소 행 바로 뒤(다른 기술행이 있으면 그 뒤)에 원하는 순서대로 추가
+   · 유형에 없는 기술부서 행·중복 기술부서 행은 제거 (예: leak → mech 전환 시 시설사업소 제거)
+   · 기본 4개 행과 사용자가 추가한 행의 상위부서·수신부서·비고·사용 여부는 건드리지 않는다
+   · 같은 기술부서 행이 이미 있으면 비고·사용 여부를 유지하고, 부서가 바뀔 때만 비고를 비운다 */
+function syncRecipientsByType(st){
+  st = st || state;
+  if(!st || !Array.isArray(st.recipients)) return false;
+  var wantDepts = TECH_ROUTING[incidentType(st)] || [];
+  var list = st.recipients;
+  var changed = false;
+  var kept = {}, remove = [];
+  for(var i = 0; i < list.length; i++){
+    var r = list[i];
+    if(!r || !isTechDept(r.dept)) continue;
+    var d = String(r.dept || '').trim();
+    if(wantDepts.indexOf(d) !== -1 && !kept[d]) kept[d] = r;
+    else remove.push(i);
+  }
+  for(var j = remove.length - 1; j >= 0; j--){ list.splice(remove[j], 1); changed = true; }
+  for(var k = 0; k < wantDepts.length; k++){
+    var kr = kept[wantDepts[k]];
+    if(kr && !String(kr.parent || '').trim()){ kr.parent = TECH_PARENT_BY_DEPT[wantDepts[k]] || ''; changed = true; }
+  }
+  var missing = wantDepts.filter(function(d){ return !kept[d]; });
+  if(missing.length){
+    var at = lineOfficeRecipientIndex(list);
+    var insertAt = (at >= 0) ? (at + 1) : list.length;
+    for(var t = 0; t < list.length; t++){
+      if(list[t] && isTechDept(list[t].dept) && t + 1 > insertAt) insertAt = t + 1;
+    }
+    for(var n = 0; n < missing.length; n++){
+      list.splice(insertAt + n, 0, {use: true, parent: TECH_PARENT_BY_DEPT[missing[n]] || '', dept: missing[n], note: ''});
+    }
+    changed = true;
+  }
+  return changed;
+}
+function defaultRecipients(line, type){
   var office = lineOfficeName(line);
-  return DEFAULT_RECIPIENTS.map(function(p){
+  var out = DEFAULT_RECIPIENTS.map(function(p){
     var dept = p[1];
     if(office && LINE_OFFICE_RE.test(dept)) dept = office;
     return {use: true, parent: p[0], dept: dept, note: ''};
   });
+  var techs = TECH_ROUTING[type] || [];
+  techs.forEach(function(d){
+    out.push({use: true, parent: TECH_PARENT_BY_DEPT[d] || '', dept: d, note: ''});
+  });
+  return out;
 }
 function blankTrain(){ return {line:'', dir:'', from:'', to:'', formation:'', trainNo:'', note:''}; }
 function blankPerson(){ return {type:'', empNo:'', name:'', rank:'', org:'', age:'', tenure:'', role:''}; }
@@ -997,6 +1092,8 @@ function hydrate(raw){
   if(!s.people.length) s.people.push(blankPerson());
   if(!s.actions.length) s.actions.push(blankAction());
   if(!s.victims.length) s.victims.push(blankVictim());
+  /* v3.3 저장 상태(이전 버전 포함)도 호선·사고 유형에 맞게 수신처를 맞춘다 */
+  syncRecipientsByType(s);
   return s;
 }
 
@@ -1581,7 +1678,7 @@ function guessCategory(text){
     m.catM = '차량이상'; m.catS = '전동차 고장';
     m.cause1 = '시설장비결함'; m.cause1d = '전동차 고장';
     m.cause2 = '기타'; m.cause2d = '기타';
-  } else if(/정전|전원|전력/.test(t)){
+  } else if(/정전|전원|전력|조명|분전반|소등/.test(t)){
     m.catM = '시설물이상'; m.catS = '전력 장애';
     m.cause1 = '시설장비결함'; m.cause1d = '전원 장애';
     m.cause2 = '기타'; m.cause2d = '기타';
@@ -1625,9 +1722,11 @@ function quickBuild(){
   var t = buildTitle();
   var s = buildSummary();
   guessCategory(String(q.situ || '') + ' ' + String(q.damage || ''));
+  var recChanged = syncRecipientsByType(state); /* v3.3 사고 유형별 기술부서 수신처 연동 */
   autoFillKakao();
   syncLines();
   rebuild('actions');
+  if(recChanged) rebuild('recipients');
   syncInputs();
   renderAll();
   if(!t && !s) { toast('빠른 작성의 설비·상황 또는 피해 요약을 먼저 입력해 주세요.'); return; }
@@ -2049,6 +2148,7 @@ function applyScenario(i){
   clearIgnored();
   resetIncidentBaseline();
   syncLines();
+  syncRecipientsByType(state); /* v3.3 표준 안의 사고 유형에 맞는 기술부서 수신처 */
   syncInputs();
   rebuildAll();
   renderAll();
@@ -2831,6 +2931,10 @@ function onFieldEdit(e){
   } else if(el.type !== 'checkbox' && el.type !== 'date'){
     captureAuthorOverride(path); /* 오탈자 검사 후 사용자가 직접 고친 필드는 작성자 우선 */
   }
+  /* v3.3 분류(중·소)나 1차원인 상세가 바뀌면 사고 유형에 맞는 기술부서 수신처를 자동 연동 */
+  if(path === 'meta.catM' || path === 'meta.catS' || path === 'meta.cause1d'){
+    if(syncRecipientsByType(state)) rebuild('recipients');
+  }
   renderAll();
 }
 /* 장소 입력 확정(blur/change) 시 호선・역 선택 동기화 */
@@ -2949,7 +3053,7 @@ function bind(){
     rebuild('actions'); renderAll(); toast('조치사항을 시간순으로 정렬했습니다.');
   });
   $('#btnResetRecipients').addEventListener('click', function(){
-    state.recipients = defaultRecipients(activeLineKey(state));
+    state.recipients = defaultRecipients(activeLineKey(state), incidentType(state));
     rebuild('recipients'); renderAll(); toast('수신처를 기본값으로 되돌렸습니다.');
   });
   $('#btnPrint').addEventListener('click', doPrint);
