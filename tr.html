@@ -879,8 +879,49 @@ var DEFAULT_RECIPIENTS = [
   ['경영지원본부', '제1여객사업소'],
   ['기술혁신본부', '기계환경사업소']
 ];
-function defaultRecipients(){
-  return DEFAULT_RECIPIENTS.map(function(p){ return {use: true, parent: p[0], dept: p[1], note: ''}; });
+/* v3.2 호선별 보고(수신)부서 연동 — 1호선 제1여객사업소 · 2호선 제2여객사업소 · 3호선 제3여객사업소 */
+var LINE_OFFICE_MAP = {'1': '제1여객사업소', '2': '제2여객사업소', '3': '제3여객사업소'};
+var LINE_OFFICE_RE = /^제[123]여객사업소$/;
+function lineOfficeName(line){
+  return LINE_OFFICE_MAP[String(line == null ? '' : line).trim()] || '';
+}
+/* 경영지원본부 여객사업소 행: 수신부서가 제N여객사업소인 행, 없으면 기본 4번째 행(경영지원본부 소속) */
+function lineOfficeRecipientIndex(list){
+  if(!Array.isArray(list)) return -1;
+  for(var i = 0; i < list.length; i++){
+    var r = list[i];
+    if(r && LINE_OFFICE_RE.test(String(r.dept || '').trim())) return i;
+  }
+  var d = list[3];
+  if(d && String(d.parent || '').trim() === '경영지원본부') return 3;
+  return -1;
+}
+/* 호선에 맞춰 해당 행의 수신부서만 갱신. 다른 행과 상위부서·비고·사용 여부는 건드리지 않는다. */
+function syncLineOffice(line){
+  var office = lineOfficeName(line);
+  if(!office || !state || !Array.isArray(state.recipients)) return false;
+  var idx = lineOfficeRecipientIndex(state.recipients);
+  if(idx < 0) return false;
+  var row = state.recipients[idx];
+  if(String(row.dept || '').trim() === office) return false;
+  row.dept = office;
+  return true;
+}
+/* 현재 선택 호선(없으면 장소·역으로부터 추정) */
+function activeLineKey(st){
+  var u = st && st.ui && st.ui.line;
+  if(u === '1' || u === '2' || u === '3') return u;
+  if(!st || !st.meta || !st.quick) return '';
+  var lk = lineFromState(st);
+  return (lk === '1' || lk === '2' || lk === '3') ? lk : '';
+}
+function defaultRecipients(line){
+  var office = lineOfficeName(line);
+  return DEFAULT_RECIPIENTS.map(function(p){
+    var dept = p[1];
+    if(office && LINE_OFFICE_RE.test(dept)) dept = office;
+    return {use: true, parent: p[0], dept: dept, note: ''};
+  });
 }
 function blankTrain(){ return {line:'', dir:'', from:'', to:'', formation:'', trainNo:'', note:''}; }
 function blankPerson(){ return {type:'', empNo:'', name:'', rank:'', org:'', age:'', tenure:'', role:''}; }
@@ -1585,6 +1626,7 @@ function quickBuild(){
   var s = buildSummary();
   guessCategory(String(q.situ || '') + ' ' + String(q.damage || ''));
   autoFillKakao();
+  syncLines();
   rebuild('actions');
   syncInputs();
   renderAll();
@@ -2059,6 +2101,8 @@ function syncLines(){
   var p1 = $('input[data-bind="meta.place1"]');
   if(qp) qp.placeholder = custom ? '역명 직접 입력 (예: 다대포해수욕장역)' : '예: 다대포해수욕장역';
   if(p1) p1.placeholder = custom ? '장소 직접 입력' : '예: 다대포해수욕장(1)';
+  /* v3.2: 호선이 바뀌면 경영지원본부 여객사업소 수신처도 함께 연동 */
+  if(syncLineOffice(lk)) rebuild('recipients');
 }
 function replaceStationText(oldName, newName){
   if(!oldName || !newName || oldName === newName) return;
@@ -2905,7 +2949,7 @@ function bind(){
     rebuild('actions'); renderAll(); toast('조치사항을 시간순으로 정렬했습니다.');
   });
   $('#btnResetRecipients').addEventListener('click', function(){
-    state.recipients = defaultRecipients();
+    state.recipients = defaultRecipients(activeLineKey(state));
     rebuild('recipients'); renderAll(); toast('수신처를 기본값으로 되돌렸습니다.');
   });
   $('#btnPrint').addEventListener('click', doPrint);
