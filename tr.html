@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14365c">
+<title>동향보고 대시보드 · 동향(상황)보고서 · 카톡 보고문</title>
+<style id="appStyle">
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --ink:#10233b; --ink2:#31455e; --muted:#66788f; --dim:#8ea0b5;
+  --line:#d5dfe9; --line2:#e6ecf3; --navy:#14365c; --navy2:#0f2a49; --blue:#1d6fd8; --blue-soft:#e8f1fd; --blue-line:#bfd6f5;
+  --kakao:#fee500; --danger:#c0392b; --danger-bg:#fdeceb; --ok:#1a7f4b; --ok-bg:#e7f6ed;
+  --r:12px; --sh:0 1px 2px rgba(16,35,59,.05), 0 8px 22px rgba(16,35,59,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;
+  font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+.hidden{display:none !important}
+.lg-only{display:inline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* ===== top bar ===== */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1720px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-1px;flex:none}
+.brand h1{font-size:15.5px;letter-spacing:-.02em;white-space:nowrap;line-height:1.25}
+.brand p{font-size:11px;color:var(--muted);white-space:nowrap;margin-top:1px}
+.topacts{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s;letter-spacing:-.01em}
+.btn:hover{background:#f5f8fc;border-color:#c3d2e3}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:var(--navy2);border-color:var(--navy2)}
+.btn.accent{background:var(--blue-soft);border-color:var(--blue-line);color:#124e9c}
+.btn.accent:hover{background:#dbe9fc}
+.btn.ghost{background:transparent}
+.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn.xs{height:27px;padding:0 9px;font-size:11.5px;border-radius:7px}
+.btn.danger{color:var(--danger);border-color:#efc7c2}
+.btn.danger:hover{background:var(--danger-bg)}
+.badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.badge.ok{background:var(--ok-bg);color:var(--ok);padding:0 6px}
+.badge.zero{background:var(--ok-bg);color:var(--ok)}
+
+/* scenario dropdown (topbar) */
+.menu{position:relative}
+.menu>summary{list-style:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;white-space:nowrap;cursor:pointer;user-select:none;letter-spacing:-.01em}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary:hover{background:#f5f8fc;border-color:#c3d2e3}
+.menu[open]>summary{background:var(--blue-soft);border-color:var(--blue-line);color:#124e9c}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);width:300px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(16,35,59,.2);padding:6px;z-index:70}
+.menu-pop button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px 10px;line-height:1.35}
+.menu-pop button:hover{background:var(--blue-soft)}
+.menu-pop b{display:block;font-size:12.5px;color:var(--ink)}
+.menu-pop span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+
+/* ===== mobile view switch ===== */
+.mobswitch{display:none;position:sticky;top:0;z-index:55;background:rgba(238,242,247,.97);padding:8px 12px;border-bottom:1px solid var(--line)}
+.mobswitch .seg{display:flex;background:#dde5ee;border-radius:10px;padding:3px;gap:2px}
+.mobswitch button{flex:1;height:36px;border:0;border-radius:8px;background:transparent;font-weight:800;font-size:13px;color:var(--muted)}
+.mobswitch button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(16,35,59,.15)}
+
+/* ===== layout ===== */
+.layout{max-width:1720px;margin:0 auto;padding:16px 20px 90px;display:grid;grid-template-columns:minmax(430px,505px) minmax(0,1fr);gap:18px;align-items:start;}
+
+/* ===== data bar ===== */
+.databar{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:12px;box-shadow:var(--sh)}
+.dbrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px}
+.dbrow.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dbrow.btns .btn{width:100%;padding:0 4px}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;user-select:none}
+.chk input{width:15px;height:15px;accent-color:var(--navy);margin:0}
+.tsync{margin-top:7px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#124e9c;background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:8px;padding:4px 9px;max-width:100%;line-height:1.35}
+.tsync input{width:15px;height:15px;accent-color:var(--navy);margin:0;flex:none}
+.savestate{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* ===== standard scenario picker ===== */
+.tmplcard{background:#fff;border:1px solid var(--blue-line);border-radius:12px;padding:10px 10px 11px;margin-bottom:12px;box-shadow:var(--sh)}
+.tmplhead{display:flex;align-items:center;gap:7px;margin:0 1px 8px}
+.tmplhead .t{font-size:12.5px;font-weight:800;color:#0f3d7a;letter-spacing:-.01em}
+.tmplhead .s{font-size:11px;color:var(--muted);margin-left:auto}
+.tmpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tmpl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:#f8fbff;border-radius:10px;padding:7px 9px;line-height:1.3;transition:border-color .12s,background .12s,transform .05s;min-width:0}
+.tmpl button:hover{background:var(--blue-soft);border-color:var(--blue-line)}
+.tmpl button:active{transform:translateY(1px)}
+.tmpl button b{font-size:11.6px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.tmpl button span{font-size:10.8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tmpl button .no{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;background:var(--navy);color:#fff;font-size:10px;font-weight:800;margin-right:4px;vertical-align:1px}
+
+/* ===== cards ===== */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.card>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 13px;cursor:pointer;user-select:none;background:linear-gradient(#fff,#fafcfe);border-bottom:1px solid transparent}
+details[open].card>summary{border-bottom-color:var(--line2)}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary h2{font-size:13.5px;letter-spacing:-.01em}
+.step{width:20px;height:20px;border-radius:6px;background:var(--navy);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.chev{margin-left:auto;font-size:9px;color:var(--dim);transition:transform .15s}
+details[open]>summary .chev{transform:rotate(90deg)}
+.chip{font-size:10.5px;font-weight:700;color:#124e9c;background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:20px;padding:1px 8px}
+.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:#bfe3ce}
+.card.quick{border-color:var(--blue-line)}
+.card.quick>summary{background:linear-gradient(#f3f9ff,#e8f1fd)}
+.card.quick>summary h2{color:#0f3d7a}
+.cb{padding:12px 13px 14px}
+.cb .help{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.cb .help b{color:#124e9c}
+.hl{font-style:normal;font-weight:500;color:var(--dim);margin-left:4px}
+
+/* ===== fields ===== */
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 9px}
+.frow.one{grid-template-columns:1fr}
+.frow.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f>span,.fh>span{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.f input,.f textarea,.f select,.tin{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 9px;background:#fbfcfe;outline:0;font-size:13px;min-width:0;transition:border-color .12s,box-shadow .12s,background .12s}
+.f select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2366788f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:24px}
+.f textarea{height:auto;padding:8px 9px;resize:vertical;line-height:1.55}
+.f input:focus,.f textarea:focus,.f select:focus,.tin:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(29,111,216,.13)}
+.f input::placeholder,.f textarea::placeholder,.tin::placeholder{color:#9aa9bc}
+.fh{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+.mini{margin-left:auto;border:1px solid var(--blue-line);background:var(--blue-soft);color:#124e9c;border-radius:6px;height:22px;padding:0 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.mini:hover{background:#dbe9fc}
+.wdchip{font-style:normal;color:#124e9c;font-weight:800;margin-left:5px}
+.lvin{display:flex;align-items:center;gap:5px}
+.lvin b{width:20px;height:24px;flex:none;border-radius:6px;background:var(--navy);color:#fff;font-size:11.5px;display:grid;place-items:center}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.dgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dgrid .f>span{font-size:10.5px}
+.dgrid .f input{height:31px;font-size:12.5px;padding:0 8px;background:#fff}
+.dgrid .wide{grid-column:1/-1}
+.mt8{margin-top:8px}
+
+/* station picker block */
+.stationbox{border:1px solid var(--blue-line);background:#f5f9ff;border-radius:10px;padding:8px 9px 9px;margin-bottom:9px}
+.stationbox .sbt{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.stationbox .sbt b{font-size:11.5px;color:#124e9c;letter-spacing:-.01em}
+.stationbox .sbt span{font-size:11px;color:var(--muted);margin-left:auto}
+.stationbox .sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:7px}
+.stationbox .f select{height:33px;font-size:12.5px;background-color:#fff}
+.stationbox .f select:disabled{opacity:.55}
+
+/* ===== dynamic list ===== */
+.dlist{display:flex;flex-direction:column;gap:8px}
+.ditem{border:1px solid var(--line2);border-radius:10px;padding:8px 9px 9px;background:#fbfcfe}
+.dhead{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.dhead b{font-size:11.5px;color:var(--navy)}
+.xbtn{margin-left:auto;width:24px;height:24px;flex:none;border-radius:6px;border:1px solid transparent;background:transparent;color:#93a3b8;font-size:11px;display:grid;place-items:center}
+.xbtn:hover{background:var(--danger-bg);color:var(--danger);border-color:#f0c5c0}
+.dgrid .xbtn{display:none}
+.dbar{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.arow{display:grid;grid-template-columns:78px minmax(0,1fr) 26px;gap:6px;align-items:center}
+.arow .tin{height:33px;font-size:12.5px;background:#fff}
+.arow .tin:first-child{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.arow .xbtn{margin:0;width:26px;height:28px}
+
+/* ===== preview pane ===== */
+.preview-pane{position:sticky;top:62px;height:calc(100vh - 78px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.pvhead{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap;flex:none}
+.pvtabs{display:flex;gap:3px;background:#e9eef5;padding:3px;border-radius:10px}
+.pvtabs button{height:33px;padding:0 14px;border:0;border-radius:8px;background:transparent;font-weight:800;font-size:12.5px;color:var(--muted);white-space:nowrap;letter-spacing:-.01em}
+.pvtabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(16,35,59,.14)}
+.pvacts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pvbody{flex:1;overflow:auto;background:#e9eef5;position:relative;overscroll-behavior:contain}
+.pvpanel{min-height:100%}
+
+/* ===== report page (A4) ===== */
+.report-wrap{display:flex;justify-content:center;align-items:flex-start;min-height:100%;padding:18px;overflow-x:auto}
+.report-page{width:794px;min-height:297mm;background:#fff;color:#141a22;padding:34px 36px 40px;box-shadow:0 4px 16px rgba(16,35,59,.16),0 1px 3px rgba(16,35,59,.12);border-radius:2px;font-size:12.4px;line-height:1.5;flex:none;transform-origin:top center}
+.rp-title{font-size:22px;font-weight:800;text-align:center;letter-spacing:1.5px;margin:2px 0 12px}
+.rp-sec{font-size:13px;font-weight:800;margin:12px 0 4px;letter-spacing:-.01em}
+.stack{margin:0}
+.stack .rt + .rt{margin-top:-1px}
+.rt{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12.4px}
+.rt td,.rt th{border:1px solid #232b36;padding:3px 6px;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere}
+.rt th{font-weight:800;text-align:center;background:#f4f7fa}
+.rt .lb{font-weight:700;text-align:center;background:#f4f7fa}
+.rt .c{text-align:center}
+.rt .l{text-align:left;padding-left:9px}
+.rt .vtop{vertical-align:top;padding-top:5px;padding-bottom:5px}
+.rt .lv{display:inline-block;width:17px;font-weight:800;color:#141a22}
+.li{padding-left:10px;text-indent:-10px;line-height:1.55;min-height:1.55em}
+.bodytab .lb{line-height:1.35}
+
+/* ===== kakao panel ===== */
+#panel-kakao{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:100%}
+.kkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#kkTpl{flex-wrap:nowrap}
+.btn.kakao{background:var(--kakao);border-color:#e4cd00;color:#191600;height:40px;padding:0 18px;font-size:13.5px;font-weight:800;border-radius:10px;margin-left:auto}
+.btn.kakao:hover{background:#f6dd00;border-color:#d8c200}
+.seg{display:flex;background:#dde5ee;border-radius:10px;padding:3px;gap:2px}
+.seg button{height:31px;padding:0 11px;border:0;border-radius:8px;background:transparent;font-weight:800;font-size:12px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(16,35,59,.15)}
+.kkstage{background:#b2c7d9;border-radius:14px;padding:16px 14px 20px;box-shadow:inset 0 0 0 1px rgba(16,35,59,.06);flex:1;min-height:230px;overflow:auto}
+.kkmsg{display:flex;gap:8px;align-items:flex-start}
+.kkavatar{width:34px;height:34px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.kkcol{max-width:min(100%,600px);min-width:0}
+.kkname{font-size:11px;color:#24384d;margin:0 0 4px 2px;font-weight:700}
+.kkbubble{position:relative;background:var(--kakao);color:#191600;border-radius:3px 14px 14px 14px;padding:12px 14px;font-size:13px;line-height:1.62;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.14);user-select:text;-webkit-user-select:text;min-height:44px}
+.kkfoot{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);line-height:1.5}
+.kkfoot b{color:var(--ink2)}
+
+/* ===== toast ===== */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#10233b;color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:calc(100vw - 32px);text-align:center;line-height:1.45}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== spellcheck modal ===== */
+.sc-overlay{position:fixed;inset:0;z-index:120;background:rgba(11,23,38,.5);display:none;align-items:flex-start;justify-content:center;padding:34px 16px 24px;overflow:auto;-webkit-overflow-scrolling:touch}
+.sc-overlay.on{display:flex}
+.sc-dialog{width:min(760px,100%);background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.32);display:flex;flex-direction:column;max-height:calc(100vh - 58px);overflow:hidden}
+.sc-head{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--line);background:linear-gradient(#fff,#f8fafd);flex-wrap:wrap;flex:none}
+.sc-head h2{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.sc-stats{font-size:12px;color:var(--muted);font-weight:700}
+.sc-stats b{color:var(--danger)}
+.sc-stats .sg{color:var(--ok)}
+.sc-x{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;line-height:1;display:grid;place-items:center}
+.sc-x:hover{background:#f1f5fa;color:var(--ink)}
+.sc-bar{display:flex;align-items:center;gap:7px;padding:9px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap;flex:none;background:#fff}
+.sc-filters{display:flex;gap:4px;background:#e9eef5;padding:3px;border-radius:9px}
+.sc-filters button{border:0;background:transparent;border-radius:7px;height:28px;padding:0 10px;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.sc-filters button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(16,35,59,.14)}
+.sc-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.sc-list{padding:12px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:9px;background:#f7f9fc;flex:1;min-height:120px}
+.sc-find{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px 11px;box-shadow:0 1px 2px rgba(16,35,59,.04)}
+.sc-find.sugg{border-color:#dbe6f3;background:#fcfdff}
+.sc-find .row1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sc-src{font-size:10.5px;font-weight:800;color:#124e9c;background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:20px;padding:1px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sc-sev{font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.sc-sev.err{color:var(--danger);background:var(--danger-bg)}
+.sc-sev.sugg{color:#8a5a00;background:#fff3d6}
+.sc-find .row2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:13px;line-height:1.5}
+.sc-snip{color:var(--ink2);word-break:break-word;min-width:0}
+.sc-arrow{color:var(--dim);flex:none;font-weight:800}
+.sc-after{font-weight:800;color:#0f5c2f;background:var(--ok-bg);border:1px solid #bfe3ce;border-radius:6px;padding:1px 7px;word-break:break-word}
+.sc-find mark{background:#ffe1de;color:#9c2216;border-radius:4px;padding:0 2px;font-weight:800;box-shadow:inset 0 -1px 0 #e8a49c}
+.sc-reason{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.sc-find .row3{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sc-empty{text-align:center;color:var(--ok);font-weight:800;font-size:13.5px;padding:34px 10px;line-height:1.7}
+.sc-empty small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:4px}
+.sc-note{padding:9px 16px 12px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line2);background:#fff;flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc-note>span:first-child{flex:1;min-width:180px}
+.sc-ign{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;white-space:nowrap;color:#124e9c;font-weight:700}
+.sc-ign .btn{height:24px;padding:0 8px;font-size:11px;border-radius:6px}
+.sc-ign .btn:disabled{opacity:.45;cursor:default}
+
+/* ===== responsive ===== */
+@media (max-width:1220px){
+  .layout{grid-template-columns:minmax(400px,440px) minmax(0,1fr);padding:14px 14px 90px;gap:14px}
+}
+@media (max-width:980px){
+  .topbar{position:static}
+  .topbar .in{padding:8px 12px;gap:8px;flex-wrap:wrap}
+  .brand p{display:none}
+  .brand h1{font-size:15px}
+  .lg-only{display:none}
+  .topacts{gap:6px;margin-left:auto}
+  .menu>summary{padding:0 10px}
+  .mobswitch{display:block}
+  .layout{display:block;padding:10px 12px 80px}
+  .preview-pane{position:static;height:auto;display:block;overflow:visible}
+  body:not(.mob-pv) .preview-pane{display:none}
+  body.mob-pv .input-pane{display:none}
+  .pvbody{overflow:visible}
+  .report-wrap{padding:10px}
+  #panel-kakao{padding:12px}
+  .pvhead{padding:8px}
+}
+@media (max-width:560px){
+  .frow.three,.dgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pvtabs button{padding:0 10px;font-size:12px}
+  .btn.kakao{width:100%;margin-left:0}
+  .kkbar .seg{width:100%}
+  .kkbar .seg button{flex:1;padding:0 6px}
+  .dbrow.btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-page{padding:26px 24px 30px}
+  .tmpl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .tmpl button{padding:7px 8px}
+  .tmpl button b{font-size:11px}
+  .tmpl button span{font-size:10.2px}
+  .sc-overlay{padding:10px 8px 14px}
+  .sc-dialog{max-height:calc(100vh - 24px);border-radius:12px}
+  .sc-head,.sc-bar,.sc-list{padding-left:11px;padding-right:11px}
+  .sc-actions{margin-left:0;width:100%}
+  .sc-actions .btn{flex:1}
+}
+
+/* ===== print (A4) ===== */
+@media print{
+  @page{size:A4 portrait;margin:8mm 10mm}
+  html,body{background:#fff !important}
+  .topbar,.mobswitch,.input-pane,.pvhead,.toast,#fileJson,#panel-kakao,.sc-overlay{display:none !important}
+  .layout{display:block !important;padding:0 !important;max-width:none !important}
+  .preview-pane{position:static !important;display:block !important;height:auto !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important;background:#fff !important}
+  .pvbody{overflow:visible !important;background:#fff !important;display:block !important}
+  #panel-report{display:block !important;min-height:0 !important}
+  .report-wrap{display:block !important;padding:0 !important;overflow:visible !important;min-height:0 !important}
+  .report-page{zoom:1 !important;width:auto !important;min-height:0 !important;max-width:none !important;padding:0 !important;margin:0 !important;box-shadow:none !important;border-radius:0 !important;font-size:11px !important;line-height:1.42 !important}
+  .rt{font-size:11px !important;page-break-inside:auto}
+  .rt td,.rt th{padding:2px 5px !important}
+  .rt .vtop{padding-top:3px !important;padding-bottom:3px !important}
+  .rt tr{page-break-inside:avoid}
+  .li{line-height:1.42 !important;min-height:1.42em !important}
+  .rp-title{font-size:20px !important;margin:0 0 8px !important;letter-spacing:1px !important}
+  .rp-sec{font-size:12px !important;margin:8px 0 3px !important;page-break-after:avoid}
+  .rp-title{page-break-after:avoid}
+  .rt .lb,.rt th{background:#fff !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="in">
+    <div class="brand">
+      <div class="mark">동</div>
+      <div>
+        <h1>동향보고 대시보드</h1>
+        <p>동향(상황)보고서 작성 · 카카오톡 간략 보고문 자동 생성</p>
+      </div>
+    </div>
+    <div class="topacts">
+      <details class="menu" id="scnMenu">
+        <summary>📋 표준 안 <span class="lg-only">불러오기</span> ▾</summary>
+        <div class="menu-pop" id="scnMenuPop"></div>
+      </details>
+      <button type="button" class="btn accent" id="btnSpell">오탈자 검사 <span class="badge zero" id="spellBadge">✓</span></button>
+      <button type="button" class="btn accent" id="btnSample">예시<span class="lg-only"> 데이터 채우기</span></button>
+      <button type="button" class="btn primary" id="btnPrint">인쇄<span class="lg-only"> / PDF</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobswitch" id="mobSwitch">
+  <div class="seg">
+    <button type="button" data-view="input" class="on">입력</button>
+    <button type="button" data-view="preview">미리보기 · 복사</button>
+  </div>
+</div>
+
+<main class="layout">
+
+<!-- ======================= INPUT PANE ======================= -->
+<section class="input-pane" id="inputPane">
+
+  <div class="databar">
+    <div class="dbrow">
+      <label class="chk"><input type="checkbox" id="chkAutosave" checked><span>자동 저장</span></label>
+      <span class="savestate" id="saveState">브라우저에만 보관</span>
+    </div>
+    <div class="dbrow btns">
+      <button type="button" class="btn xs" id="btnJsonOut">JSON 내보내기</button>
+      <button type="button" class="btn xs" id="btnJsonIn">JSON 불러오기</button>
+      <button type="button" class="btn xs" id="btnHtmlOut">HTML 저장</button>
+      <button type="button" class="btn xs danger" id="btnReset">초기화</button>
+    </div>
+  </div>
+
+  <!-- 0. 표준 안 불러오기 -->
+  <div class="tmplcard" id="tmplCard">
+    <div class="tmplhead">
+      <span class="t">표준 안 불러오기</span>
+      <span class="s">8종 · 불러온 뒤 바로 수정해서 사용</span>
+    </div>
+    <div class="tmpl" id="tmplBtns"></div>
+  </div>
+
+  <!-- 1. 빠른 작성 -->
+  <details class="card quick" open>
+    <summary class="ch"><span class="step">1</span><h2>빠른 작성</h2><span class="chip">몇 줄이면 끝</span><span class="chev">▶</span></summary>
+    <div class="cb">
+      <p class="help">발생일시·장소·설비/상황·피해·조치만 적고 <b>보고서 자동 생성</b>을 누르면 제목·개황·분류·원인·조치 타임라인·카톡 간략 보고문이 자동으로 채워집니다.</p>
+      <div class="stationbox" data-station-ctx="quick">
+        <div class="sbt"><b>📍 호선 · 역 선택</b><span>역을 고르면 장소·작성부서에 자동 입력</span></div>
+        <div class="sgrid">
+          <label class="f"><span>호선 선택</span><select data-line-select="quick" aria-label="호선 선택 (빠른 작성)"></select></label>
+          <label class="f"><span>역 선택</span><select data-station-select="quick" aria-label="역 선택 (빠른 작성)"></select></label>
+        </div>
+      </div>
+      <div class="frow">
+        <label class="f"><span>발생일</span><input type="date" data-bind="quick.date"></label>
+        <label class="f"><span>발생시각</span><input type="time" data-bind="quick.time"></label>
+      </div>
+      <label class="chk tsync" title="발생시각을 바꾸면 개황·조치 타임라인·카톡 보고문의 HH:MM 시각이 같은 차이만큼 자동으로 함께 이동합니다."><input type="checkbox" data-bind="ui.timeShift" checked><span>발생시각 변경 시 조치 시각 자동 연동</span></label>
+      <div class="frow one mt8">
+        <label class="f"><span>장소 (역 / 지점)</span><input type="text" data-bind="quick.place" placeholder="예: 다대포해수욕장역"></label>
+      </div>
+      <div class="frow one mt8">
+        <label class="f"><span>설비 · 상황 <em class="hl">대합실 ↔ 승강장 화살표는 ↔ 로 자동 변환</em></span><input type="text" data-bind="quick.situ" placeholder="예: E/L 3호기(대합실 ↔ 승강장) 출입문 고장"></label>
+      </div>
+      <div class="frow one mt8">
+        <label class="f"><span>피해 요약</span><input type="text" data-bind="quick.damage" placeholder="예: 여객 7명 20분간 갇힘"></label>
+      </div>
+      <div class="frow one mt8">
+        <label class="f"><span>시간별 핵심 조치 <em class="hl">한 줄에 하나씩 · HH:MM 내용</em></span>
+          <textarea rows="5" data-bind="quick.actionsText" placeholder="11:47 여객 7명 탑승 후 출입문 닫히지 않음&#10;11:48 비상호출 수신, 고객 안심 안내&#10;12:07 정비원 현장 도착, 출입문 개방&#10;12:10 수리 후 시운전 실시"></textarea>
+        </label>
+      </div>
+      <div class="frow three mt8">
+        <label class="f"><span>작성부서</span><input type="text" data-bind="meta.dept" placeholder="역 선택 시 자동 입력"></label>
+        <label class="f"><span>작성자</span><input type="text" data-bind="meta.writer" placeholder="예: 성명 또는 직위"></label>
+        <label class="f"><span>날씨</span><input type="text" data-bind="meta.weather" list="dlWeather" placeholder="예: 맑음"></label>
+      </div>
+      <div class="dbar" style="margin-top:11px">
+        <button type="button" class="btn primary" id="btnQuick">보고서 자동 생성</button>
+        <button type="button" class="btn sm" id="btnQuickTitle">제목만</button>
+        <button type="button" class="btn sm ghost" id="btnQuickSummary">개황만</button>
+        <button type="button" class="btn sm ghost" id="btnQuickKakao">카톡 필드 자동 채우기</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- 2. 기본 정보 -->
+  <details class="card" open>
+    <summary class="ch"><span class="step">2</span><h2>기본 정보</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="frow three">
+        <label class="f"><span>신고번호</span><input type="text" data-bind="meta.reportNo" inputmode="numeric" placeholder="예: 1010001"></label>
+        <label class="f"><span>작성일</span><input type="date" data-bind="meta.writeDate"></label>
+        <label class="f"><span>상태</span><input type="text" data-bind="meta.status" list="dlStatus" placeholder="생성중"></label>
+      </div>
+      <div class="stationbox mt8" data-station-ctx="meta">
+        <div class="sbt"><b>📍 호선 · 역 선택</b><span>선택 시 장소(표 보고서)·제목 등에 반영</span></div>
+        <div class="sgrid">
+          <label class="f"><span>호선 선택</span><select data-line-select="meta" aria-label="호선 선택 (기본 정보)"></select></label>
+          <label class="f"><span>역 선택</span><select data-station-select="meta" aria-label="역 선택 (기본 정보)"></select></label>
+        </div>
+      </div>
+      <div class="fh mt8"><span>제목</span><button type="button" class="mini" id="btnGenTitle">빠른 작성으로 자동 생성</button></div>
+      <label class="f"><input type="text" data-bind="meta.title" placeholder="예: [다대포해수욕장역] E/L 3호기(대합실 ↔ 승강장) 출입문 고장으로 여객 7명 20분간 갇힘"></label>
+      <div class="frow mt8">
+        <label class="f"><span>발생일 <em class="wdchip" id="wdHint"></em></span><input type="date" data-bind="meta.date"></label>
+        <label class="f"><span>발생시각</span><input type="time" data-bind="meta.time"></label>
+      </div>
+      <label class="chk tsync" title="발생시각을 바꾸면 개황·조치 타임라인·카톡 보고문의 HH:MM 시각이 같은 차이만큼 자동으로 함께 이동합니다."><input type="checkbox" data-bind="ui.timeShift" checked><span>발생시각 변경 시 조치 시각 자동 연동</span></label>
+      <div class="frow three mt8">
+        <label class="f"><span>날씨</span><input type="text" data-bind="meta.weather" list="dlWeather" placeholder="예: 맑음"></label>
+        <label class="f"><span>기온 (°C)</span><input type="text" data-bind="meta.temp" inputmode="decimal" placeholder="예: -2"></label>
+        <div></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 3. 분류 · 장소 · 원인 -->
+  <details class="card" open>
+    <summary class="ch"><span class="step">3</span><h2>분류 · 장소 · 원인</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="frow three">
+        <label class="f"><span>대분류</span><div class="lvin"><b>대</b><input type="text" data-bind="meta.catL" list="dlCatL" placeholder="사건"></div></label>
+        <label class="f"><span>중분류</span><div class="lvin"><b>중</b><input type="text" data-bind="meta.catM" list="dlCatM" placeholder="시설물이상"></div></label>
+        <label class="f"><span>소분류</span><div class="lvin"><b>소</b><input type="text" data-bind="meta.catS" list="dlCatS" placeholder="승강설비 고장·장애"></div></label>
+      </div>
+      <div class="frow three mt8">
+        <label class="f"><span>장소 1 (역/지점)</span><input type="text" data-bind="meta.place1" placeholder="예: 다대포해수욕장(1)"></label>
+        <label class="f"><span>장소 2 (역/지점)</span><input type="text" data-bind="meta.place2" placeholder="예: 다대포해수욕장(1)"></label>
+        <label class="f"><span>기점 (km 지점)</span><input type="text" data-bind="meta.km" inputmode="decimal" placeholder="예: 12.4"></label>
+        <label class="f"><span>구배 (%)</span><input type="text" data-bind="meta.grade" inputmode="decimal" placeholder="예: 3.0"></label>
+        <label class="f"><span>곡선(R) (m)</span><input type="text" data-bind="meta.curve" inputmode="decimal" placeholder="예: 300"></label>
+      </div>
+      <div class="frow mt8">
+        <label class="f"><span>1차원인</span><input type="text" data-bind="meta.cause1" list="dlCause1" placeholder="예: 시설장비결함"></label>
+        <label class="f"><span>1차원인 상세</span><input type="text" data-bind="meta.cause1d" list="dlCause1d" placeholder="예: E/L 장애"></label>
+        <label class="f"><span>2차원인</span><input type="text" data-bind="meta.cause2" list="dlCause2" placeholder="예: 기타"></label>
+        <label class="f"><span>2차원인 상세</span><input type="text" data-bind="meta.cause2d" list="dlCause2d" placeholder="예: E/L 도어 장애"></label>
+      </div>
+    </div>
+  </details>
+
+  <!-- 4. 관계열차 -->
+  <details class="card">
+    <summary class="ch"><span class="step">4</span><h2>관계열차</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="dlist" id="listTrains"></div>
+      <div class="dbar"><button type="button" class="btn xs" data-add="trains">+ 열차 추가</button></div>
+    </div>
+  </details>
+
+  <!-- 5. 관계자 -->
+  <details class="card">
+    <summary class="ch"><span class="step">5</span><h2>관계자</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="dlist" id="listPeople"></div>
+      <div class="dbar"><button type="button" class="btn xs" data-add="people">+ 관계자 추가</button></div>
+    </div>
+  </details>
+
+  <!-- 6. 개황 · 조치사항 -->
+  <details class="card" open>
+    <summary class="ch"><span class="step">6</span><h2>개황 · 조치사항</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="fh"><span>개황</span><button type="button" class="mini" id="btnGenSummary">문장 자동 생성</button></div>
+      <label class="f"><textarea rows="3" data-bind="summary" placeholder="예: 2026. 12. 27.(일) 11:47 다대포해수욕장역 E/L 3호기(대합실 ↔ 승강장) 출입문 고장으로 여객 7명 20분간 갇힌 사건"></textarea></label>
+      <div class="fh" style="margin-top:12px"><span>조치사항 (시간순 타임라인)</span></div>
+      <div class="dlist" id="listActions"></div>
+      <div class="dbar">
+        <button type="button" class="btn xs" data-add="actions">+ 조치 추가</button>
+        <button type="button" class="btn xs" id="btnSortActions">시간순 정렬</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- 7. 카카오톡 간략 보고문 (표준) -->
+  <details class="card" open>
+    <summary class="ch"><span class="step">7</span><h2>카카오톡 간략 보고문 (표준)</h2><span class="chip">개요·원인·피해·조치·결과</span><span class="chev">▶</span></summary>
+    <div class="cb">
+      <p class="help">카톡 <b>간략 보고 (표준)</b> 형식의 본문입니다. 첫 줄(제목)에 이미 나온 역명·설비·상황·피해는 반복하지 않고 <b>새 정보만</b> 짧게 적습니다. 직접 수정하거나 <b>자동 채우기</b>로 보고서 내용에서 요약해 채울 수 있습니다.</p>
+      <div class="fh"><span>① 개요 <em class="hl">일시·호선 등 헤드라인에 없는 정보</em></span></div>
+      <label class="f"><textarea rows="2" data-bind="kakao.summary" placeholder="예: 2026. 12. 27.(일) 11:47, 1호선 하부 탑승 직후 문 미닫힘"></textarea></label>
+      <div class="fh mt8"><span>② 원인 <em class="hl">직접적인 사고 발생 원인</em></span></div>
+      <label class="f"><textarea rows="2" data-bind="kakao.cause" placeholder="예: 리밋스위치 접점 불량"></textarea></label>
+      <div class="fh mt8"><span>③ 피해 <em class="hl">인명 및 재산 피해</em></span></div>
+      <label class="f"><textarea rows="2" data-bind="kakao.damage" placeholder="예: 인명피해 없음(전원 무사), 재산 0원"></textarea></label>
+      <div class="fh mt8"><span>④ 조치 <em class="hl">한 문장으로 짧게</em></span></div>
+      <label class="f"><textarea rows="2" data-bind="kakao.action" placeholder="예: 현장 안심 안내, 정비원 수동 개방 구출"></textarea></label>
+      <div class="fh mt8"><span>⑤ 결과 <em class="hl">조치 완료 시각 및 최종 상태</em></span></div>
+      <label class="f"><textarea rows="2" data-bind="kakao.result" placeholder="예: 12:10 수리, 12:15 정상 운행"></textarea></label>
+      <div class="dbar">
+        <button type="button" class="btn sm accent" id="btnKakaoAuto">보고서 내용으로 5개 항목 자동 채우기</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- 8. 피해정도 -->
+  <details class="card">
+    <summary class="ch"><span class="step">8</span><h2>피해정도 (발생원인)</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="frow three">
+        <label class="f"><span>피해금액 (원)</span><input type="text" data-bind="damage.amount" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span>운임반환 (원)</span><input type="text" data-bind="damage.refund" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span>기타 (원)</span><input type="text" data-bind="damage.other" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span>영업배상액 (원)</span><input type="text" data-bind="damage.compensation" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span>치료비 (원)</span><input type="text" data-bind="damage.medical" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <div class="frow three mt8">
+        <label class="f"><span>운임반환 어른 (건)</span><input type="text" data-bind="damage.adult" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span>운임반환 청소년 (건)</span><input type="text" data-bind="damage.teen" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span>운임반환 어린이 (건)</span><input type="text" data-bind="damage.child" inputmode="numeric" placeholder="0"></label>
+      </div>
+    </div>
+  </details>
+
+  <!-- 9. 참고사항 -->
+  <details class="card">
+    <summary class="ch"><span class="step">9</span><h2>참고사항 (예방대책)</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="fh"><span>한 줄에 하나씩 입력하면 자동으로 &ldquo;- &rdquo; 불릿으로 표시됩니다.</span></div>
+      <label class="f"><textarea rows="5" data-bind="notesText" placeholder="CCTV 영상 확보&#10;E/L 외부 도어 약 20cm 열림 상태&#10;119 현장 출동 전 구출 완료"></textarea></label>
+    </div>
+  </details>
+
+  <!-- 10. 인명피해 -->
+  <details class="card">
+    <summary class="ch"><span class="step">10</span><h2>인명피해</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="dlist" id="listVictims"></div>
+      <div class="dbar"><button type="button" class="btn xs" data-add="victims">+ 인명피해 추가</button></div>
+    </div>
+  </details>
+
+  <!-- 11. 수신처 -->
+  <details class="card">
+    <summary class="ch"><span class="step">11</span><h2>수신처 (관련부서)</h2><span class="chev">▶</span></summary>
+    <div class="cb">
+      <div class="dlist" id="listRecipients"></div>
+      <div class="dbar">
+        <button type="button" class="btn xs" data-add="recipients">+ 수신처 추가</button>
+        <button type="button" class="btn xs ghost" id="btnResetRecipients">기본값 복원</button>
+      </div>
+    </div>
+  </details>
+
+  <p class="help" style="font-size:11px;color:var(--muted);text-align:center;margin:4px 0 0">입력 내용은 이 브라우저(localStorage)에만 저장되며 외부로 전송되지 않습니다.</p>
+</section>
+
+<!-- ======================= PREVIEW PANE ======================= -->
+<section class="preview-pane" id="previewPane">
+  <div class="pvhead">
+    <div class="pvtabs" role="tablist">
+      <button type="button" data-tab="report" class="on" role="tab" aria-selected="true">동향(상황)보고서</button>
+      <button type="button" data-tab="kakao" role="tab" aria-selected="false">카카오톡 간략 보고문</button>
+    </div>
+    <div class="pvacts">
+      <button type="button" class="btn xs ghost hidden" id="btnZoom">100%로 보기</button>
+      <button type="button" class="btn xs" id="btnPrint2">인쇄 · PDF</button>
+    </div>
+  </div>
+  <div class="pvbody">
+    <div class="pvpanel" id="panel-report">
+      <div class="report-wrap"><div class="report-page" id="reportPage"></div></div>
+    </div>
+    <div class="pvpanel hidden" id="panel-kakao">
+      <div class="kkbar">
+        <div class="seg" id="kkTpl">
+          <button type="button" data-tpl="standard" class="on">간략 보고 (표준)</button>
+          <button type="button" data-tpl="detail">상세 (타임라인 포함)</button>
+        </div>
+        <button type="button" class="btn kakao" id="btnCopyKakao">카톡 보고문 복사</button>
+      </div>
+      <div class="kkstage">
+        <div class="kkmsg">
+          <div class="kkavatar">보고</div>
+          <div class="kkcol">
+            <div class="kkname">나에게 보내기</div>
+            <div class="kkbubble" id="kkBubble"></div>
+          </div>
+        </div>
+      </div>
+      <div class="kkfoot"><span><b id="kkCount">0자</b></span><span>· 복사 버튼을 누른 뒤 카카오톡에 붙여넣기(Ctrl+V 또는 길게 눌러 붙여넣기) 하세요.</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileJson" accept=".json,application/json" hidden>
+
+<!-- ======================= SPELLCHECK MODAL ======================= -->
+<div class="sc-overlay" id="spellOverlay" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <div class="sc-dialog" id="spellDialog">
+    <div class="sc-head">
+      <h2 id="scTitle">🔍 오탈자 · 표기 검사</h2>
+      <span class="sc-stats" id="scStats"></span>
+      <button type="button" class="sc-x" id="scClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sc-bar">
+      <div class="sc-filters" id="scFilters">
+        <button type="button" data-filter="all" class="on">전체</button>
+        <button type="button" data-filter="err">오류만</button>
+        <button type="button" data-filter="sugg">제안만</button>
+      </div>
+      <div class="sc-actions">
+        <button type="button" class="btn xs accent" id="scRecheck">다시 검사</button>
+        <button type="button" class="btn xs primary" id="scApplyAll">전체 적용</button>
+        <button type="button" class="btn xs" id="scClose2">닫기</button>
+      </div>
+    </div>
+    <div class="sc-list" id="scList"></div>
+    <div class="sc-note">
+      <span>제목 · 개황 · 조치사항(타임라인) · 참고사항 · 빠른 작성 입력 · 카톡 간략 보고문(개요/원인/피해/조치/결과)을 한 번에 검사합니다. 모든 검사는 이 브라우저 안에서만 처리됩니다. 작성자가 직접 고치거나 무시한 항목은 <b>작성자 우선</b>으로 처리되어 다시 표시하지 않습니다.</span>
+      <span class="sc-ign"><span id="scIgnNote">작성자 우선/무시 0건</span><button type="button" class="btn xs" id="scRestore" disabled>작성자 우선/무시 0건 복원</button></span>
+    </div>
+  </div>
+</div>
+
+<datalist id="dlStatus"><option value="생성중"><option value="보고완료"><option value="종결"><option value="진행중"></datalist>
+<datalist id="dlWeather"><option value="맑음"><option value="구름많음"><option value="흐림"><option value="비"><option value="눈"><option value="안개"><option value="황사"></datalist>
+<datalist id="dlCatL"><option value="사건"><option value="인명사고"><option value="열차사고"><option value="화재"><option value="전기사고"><option value="기타"></datalist>
+<datalist id="dlCatM"><option value="시설물이상"><option value="차량이상"><option value="운행장애"><option value="신호이상"><option value="기타"></datalist>
+<datalist id="dlCatS"><option value="승강설비 고장·장애"><option value="신호설비 장애"><option value="전동차 고장"><option value="전력 장애"><option value="역사 설비 고장"><option value="기타"></datalist>
+<datalist id="dlCause1"><option value="시설장비결함"><option value="인적요인(승객)"><option value="인적요인(직원)"><option value="천재지변"><option value="기타"></datalist>
+<datalist id="dlCause1d"><option value="E/L 장애"><option value="E/S 장애"><option value="신호 장애"><option value="전동차 고장"><option value="전원 장애"><option value="기타"></datalist>
+<datalist id="dlCause2"><option value="기타"><option value="사용자 부주의"><option value="노후"><option value="유지보수 미흡"><option value="제조사 하자"></datalist>
+<datalist id="dlCause2d"><option value="E/L 도어 장애"><option value="E/L 제어 장애"><option value="E/S 안전장치"><option value="기타"></datalist>
+<datalist id="dlDir"><option value="상행"><option value="하행"><option value="상선"><option value="하선"></datalist>
+<datalist id="dlEmpType"><option value="내부"><option value="외부"></datalist>
+<datalist id="dlVictimType"><option value="여객"><option value="직원"><option value="기타"></datalist>
+<datalist id="dlDegree"><option value="사망"><option value="중상"><option value="경상"><option value="부상없음"></datalist>
+<datalist id="dlGender"><option value="남"><option value="여"></datalist>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   helpers
+   ========================================================= */
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function nb(s){ var v = esc(String(s == null ? '' : s).trim()); return v ? v : '&nbsp;'; }
+function nbText(s){ var v = String(s == null ? '' : s).trim(); return v ? esc(v).replace(/\n/g, '<br>') : '&nbsp;'; }
+var WD = ['일','월','화','수','목','금','토'];
+function parseYMD(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+  if(!m) return null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return isNaN(d.getTime()) ? null : d;
+}
+function wdOf(s){ var d = parseYMD(s); return d ? WD[d.getDay()] : ''; }
+function longDate(s){
+  var d = parseYMD(s); if(!d) return '';
+  return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.(' + WD[d.getDay()] + ')';
+}
+function pad2(n){ return String(n).padStart(2, '0'); }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function hhmm(){ var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function getPath(obj, path){
+  return path.split('.').reduce(function(o, k){ return (o == null) ? undefined : o[k]; }, obj);
+}
+function setPath(obj, path, val){
+  var ks = path.split('.'); var t = obj;
+  for(var i = 0; i < ks.length - 1; i++){
+    var k = ks[i];
+    if(t[k] == null || typeof t[k] !== 'object') t[k] = /^\d+$/.test(ks[i + 1]) ? [] : {};
+    t = t[k];
+  }
+  t[ks[ks.length - 1]] = val;
+}
+/* 받침에 따라 '로' / '으로' */
+function ro(word){
+  var s = String(word || '').trim();
+  for(var i = s.length - 1; i >= 0; i--){
+    var c = s.charCodeAt(i);
+    if(c >= 0xAC00 && c <= 0xD7A3){
+      var jong = (c - 0xAC00) % 28;
+      return (jong === 0 || jong === 8) ? '로' : '으로';
+    }
+  }
+  return '로';
+}
+/* '여객 7명 20분간 갇힘' -> '여객 7명 20분간 갇힌 사건' */
+function dmgToClause(d){
+  var s = String(d || '').trim(); if(!s) return '';
+  if(/사건$/.test(s)) return s;
+  var rules = [[/갇힘$/, '갇힌 사건'], [/다침$/, '다친 사건'], [/부상$/, '부상 사건'], [/사망$/, '사망 사건'], [/발생$/, '발생 사건'], [/됨$/, '된 사건'], [/받음$/, '받은 사건'], [/멈춤$/, '멈춘 사건'], [/지연$/, '지연 사건'], [/중단$/, '중단 사건'], [/넘어짐$/, '넘어진 사건'], [/인계$/, '인계된 사건']];
+  for(var i = 0; i < rules.length; i++){ if(rules[i][0].test(s)) return s.replace(rules[i][0], rules[i][1]); }
+  return s + ' 사건';
+}
+function fmtNum(v){
+  var n = String(v == null ? '' : v).replace(/[^\d.-]/g, '');
+  if(n === '' || n === '-' || n === '.') return '';
+  var num = Number(n);
+  if(isNaN(num)) return '';
+  return num.toLocaleString('ko-KR');
+}
+function amtCell(v){ return esc((fmtNum(v) || '0') + '원'); }
+function cntCell(v){ return esc((fmtNum(v) || '') + '건'); }
+function amountText(v){ var f = fmtNum(v); return f ? f + '원' : '-'; }
+function cntText(v){ var f = fmtNum(v); return (f || '0') + '건'; }
+function unitTxt(v, unit){
+  var s = String(v == null ? '' : v).trim();
+  return s ? (s + ' ' + unit) : unit;
+}
+function parseNotes(txt){
+  return String(txt || '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean)
+    .map(function(s){ return s.replace(/^[-•·▶>]\s*/, ''); });
+}
+function parseActionLines(txt){
+  var out = [];
+  String(txt || '').split(/\r?\n/).forEach(function(raw){
+    var line = raw.trim().replace(/^[-•·▶>]\s*/, '');
+    if(!line) return;
+    var m = /^(\d{1,2})\s*[:.]\s*(\d{2})\s*[-–—|]?\s*(.*)$/.exec(line);
+    if(m) out.push({time: pad2(+m[1]) + ':' + m[2], text: m[3].trim()});
+    else out.push({time: '', text: line});
+  });
+  return out;
+}
+
+/* =========================================================
+   부산 도시철도 1·2·3호선 역 데이터 (공식 역번호 기준)
+   - 환승 표기는 1·2·3호선 내부 환승만 표시
+   - 2호선: 장산(201) ~ 양산(243) 43역
+   - 3호선: 망미(302) ~ 대저(317) 중 수영(301)·연산(305)·덕천(313) 제외 14역
+     (수영·덕천은 2호선, 연산은 1호선에 포함)
+   ========================================================= */
+var BUSAN_LINES = {
+  '1': { name: '1호선', short: '1', terminal: '다대포해수욕장 ↔ 노포', stations: [
+    ['095','다대포해수욕장',''], ['096','다대포항',''], ['097','낫개',''], ['098','신장림',''], ['099','장림',''],
+    ['100','동매',''], ['101','신평',''], ['102','하단',''], ['103','당리',''], ['104','사하',''],
+    ['105','괴정',''], ['106','대티',''], ['107','서대신',''], ['108','동대신',''], ['109','토성',''],
+    ['110','자갈치',''], ['111','남포',''], ['112','중앙',''], ['113','부산역',''], ['114','초량',''],
+    ['115','부산진',''], ['116','좌천',''], ['117','범일',''], ['118','범내골',''], ['119','서면','1·2호선 환승'],
+    ['120','부전',''], ['121','양정',''], ['122','시청',''], ['123','연산','1·3호선 환승'], ['124','교대',''],
+    ['125','동래',''], ['126','명륜',''], ['127','온천장',''], ['128','부산대',''], ['129','장전',''],
+    ['130','구서',''], ['131','두실',''], ['132','남산',''], ['133','범어사',''], ['134','노포','']
+  ]},
+  '2': { name: '2호선', short: '2', terminal: '장산 ↔ 양산', stations: [
+    ['201','장산',''], ['202','중동',''], ['203','해운대',''], ['204','동백',''], ['205','벡스코',''],
+    ['206','센텀시티',''], ['207','민락',''], ['208','수영',''], ['209','광안',''], ['210','금련산',''],
+    ['211','남천',''], ['212','경성대·부경대',''], ['213','대연',''], ['214','못골',''], ['215','지게골',''],
+    ['216','문현',''], ['217','국제금융센터·부산은행',''], ['218','전포',''], ['219','서면','1·2호선 환승'], ['220','부암',''],
+    ['221','가야',''], ['222','동의대',''], ['223','개금',''], ['224','냉정',''], ['225','주례',''],
+    ['226','감전',''], ['227','사상',''], ['228','덕포',''], ['229','모덕',''], ['230','모라',''],
+    ['231','구남',''], ['232','구명',''], ['233','덕천','2·3호선 환승'], ['234','수정',''], ['235','화명',''],
+    ['236','율리',''], ['237','동원',''], ['238','금곡',''], ['239','호포',''], ['240','증산',''],
+    ['241','부산대양산캠퍼스',''], ['242','남양산',''], ['243','양산','']
+  ]},
+  '3': { name: '3호선', short: '3', terminal: '망미 ↔ 대저 (수영·연산·덕천 제외)', stations: [
+    ['302','망미',''], ['303','배산',''], ['304','물만골',''],
+    ['306','거제',''], ['307','종합운동장',''], ['308','사직',''], ['309','미남',''],
+    ['310','만덕',''], ['311','남산정',''], ['312','숙등',''], ['314','구포',''],
+    ['315','강서구청',''], ['316','체육공원',''], ['317','대저','']
+  ]}
+};
+function stationsOf(lineKey){ return (BUSAN_LINES[lineKey] || null) ? BUSAN_LINES[lineKey].stations : []; }
+function stnFull(n){ n = String(n || ''); return /역$/.test(n) ? n : (n + '역'); }
+function stnMatch(stName, raw){
+  if(stName === raw) return true;
+  var alt = raw.replace(/역$/, '');
+  if(stName === alt) return true;
+  return stName.replace(/역$/, '') === alt;
+}
+function findStationAny(name){
+  var raw = String(name || '').replace(/\s+/g, '');
+  if(!raw) return null;
+  var keys = Object.keys(BUSAN_LINES);
+  for(var i = 0; i < keys.length; i++){
+    var st = stationsOf(keys[i]);
+    for(var j = 0; j < st.length; j++){
+      if(stnMatch(st[j][1], raw)) return {line: keys[i], no: st[j][0], name: st[j][1], transfer: st[j][2]};
+    }
+  }
+  return null;
+}
+function findStationInLine(lineKey, name){
+  var raw = String(name || '').replace(/\s+/g, '');
+  if(!raw || !BUSAN_LINES[lineKey]) return null;
+  var st = stationsOf(lineKey);
+  for(var j = 0; j < st.length; j++){
+    if(stnMatch(st[j][1], raw)) return {line: lineKey, no: st[j][0], name: st[j][1], transfer: st[j][2]};
+  }
+  return null;
+}
+/* '다대포해수욕장역' 또는 '다대포해수욕장(1)' -> 표 보고서 장소 표기 '다대포해수욕장(1)' */
+function placeFmt(name, lineKey){
+  var raw = String(name || '').trim();
+  if(!raw) return '';
+  var paren = /^(.*?)\s*\((\d)\s*\)\s*$/.exec(raw);
+  var base = paren ? paren[1] : raw.replace(/\s+/g, '');
+  var isStation = false;
+  var lk = lineKey || (paren ? paren[2] : '');
+  var hit = lk ? findStationInLine(lk, base) : null;
+  if(!hit) hit = findStationAny(base);
+  if(hit){ isStation = true; lk = hit.line; base = hit.name; }
+  if(/역$/.test(base) && !hit) { base = base.replace(/역$/, ''); isStation = !!findStationAny(base); if(isStation) lk = findStationAny(base).line; }
+  if(!isStation) return raw;
+  return lk ? (base + '(' + lk + ')') : base;
+}
+function lineOfPlace(raw){
+  var s = String(raw || '').trim();
+  if(!s) return '';
+  var m = /\((\d)\)\s*$/.exec(s);
+  if(m && BUSAN_LINES[m[1]]) return m[1];
+  var hit = findStationAny(s.replace(/\(.*?\)\s*$/, ''));
+  return hit ? hit.line : '';
+}
+function stationFullName(lineKey, name){
+  var hit = findStationInLine(lineKey, name);
+  return hit ? stnFull(hit.name) : String(name || '');
+}
+/* 화살표 표기 정리: 대합->승강장, 대합<->승강장, 대합실"화살표"승강장 -> 대합실 ↔ 승강장 */
+function normArrows(s){
+  var t = String(s == null ? '' : s);
+  if(!t) return t;
+  t = t.replace(/([가-힣A-Za-z]+)\s*(?:<[-=~]*>|[-=~]*>|↔|⇄|⇆|<[-=~]+|→|←|⇒|⇔|"[^"]{0,8}화살표[^"]{0,8}"|[''"]?화살표[''"]?)\s*([가-힣A-Za-z]+)/g, function(m, a, b){
+    if(a === '대합') a = '대합실';
+    if(b === '대합') b = '대합실';
+    return a + ' ↔ ' + b;
+  });
+  t = t.replace(/대합\s*↔\s*승강장/g, '대합실 ↔ 승강장');
+  t = t.replace(/승강장\s*↔\s*대합(?!실)/g, '승강장 ↔ 대합실');
+  t = t.replace(/대합(?![실\sA-Za-z])/g, '대합실');
+  return t;
+}
+
+/* =========================================================
+   state
+   ========================================================= */
+var LS_KEY = 'trendReportDashboard.v3';
+var LS_KEY_OLD = 'trendReportDashboard.v2';
+var LS_KEY_V1 = 'trendReportDashboard.v1';
+var DEFAULT_RECIPIENTS = [
+  ['안전수송본부', '안전관리처'],
+  ['안전수송본부', '종합관제소'],
+  ['경영지원본부', '여객사업처'],
+  ['경영지원본부', '제1여객사업소'],
+  ['기술혁신본부', '기계환경사업소']
+];
+function defaultRecipients(){
+  return DEFAULT_RECIPIENTS.map(function(p){ return {use: true, parent: p[0], dept: p[1], note: ''}; });
+}
+function blankTrain(){ return {line:'', dir:'', from:'', to:'', formation:'', trainNo:'', note:''}; }
+function blankPerson(){ return {type:'', empNo:'', name:'', rank:'', org:'', age:'', tenure:'', role:''}; }
+function blankAction(){ return {time:'', text:''}; }
+function blankVictim(){ return {type:'', degree:'', name:'', gender:'', age:'', addr:'', etc:''}; }
+function blankRecipient(){ return {use:true, parent:'', dept:'', note:''}; }
+
+function defaultState(){
+  return {
+    meta: {
+      reportNo:'', writeDate: todayStr(), dept:'', writer:'', title:'', status:'생성중',
+      date:'', time:'', weather:'', temp:'',
+      catL:'', catM:'', catS:'',
+      place1:'', place2:'', km:'', grade:'', curve:'',
+      cause1:'', cause1d:'', cause2:'', cause2d:''
+    },
+    quick: {date:'', time:'', place:'', situ:'', damage:'', actionsText:''},
+    kakao: {summary:'', cause:'', damage:'', action:'', result:''},
+    trains: [blankTrain()],
+    people: [blankPerson()],
+    actions: [blankAction()],
+    summary: '',
+    damage: {amount:'0', refund:'', adult:'', teen:'', child:'', other:'', compensation:'', medical:''},
+    notesText: '',
+    victims: [blankVictim()],
+    recipients: defaultRecipients(),
+    spellIgnored: {},
+    ui: {template:'standard', autosave:true, timeShift:true, line:'', station:'', lastStation:''}
+  };
+}
+function cleanStrings(src, def){
+  var o = {};
+  Object.keys(def).forEach(function(k){
+    if(src && typeof src === 'object' && src[k] != null) o[k] = String(src[k]);
+  });
+  return o;
+}
+function hydrate(raw){
+  var def = defaultState();
+  if(!raw || typeof raw !== 'object') return def;
+  var src = (raw.state && typeof raw.state === 'object') ? raw.state : raw;
+  var s = def;
+  if(src.meta && typeof src.meta === 'object') Object.assign(s.meta, cleanStrings(src.meta, s.meta));
+  if(src.quick && typeof src.quick === 'object') Object.assign(s.quick, cleanStrings(src.quick, s.quick));
+  if(src.kakao && typeof src.kakao === 'object') Object.assign(s.kakao, cleanStrings(src.kakao, s.kakao));
+  if(src.damage && typeof src.damage === 'object') Object.assign(s.damage, cleanStrings(src.damage, s.damage));
+  if(typeof src.summary === 'string') s.summary = src.summary;
+  if(typeof src.notesText === 'string') s.notesText = src.notesText;
+  if(Array.isArray(src.trains)) s.trains = src.trains.map(function(t){ return Object.assign(blankTrain(), t || {}); });
+  if(Array.isArray(src.people)) s.people = src.people.map(function(t){ return Object.assign(blankPerson(), t || {}); });
+  if(Array.isArray(src.actions)) s.actions = src.actions.map(function(t){ return Object.assign(blankAction(), t || {}); });
+  if(Array.isArray(src.victims)) s.victims = src.victims.map(function(t){ return Object.assign(blankVictim(), t || {}); });
+  if(Array.isArray(src.recipients)) s.recipients = src.recipients.map(function(t){ var r = Object.assign(blankRecipient(), t || {}); r.use = r.use !== false; return r; });
+  if(src.spellIgnored && typeof src.spellIgnored === 'object'){
+    Object.keys(src.spellIgnored).forEach(function(k){ if(src.spellIgnored[k]) s.spellIgnored[k] = true; });
+  }
+  if(src.ui && typeof src.ui === 'object'){
+    s.ui.template = (src.ui.template === 'detail') ? 'detail' : 'standard';
+    s.ui.autosave = src.ui.autosave !== false;
+    s.ui.timeShift = src.ui.timeShift !== false;
+    s.ui.line = (src.ui.line === '1' || src.ui.line === '2' || src.ui.line === '3') ? src.ui.line : '';
+    s.ui.station = typeof src.ui.station === 'string' ? src.ui.station : '';
+    s.ui.lastStation = typeof src.ui.lastStation === 'string' ? src.ui.lastStation : '';
+  }
+  /* 이전 버전에 남아 있을 수 있는 삭제된 역(2호선 연장역 등) 정리 */
+  if(s.ui.station && (!s.ui.line || !findStationInLine(s.ui.line, s.ui.station))){
+    var hfix = findStationAny(s.ui.station);
+    if(hfix){ s.ui.line = hfix.line; s.ui.station = hfix.name; }
+    else { s.ui.station = ''; }
+  }
+  if(s.ui.line && s.ui.line !== 'custom' && !BUSAN_LINES[s.ui.line]) s.ui.line = '';
+  if(!s.trains.length) s.trains.push(blankTrain());
+  if(!s.people.length) s.people.push(blankPerson());
+  if(!s.actions.length) s.actions.push(blankAction());
+  if(!s.victims.length) s.victims.push(blankVictim());
+  return s;
+}
+
+var state = defaultState();
+var skipSave = false;
+var saveTimer = null;
+var applyingStation = false;
+var lastIncidentTime = ''; /* 마지막으로 확인한 발생시각(HH:MM) — 연동 델타 계산의 기준점 */
+var spellSeen = {};         /* 오탈자 검사에서 한 번이라도 검출된 항목(작성자 우선 판정용, 세션 한정) */
+
+/* =========================================================
+   발생시각 변경 → 조치 시각 자동 연동 (v3.1)
+   ========================================================= */
+function validHHMM(v){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(v == null ? '' : v).trim());
+  if(!m) return null;
+  var h = +m[1], mi = +m[2];
+  if(h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+function normHHMM(v){
+  var mins = validHHMM(v);
+  if(mins == null) return '';
+  return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60);
+}
+function fmtHHMM(mins){ mins = ((mins % 1440) + 1440) % 1440; return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60); }
+function fmtDeltaMinutes(delta){
+  var sign = delta < 0 ? '-' : '+';
+  var a = Math.abs(delta), h = Math.floor(a / 60), m = a % 60, parts = [];
+  if(h) parts.push(h + '시간');
+  if(m) parts.push(m + '분');
+  if(!parts.length) parts.push('0분');
+  return sign + parts.join(' ');
+}
+/* HH:MM 토큰만 안전하게 이동한다. 날짜(12/27, 2026. 12. 27.)·숫자 단위(20분, 20cm)는 건드리지 않는다. */
+function shiftTimeTokens(text, delta){
+  var s = String(text == null ? '' : text);
+  if(!s || !delta) return s;
+  return s.replace(/(^|[^\d:])(\d{1,2}):(\d{2})(?!\d)/g, function(m, pre, h, mm){
+    var hh = +h, mi = +mm;
+    if(hh > 23 || mi > 59) return m;
+    return pre + fmtHHMM(hh * 60 + mi + delta);
+  });
+}
+/* 시각이 들어갈 수 있는 텍스트 필드 — 개황 · 빠른 작성 · 참고사항 · 카톡 간략 보고문 · 제목/설명 */
+var TIME_SHIFT_FIELDS = ['quick.actionsText', 'quick.situ', 'quick.damage', 'summary', 'notesText', 'meta.title',
+  'kakao.summary', 'kakao.cause', 'kakao.damage', 'kakao.action', 'kakao.result'];
+function applyTimeShift(delta){
+  if(!delta) return 0;
+  var moved = 0;
+  TIME_SHIFT_FIELDS.forEach(function(p){
+    var v = getPath(state, p);
+    if(typeof v !== 'string' || !v) return;
+    var nv = shiftTimeTokens(v, delta);
+    if(nv !== v){ setPath(state, p, nv); moved++; }
+  });
+  (state.actions || []).forEach(function(a){
+    if(!a) return;
+    if(String(a.time || '').trim() !== ''){
+      var mins = validHHMM(a.time);
+      if(mins != null){
+        var nt = fmtHHMM(mins + delta);
+        if(nt !== a.time){ a.time = nt; moved++; }
+      }
+    }
+    if(typeof a.text === 'string' && a.text){
+      var ntx = shiftTimeTokens(a.text, delta);
+      if(ntx !== a.text){ a.text = ntx; moved++; }
+    }
+  });
+  return moved;
+}
+function readIncidentTime(){
+  return normHHMM(state.meta.time) || normHHMM(state.quick.time) || '';
+}
+function resetIncidentBaseline(){ lastIncidentTime = readIncidentTime(); }
+function handleIncidentTimeChange(el, path, val){
+  if(path !== 'quick.time' && path !== 'meta.time') return;
+  if(el && el.type !== 'time') return;
+  var nv = normHHMM(val);
+  if(!nv) return; /* 입력 중이거나 형식이 아닌 값은 무시 */
+  var other = (path === 'quick.time') ? 'meta.time' : 'quick.time';
+  if(String(getPath(state, other) || '').trim() !== nv) setPath(state, other, nv);
+  $$('#inputPane [data-bind="' + other + '"]').forEach(function(o){ if(o !== el && o.value !== nv) o.value = nv; });
+  var oldMin = validHHMM(lastIncidentTime);
+  var newMin = validHHMM(nv);
+  lastIncidentTime = nv;
+  if(oldMin == null || oldMin === newMin) return;
+  if(state.ui.timeShift === false) return;
+  var delta = newMin - oldMin;
+  if(delta > 720) delta -= 1440;   /* 자정을 넘어 앞으로 — 예: 23:55 → 00:05 = +10분 */
+  if(delta < -720) delta += 1440;  /* 자정을 넘어 뒤로 */
+  if(!delta) return;
+  var moved = applyTimeShift(delta);
+  if(!moved) return;
+  syncInputs();
+  toast('조치 시각이 ' + fmtDeltaMinutes(delta) + ' 연동되었습니다.');
+}
+
+function setSaveText(t){ var el = $('#saveState'); if(el) el.textContent = t; }
+function scheduleSave(){
+  if(state.ui.autosave === false) return;
+  if(skipSave){ skipSave = false; return; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 350);
+}
+function doSave(){
+  if(state.ui.autosave === false) return;
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({v:3, savedAt: new Date().toISOString(), state: state}));
+    setSaveText('자동 저장됨 ' + hhmm());
+  }catch(e){ setSaveText('브라우저 저장 불가'); }
+}
+
+/* =========================================================
+   report HTML (동향(상황)보고서)
+   ========================================================= */
+function reportHTML(st){
+  var m = st.meta;
+  var wd = wdOf(m.date);
+  var out = [];
+  out.push('<h1 class="rp-title">동향(상황)보고서</h1>');
+
+  /* --- 기본 정보 --- */
+  out.push('<div class="stack">');
+  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:15%"><col style="width:9%"><col style="width:15%"><col style="width:12%"><col style="width:17%"><col style="width:9%"><col style="width:12%"></colgroup>' +
+    '<tr><td class="lb">신고번호</td><td class="c">' + nb(m.reportNo) + '</td><td class="lb">작성일</td><td class="c">' + nb(m.writeDate) + '</td><td class="lb">작성부서</td><td class="c">' + nb(m.dept) + '</td><td class="lb">작성자</td><td class="c">' + nb(m.writer) + '</td></tr>' +
+    '<tr><td class="lb">제목</td><td colspan="5" class="l">' + nb(m.title) + '</td><td class="lb">상태</td><td class="c">' + nb(m.status) + '</td></tr>' +
+    '</table>');
+  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:36%"><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:14%"></colgroup>' +
+    '<tr><td class="lb">발생일시</td><td class="c">' + nb([m.date, m.time].filter(Boolean).join(' ')) + '</td><td class="c">' + nb(wd ? wd + '요일' : '') + '</td><td class="lb">날씨</td><td class="c">' + nb(m.weather) + '</td><td class="c">' + nb(String(m.temp).trim() !== '' ? m.temp + '°C' : '') + '</td></tr>' +
+    '</table>');
+  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:30%"><col style="width:30%"><col style="width:29%"></colgroup>' +
+    '<tr><td class="lb">분류</td><td class="l"><span class="lv">대</span>' + nb(m.catL) + '</td><td class="l"><span class="lv">중</span>' + nb(m.catM) + '</td><td class="l"><span class="lv">소</span>' + nb(m.catS) + '</td></tr>' +
+    '</table>');
+  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:8%"><col style="width:15%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:9%"></colgroup>' +
+    '<tr><td class="lb">장소</td><td class="c">' + nb(m.place1) + '</td><td class="c">' + nb(m.place2) + '</td><td class="lb">기점</td><td class="c">' + nb(unitTxt(m.km, 'km 지점')) + '</td><td class="lb">구배</td><td class="c">' + nb(unitTxt(m.grade, '%')) + '</td><td class="lb">곡선(R)</td><td class="c">' + nb(unitTxt(m.curve, 'm')) + '</td></tr>' +
+    '</table>');
+  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:13%"><col style="width:21%"><col style="width:16%"><col style="width:39%"></colgroup>' +
+    '<tr><td class="lb" rowspan="2">원인</td><td class="lb">1차원인</td><td class="c">' + nb(m.cause1) + '</td><td class="lb">1차원인상세</td><td class="c">' + nb(m.cause1d) + '</td></tr>' +
+    '<tr><td class="lb">2차원인</td><td class="c">' + nb(m.cause2) + '</td><td class="lb">2차원인상세</td><td class="c">' + nb(m.cause2d) + '</td></tr>' +
+    '</table>');
+  out.push('</div>');
+
+  /* --- ◎ 관계열차 --- */
+  out.push('<h2 class="rp-sec">◎ 관계열차</h2>');
+  var trains = st.trains || [];
+  var trows = '';
+  if(trains.length){
+    trows = trains.map(function(t, i){
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + nb(t.line) + '</td><td class="c">' + nb(t.dir) + '</td><td class="c">' + nb(t.from) + '</td><td class="c">' + nb(t.to) + '</td><td class="c">' + nb(t.formation) + '</td><td class="c">' + nb(t.trainNo) + '</td><td class="c">' + nb(t.note) + '</td></tr>';
+    }).join('');
+  } else {
+    trows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(7) + '</tr>';
+  }
+  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:13%"><col style="width:13%"><col style="width:14%"><col style="width:13%"><col style="width:24%"></colgroup>' +
+    '<tr><th rowspan="2">No</th><th rowspan="2">호선</th><th rowspan="2">상하</th><th rowspan="2">시발역</th><th rowspan="2">종착역</th><th colspan="2">열차정보</th><th rowspan="2">비고</th></tr>' +
+    '<tr><th>편성</th><th>열번</th></tr>' + trows + '</table>');
+
+  /* --- ◎ 관계자 --- */
+  out.push('<h2 class="rp-sec">◎ 관계자</h2>');
+  var people = st.people || [];
+  var prows = '';
+  if(people.length){
+    prows = people.map(function(p, i){
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + nb(p.type) + '</td><td class="c">' + nb(p.empNo) + '</td><td class="c">' + nb(p.name) + '</td><td class="c">' + nb(p.rank) + '</td><td class="c">' + nb(p.org) + '</td><td class="c">' + nb(p.age) + '</td><td class="c">' + nb(p.tenure) + '</td><td class="c">' + nb(p.role) + '</td></tr>';
+    }).join('');
+  } else {
+    prows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(8) + '</tr>';
+  }
+  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:18%"></colgroup>' +
+    '<tr><th>No</th><th>구분</th><th>사번</th><th>이름</th><th>직렬/직급</th><th>조직</th><th>연령</th><th>근속</th><th>현직</th></tr>' +
+    prows + '</table>');
+
+  /* --- 본문 표 (개황 / 조치사항 / 피해정도 / 참고사항) --- */
+  var d = st.damage || {};
+  var acts = (st.actions || []).filter(function(a){ return String(a.time || '').trim() || String(a.text || '').trim(); });
+  var actHTML = acts.length ? acts.map(function(a){
+    var tm = String(a.time || '').trim(); var tx = String(a.text || '').trim();
+    return '<div class="li">- ' + (tm ? esc(tm) + ' ' : '') + esc(tx) + '</div>';
+  }).join('') : '<div class="li">&nbsp;</div>';
+  var notes = parseNotes(st.notesText);
+  var noteHTML = notes.length ? notes.map(function(n){ return '<div class="li">- ' + esc(n) + '</div>'; }).join('') : '<div class="li">&nbsp;</div>';
+  var cols24 = '<col style="width:3.708%">'.repeat(24);
+  out.push('<div class="stack" style="margin-top:12px"><table class="rt bodytab"><colgroup><col style="width:11%">' + cols24 + '</colgroup>' +
+    '<tr><td class="lb">개황</td><td colspan="24" class="l vtop">' + nbText(st.summary) + '</td></tr>' +
+    '<tr><td class="lb">조치사항</td><td colspan="24" class="l vtop">' + actHTML + '</td></tr>' +
+    '<tr><td class="lb" rowspan="3">피해정도<br>(발생원인)</td><td class="lb" colspan="4">피해금액</td><td class="c" colspan="20">' + amtCell(d.amount) + '</td></tr>' +
+    '<tr><td class="lb" colspan="4">운임반환</td><td class="c" colspan="3">' + amtCell(d.refund) + '</td><td class="c" colspan="2">어른</td><td class="c" colspan="4">' + cntCell(d.adult) + '</td><td class="c" colspan="2">청소년</td><td class="c" colspan="4">' + cntCell(d.teen) + '</td><td class="c" colspan="2">어린이</td><td class="c" colspan="3">' + cntCell(d.child) + '</td></tr>' +
+    '<tr><td class="lb" colspan="3">기타</td><td class="c" colspan="4">' + amtCell(d.other) + '</td><td class="lb" colspan="5">영업배상액</td><td class="c" colspan="4">' + amtCell(d.compensation) + '</td><td class="lb" colspan="3">치료비</td><td class="c" colspan="5">' + amtCell(d.medical) + '</td></tr>' +
+    '<tr><td class="lb">참고사항<br>(예방대책)</td><td colspan="24" class="l vtop">' + noteHTML + '</td></tr>' +
+    '</table></div>');
+
+  /* --- ◎ 인명피해 --- */
+  out.push('<h2 class="rp-sec">◎ 인명피해</h2>');
+  var victims = st.victims || [];
+  var vrows = '';
+  if(victims.length){
+    vrows = victims.map(function(v, i){
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + nb(v.type) + '</td><td class="c">' + nb(v.degree) + '</td><td class="c">' + nb(v.name) + '</td><td class="c">' + nb(v.gender) + '</td><td class="c">' + nb(v.age) + '</td><td class="c">' + nb(v.addr) + '</td><td class="c">' + nb(v.etc) + '</td></tr>';
+    }).join('');
+  } else {
+    vrows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(7) + '</tr>';
+  }
+  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:7%"><col style="width:26%"><col style="width:24%"></colgroup>' +
+    '<tr><th>No</th><th>여객구분</th><th>부상정도</th><th>이름</th><th>성별</th><th>나이</th><th>주소</th><th>기타(연락처, 특이사항)</th></tr>' +
+    vrows + '</table>');
+
+  /* --- ◎ 수신처 --- */
+  out.push('<h2 class="rp-sec">◎ 수신처 (관련부서)</h2>');
+  var rec = (st.recipients || []).filter(function(r){ return r.use !== false; });
+  var rrows = '';
+  if(rec.length){
+    rrows = rec.map(function(r, i){
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + nb(r.parent) + '</td><td class="c">' + nb(r.dept) + '</td><td class="c">' + nb(r.note) + '</td></tr>';
+    }).join('');
+  } else {
+    rrows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(3) + '</tr>';
+  }
+  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:22%"><col style="width:24%"><col style="width:48%"></colgroup>' +
+    '<tr><th>No</th><th>상위부서</th><th>수신부서</th><th>비고</th></tr>' + rrows + '</table>');
+
+  return out.join('\n');
+}
+
+/* =========================================================
+   kakao report text
+   ========================================================= */
+function placeText(st){
+  var a = String(st.meta.place1 || '').trim(), b = String(st.meta.place2 || '').trim();
+  if(a && b && a !== b) return a + ' / ' + b;
+  return a || b || '';
+}
+function dateTimeText(m){
+  return [longDate(m.date), String(m.time || '').trim()].filter(Boolean).join(' ');
+}
+function composeContent(st){
+  var q = st.quick;
+  var situ = String(q.situ || '').trim(), dmg = String(q.damage || '').trim();
+  if(situ && dmg) return situ + ro(situ) + ' ' + dmg;
+  return situ || dmg || '';
+}
+function stationFromState(st){
+  var qp = String(st.quick.place || '').trim();
+  if(qp){
+    var lk = lineOfPlace(st.meta.place1) || (st.ui && st.ui.line);
+    var hit = (lk === '1' || lk === '2' || lk === '3') ? findStationInLine(lk, qp) : null;
+    if(!hit) hit = findStationAny(qp);
+    if(hit) return stnFull(hit.name);
+    return qp;
+  }
+  var p1 = String(st.meta.place1 || '').trim();
+  if(p1){
+    var h2 = findStationAny(p1.replace(/\(.*?\)\s*$/, ''));
+    if(h2) return stnFull(h2.name);
+    return p1;
+  }
+  var dept = String(st.meta.dept || '').trim();
+  if(dept) return dept;
+  return '';
+}
+function lineFromState(st){
+  var lk = lineOfPlace(st.meta && st.meta.place1) || lineOfPlace(st.meta && st.meta.place2);
+  if(lk) return lk;
+  var u = st.ui && st.ui.line;
+  if(u === '1' || u === '2' || u === '3') return u;
+  var stn = stationFromState(st);
+  if(stn){ var hit = findStationAny(stn); if(hit) return hit.line; }
+  return '';
+}
+function headlineText(st){ return String((st.meta && st.meta.title) || '').trim(); }
+function normNoSpace(s){ return String(s || '').replace(/\s+/g, ''); }
+function reEsc(s){ return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+/* 헤드라인(첫 줄)에 이미 나온 낱말은 본문에서 덜어내 중복을 줄인다 (쉼표 구분 유지) */
+function dedupeWords(text, headline){
+  var h = normNoSpace(headline);
+  var s = String(text || '').trim();
+  if(!s || !h) return s;
+  return s.split(/\s*,\s*/).map(function(seg){
+    return seg.split(/\s+/).filter(function(w){
+      var k = normNoSpace(w).replace(/^[·•,\/\-–—]+|[·•,\/\-–—]+$/g, '');
+      if(!k) return false;
+      return h.indexOf(k) === -1;
+    }).join(' ').trim();
+  }).filter(Boolean).join(', ');
+}
+function headlineWordSet(st){
+  var set = {};
+  String(headlineText(st) || '').split(/\s+/).forEach(function(w){
+    var k = normNoSpace(w).replace(/^[\[\(\{"'“‘·•,\/\-–—]+|[\]\)\}"'”’·•,\/\-–—]+$/g, '');
+    if(k) set[k] = true;
+  });
+  return set;
+}
+/* 조치사항 문장 정리: 시각·상태 괄호 제거 */
+function actCleanText(t){
+  var s = String(t || '').trim();
+  s = s.replace(/^\d{1,2}:\d{2}\s*/, '');
+  s = s.replace(/\s*\([^)]*(?:최종 상태|상태|결과)[^)]*\)/g, '');
+  s = s.replace(/\s+/g, ' ').trim().replace(/[.。]+$/, '');
+  return s;
+}
+function isResultLine(t){
+  return /(정상\s*(?:운행|운영|복구|작동|점등)|운행\s*재개|운행\s*복구|인계\s*완료|상황\s*종료|복구\s*완료|제한\s*해제|통행\s*해제|정상화\s*완료)/.test(String(t || ''));
+}
+/* 조치 문장 맨 앞의 역명·헤드라인 중복 낱말 제거 (예: '출입문 …', 'E/S …') */
+function stripLeadingHeadlineWords(text, st){
+  var s = String(text || '').trim();
+  var hset = headlineWordSet(st);
+  var stn = stationFromState(st);
+  if(stn){
+    s = s.replace(new RegExp('^' + reEsc(stn) + '\\s*'), '');
+    var sn = stn.replace(/역$/, '');
+    if(sn) s = s.replace(new RegExp('^' + reEsc(sn) + '\\s*'), '');
+  }
+  for(var guard = 0; guard < 4; guard++){
+    var mt = /^([^\s]+)\s+(.*)$/.exec(s);
+    if(!mt) break;
+    var w = mt[1].replace(/[(),·]+$/g, '');
+    var rest = mt[2];
+    if(!w || rest.length < 10) break;
+    if(!hset[normNoSpace(w)]) break;
+    s = rest.replace(/^(및|그리고|[-–—·,]+)\s*/, '');
+  }
+  return s.trim();
+}
+function deriveKakaoField(st, key){
+  var m = st.meta, q = st.quick;
+  var dt = dateTimeText(m);
+  var stn = stationFromState(st);
+  var head = headlineText(st);
+  if(key === 'summary'){
+    /* 간략 보고: 헤드라인과 겹치는 역명·설비·상황·피해는 빼고 '새 정보'(일시·호선)만 */
+    var bits = [];
+    if(dt) bits.push(dt);
+    var lk = lineFromState(st);
+    if(lk) bits.push(lk + '호선');
+    if(bits.length) return bits.join(', ');
+    var body = String(st.summary || '').trim();
+    return dedupeWords(body, head) || body;
+  }
+  if(key === 'cause'){
+    /* 가장 구체적인 원인부터 검토하되, 헤드라인에 이미 있는 표현은 뺀다 */
+    var cands = [m.cause2d, m.cause1d, m.cause2, m.cause1]
+      .map(function(x){ return String(x || '').trim(); })
+      .filter(function(x){ return x && x !== '기타'; });
+    for(var i = 0; i < cands.length; i++){
+      var cw = dedupeWords(cands[i], head);
+      var cl = cw.replace(/\s/g, '');
+      if(cl.length >= 4 && cl !== '장애' && cl !== '고장') return cw;
+    }
+    var c1 = String(m.cause1 || '').trim();
+    if(c1) return c1;
+    return '원인 확인 중';
+  }
+  if(key === 'damage'){
+    var out = [];
+    var dq = String(q.damage || '').trim();
+    var inj = /(경상|중상|사망|부상|다침|넘어|찰과|골절|이송)/.test(dq);
+    var dqw = dedupeWords(dq, head);
+    if(dqw) out.push(dqw);
+    var vs = (st.victims || []).filter(function(v){ return String(v.degree || '').trim(); });
+    vs.forEach(function(v){
+      var deg = String(v.degree || '').trim();
+      if(out.join(' ').indexOf(deg) !== -1) return;
+      var s = dedupeWords([v.type, deg].filter(Boolean).join(' '), head);
+      if(s && out.indexOf(s) === -1) out.push(s);
+    });
+    if(!out.length && !vs.length && !inj) out.push('인명피해 없음');
+    var f = fmtNum(st.damage && st.damage.amount);
+    out.push((f && f !== '0') ? ('피해금액 ' + f + '원') : '재산피해 0원');
+    return out.join(', ');
+  }
+  if(key === 'action'){
+    var acts = (st.actions || []).filter(function(a){ return String(a.text || '').trim(); });
+    if(!acts.length) return dedupeWords(composeContent(st), head) || composeContent(st);
+    var texts = acts.map(function(a){ return actCleanText(a.text); }).filter(Boolean);
+    if(!texts.length) return composeContent(st);
+    var pool = texts.slice();
+    if(pool.length > 1 && isResultLine(pool[pool.length - 1])) pool.pop();
+    var pick = '';
+    var joined = pool.join(', ');
+    if(joined.length <= 45){
+      pick = joined;
+    } else {
+      var STRONG = /(출동|도착|조치|개방|구출|수리|복구|교체|인계|이송|점검|안내|제지|격리|유도|신고|차단|보수|리셋|조정|통제|구급|복원|해제)/;
+      for(var k = pool.length - 1; k >= 0; k--){
+        if(STRONG.test(pool[k])){ pick = pool[k]; break; }
+      }
+      if(!pick) pick = pool[pool.length - 1];
+    }
+    pick = stripLeadingHeadlineWords(pick, st);
+    if(pick.length > 45){
+      pick = pick.slice(0, 45);
+      var cut = Math.max(pick.lastIndexOf(', '), pick.lastIndexOf(' '));
+      if(cut >= 20) pick = pick.slice(0, cut);
+      pick = pick.replace(/[\s,·\/]+$/, '');
+    }
+    return pick;
+  }
+  if(key === 'result'){
+    var acts2 = (st.actions || []).filter(function(a){ return String(a.time || '').trim() || String(a.text || '').trim(); });
+    if(acts2.length){
+      for(var j = acts2.length - 1; j >= 0; j--){
+        var tx = String(acts2[j].text || '').trim();
+        if(/(정상|완료|복구|재개|종결|해제|인계)/.test(tx)){
+          return [String(acts2[j].time || '').trim(), actCleanText(tx)].filter(Boolean).join(' ');
+        }
+      }
+      var last = acts2[acts2.length - 1];
+      return [String(last.time || '').trim(), actCleanText(last.text)].filter(Boolean).join(' ');
+    }
+    return '';
+  }
+  return '';
+}
+function kakaoLineText(st, key){
+  var v = String((st.kakao && st.kakao[key]) || '').trim();
+  if(v) return v;
+  return deriveKakaoField(st, key);
+}
+function buildStandardKakao(st){
+  var m = st.meta;
+  var stn = stationFromState(st);
+  var title = String(m.title || '').trim();
+  if(!title) title = composeContent(st) || '(제목 미입력)';
+  var line1;
+  if(/^\[/.test(title)){
+    line1 = title;
+  } else {
+    var t = title;
+    if(stn) t = t.replace(new RegExp('^' + reEsc(stn) + '\\s*'), '');
+    line1 = '[' + (stn || '역명 미입력') + '] ' + t;
+  }
+  var lines = [line1, ''];
+  lines.push('• 개요: ' + kakaoLineText(st, 'summary'));
+  lines.push('• 원인: ' + kakaoLineText(st, 'cause'));
+  lines.push('• 피해: ' + kakaoLineText(st, 'damage'));
+  lines.push('• 조치: ' + kakaoLineText(st, 'action'));
+  lines.push('• 결과: ' + kakaoLineText(st, 'result'));
+  return lines.join('\n');
+}
+function buildKakao(st, tpl){
+  if(tpl !== 'detail') return buildStandardKakao(st);
+  var m = st.meta;
+  var title = String(m.title || '').trim() || '(제목 미입력)';
+  var dt = dateTimeText(m);
+  var place = placeText(st);
+  var acts = (st.actions || []).filter(function(a){ return String(a.time || '').trim() || String(a.text || '').trim(); });
+  var notes = parseNotes(st.notesText);
+  var lines = [];
+  lines.push('[동향(상황)보고]');
+  lines.push('');
+  lines.push('■ 제목: ' + title);
+  if(String(m.reportNo || '').trim()) lines.push('■ 신고번호: ' + String(m.reportNo).trim());
+  if(String(m.status || '').trim()) lines.push('■ 상태: ' + String(m.status).trim());
+  if(dt) lines.push('■ 발생일시: ' + dt);
+  if(place) lines.push('■ 장소: ' + place);
+  var wx = [String(m.weather || '').trim(), String(m.temp || '').trim() !== '' ? String(m.temp).trim() + '°C' : ''].filter(Boolean).join(' ');
+  if(wx) lines.push('■ 날씨: ' + wx);
+  var cat = [['대', m.catL], ['중', m.catM], ['소', m.catS]].filter(function(x){ return String(x[1] || '').trim(); })
+    .map(function(x){ return x[0] + ' ' + String(x[1]).trim(); }).join(' / ');
+  if(cat) lines.push('■ 분류: ' + cat);
+  var c1 = [String(m.cause1 || '').trim(), String(m.cause1d || '').trim()].filter(Boolean).join(' · ');
+  var c2 = [String(m.cause2 || '').trim(), String(m.cause2d || '').trim()].filter(Boolean).join(' · ');
+  var cause = [c1 ? '1차 ' + c1 : '', c2 ? '2차 ' + c2 : ''].filter(Boolean).join(' / ');
+  if(cause) lines.push('■ 원인: ' + cause);
+
+  var body = String(st.summary || '').trim() || composeContent(st);
+  if(body){ lines.push(''); lines.push('■ 개황'); lines.push(body); }
+
+  if(acts.length){
+    lines.push(''); lines.push('■ 주요 조치');
+    acts.forEach(function(a){
+      lines.push('- ' + [String(a.time || '').trim(), String(a.text || '').trim()].filter(Boolean).join(' '));
+    });
+  }
+  var d = st.damage || {};
+  lines.push(''); lines.push('■ 피해정도');
+  lines.push('- 피해금액: ' + amountText(d.amount));
+  lines.push('- 운임반환: ' + amountText(d.refund) + ' (어른 ' + cntText(d.adult) + ' / 청소년 ' + cntText(d.teen) + ' / 어린이 ' + cntText(d.child) + ')');
+  var others = [];
+  if(String(d.other || '').trim() !== '') others.push('기타 ' + amountText(d.other));
+  if(String(d.compensation || '').trim() !== '') others.push('영업배상액 ' + amountText(d.compensation));
+  if(String(d.medical || '').trim() !== '') others.push('치료비 ' + amountText(d.medical));
+  if(others.length) lines.push('- ' + others.join(' / '));
+
+  if(notes.length){
+    lines.push(''); lines.push('■ 참고사항(예방대책)');
+    notes.forEach(function(n){ lines.push('- ' + n); });
+  }
+  var vs = (st.victims || []).filter(function(v){
+    return ['degree', 'name', 'gender', 'age', 'addr', 'etc'].some(function(k){ return String(v[k] || '').trim(); });
+  });
+  if(vs.length){
+    lines.push(''); lines.push('■ 인명피해');
+    vs.forEach(function(v){
+      lines.push('- ' + [v.type, v.degree, v.name, String(v.age || '').trim() ? v.age + '세' : '', v.gender, v.addr, v.etc]
+        .map(function(x){ return String(x || '').trim(); }).filter(Boolean).join(' / '));
+    });
+  }
+  var who = [String(m.dept || '').trim(), String(m.writer || '').trim()].filter(Boolean).join(' ');
+  lines.push('');
+  lines.push('■ 보고: ' + (who || '(작성자 미입력)') + (String(m.writeDate || '').trim() ? ' (' + String(m.writeDate).trim() + ')' : ''));
+  return lines.join('\n');
+}
+
+/* =========================================================
+   auto generation (빠른 작성)
+   ========================================================= */
+function withPlace(situ, place){
+  var s = String(situ || '').trim(), p = String(place || '').trim();
+  if(!s) return '';
+  if(!p) return s;
+  var base = p.replace(/\(.*\)\s*$/, '').replace(/역$/, '').trim();
+  if(base && s.indexOf(base) !== -1) return s;
+  return p + ' ' + s;
+}
+function buildTitle(){
+  var q = state.quick, m = state.meta;
+  var situ = normArrows(String(q.situ || '').trim()), dmg = normArrows(String(q.damage || '').trim());
+  var place = String(q.place || '').trim() || String(m.place1 || '').trim();
+  var t = '';
+  if(situ) t = withPlace(situ, place);
+  if(dmg) t += (t ? ro(situ) + ' ' : '') + dmg;
+  if(t) m.title = t;
+  return t;
+}
+function buildSummary(){
+  var q = state.quick, m = state.meta;
+  var date = String(q.date || '').trim() || String(m.date || '').trim();
+  var time = String(q.time || '').trim() || String(m.time || '').trim();
+  var situ = normArrows(String(q.situ || '').trim()), dmg = normArrows(String(q.damage || '').trim());
+  var place = String(q.place || '').trim() || String(m.place1 || '').trim();
+  var units = [];
+  var dt = [longDate(date), time].filter(Boolean).join(' ');
+  if(dt) units.push(dt);
+  if(situ || dmg){
+    var core = '';
+    if(situ) core = withPlace(situ, place);
+    if(dmg) core += (core ? ro(situ) + ' ' : '') + dmgToClause(dmg);
+    units.push(core);
+  }
+  var s = units.join(' ').trim();
+  if(s){ state.summary = s; return s; }
+  return '';
+}
+function genReportNo(){ return '10' + String(Math.floor(10000 + Math.random() * 90000)); }
+function guessCategory(text){
+  var m = state.meta;
+  var t = String(text || '').toUpperCase();
+  if(!t.trim()) return;
+  if(/PSD|승강장\s*안전문|스크린\s*도어|안전문/.test(t)){
+    m.catM = '시설물이상'; m.catS = '역사 설비 고장';
+    m.cause1 = '시설장비결함'; m.cause1d = '기타';
+    m.cause2 = '기타'; m.cause2d = '기타';
+  } else if(/E\/?L|엘리베이터|승강기|ELEVATOR/.test(t)){
+    m.catM = '시설물이상'; m.catS = '승강설비 고장·장애';
+    m.cause1 = '시설장비결함'; m.cause1d = 'E/L 장애';
+    m.cause2 = '기타'; m.cause2d = /도어|DOOR|출입문/.test(t) ? 'E/L 도어 장애' : 'E/L 장애';
+  } else if(/E\/?S|에스컬레이터/.test(t)){
+    m.catM = '시설물이상'; m.catS = '승강설비 고장·장애';
+    m.cause1 = '시설장비결함'; m.cause1d = 'E/S 장애';
+    m.cause2 = '기타'; m.cause2d = 'E/S 안전장치';
+  } else if(/누수|배수|파손|침수/.test(t)){
+    m.catL = '사건'; m.catM = '시설물이상'; m.catS = '역사 설비 고장';
+    m.cause1 = '시설장비결함'; m.cause1d = '기타';
+    m.cause2 = '노후'; m.cause2d = '기타';
+  } else if(/취객|소란|시비|폭언|질서|난동/.test(t)){
+    m.catL = '사건'; m.catM = '기타'; m.catS = '기타';
+    m.cause1 = '인적요인(승객)'; m.cause1d = '기타';
+    m.cause2 = '기타'; m.cause2d = '기타';
+  } else if(/넘어|실족|전도|미끄|부딪|끼임|추락|응급|구급|119/.test(t)){
+    m.catL = '인명사고'; m.catM = '시설물이상'; m.catS = '기타';
+    m.cause1 = '인적요인(승객)'; m.cause1d = '기타';
+    m.cause2 = '기타'; m.cause2d = '기타';
+  } else if(/신호/.test(t)){
+    m.catM = '시설물이상'; m.catS = '신호설비 장애';
+    m.cause1 = '시설장비결함'; m.cause1d = '신호 장애';
+    m.cause2 = '기타'; m.cause2d = '기타';
+  } else if(/전동차|열차|차량/.test(t)){
+    m.catM = '차량이상'; m.catS = '전동차 고장';
+    m.cause1 = '시설장비결함'; m.cause1d = '전동차 고장';
+    m.cause2 = '기타'; m.cause2d = '기타';
+  } else if(/정전|전원|전력/.test(t)){
+    m.catM = '시설물이상'; m.catS = '전력 장애';
+    m.cause1 = '시설장비결함'; m.cause1d = '전원 장애';
+    m.cause2 = '기타'; m.cause2d = '기타';
+  } else if(!String(m.catM || '').trim()){
+    m.catM = '시설물이상';
+  }
+  if(!String(m.catL || '').trim()) m.catL = '사건';
+}
+function autoFillKakao(){
+  var k = state.kakao;
+  k.summary = deriveKakaoField(state, 'summary');
+  k.cause = deriveKakaoField(state, 'cause');
+  k.damage = deriveKakaoField(state, 'damage');
+  k.action = deriveKakaoField(state, 'action');
+  k.result = deriveKakaoField(state, 'result');
+}
+function quickBuild(){
+  var q = state.quick, m = state.meta;
+  var lines = parseActionLines(q.actionsText);
+  var firstT = '';
+  for(var i = 0; i < lines.length; i++){ if(lines[i].time){ firstT = lines[i].time; break; } }
+  if(String(q.date || '').trim()) m.date = String(q.date).trim();
+  if(String(q.time || '').trim()) m.time = String(q.time).trim();
+  else if(firstT && !String(m.time || '').trim()) m.time = firstT;
+  resetIncidentBaseline();
+  var p = normArrows(String(q.place || '').trim());
+  if(p){
+    q.place = p;
+    var curLk = (state.ui.line === '1' || state.ui.line === '2' || state.ui.line === '3') ? state.ui.line : '';
+    var hit = curLk ? findStationInLine(curLk, p) : null;
+    if(!hit) hit = findStationAny(p);
+    var lk = hit ? hit.line : curLk;
+    m.place1 = placeFmt(p, lk);
+    m.place2 = m.place1;
+    if(hit){ state.ui.line = hit.line; state.ui.station = hit.name; state.ui.lastStation = hit.name; }
+    if(!String(m.dept || '').trim()) m.dept = hit ? stnFull(hit.name) : p;
+  }
+  if(!String(m.writeDate || '').trim()) m.writeDate = todayStr();
+  if(!String(m.reportNo || '').trim()) m.reportNo = genReportNo();
+  if(lines.length) state.actions = lines;
+  var t = buildTitle();
+  var s = buildSummary();
+  guessCategory(String(q.situ || '') + ' ' + String(q.damage || ''));
+  autoFillKakao();
+  rebuild('actions');
+  syncInputs();
+  renderAll();
+  if(!t && !s) { toast('빠른 작성의 설비·상황 또는 피해 요약을 먼저 입력해 주세요.'); return; }
+  toast('보고서와 카톡 간략 보고문을 자동 생성했습니다. 미리보기에서 확인하세요.');
+}
+
+/* =========================================================
+   표준 안 (시나리오 템플릿) — 전부 익명・가상 예시
+   ========================================================= */
+function zeroDamage(){ return {amount: '0', refund: '', adult: '', teen: '', child: '', other: '', compensation: '', medical: ''}; }
+function baseScenario(){
+  var s = defaultState();
+  s.recipients = defaultRecipients();
+  s.ui.line = '1'; s.ui.station = '다대포해수욕장'; s.ui.lastStation = '다대포해수욕장';
+  return s;
+}
+
+/* 1. E/L 도어 고장・갇힘 (기본 예시) — 다대포해수욕장역 1호선 */
+function scenarioEL(){
+  var s = baseScenario();
+  s.meta = {
+    reportNo: '1010001', writeDate: todayStr(), dept: '다대포해수욕장역', writer: '',
+    title: '[다대포해수욕장역] E/L 3호기(대합실 ↔ 승강장) 출입문 고장으로 여객 7명 20분간 갇힘',
+    status: '생성중', date: '2026-12-27', time: '11:47', weather: '맑음', temp: '-2',
+    catL: '사건', catM: '시설물이상', catS: '승강설비 고장·장애',
+    place1: '다대포해수욕장(1)', place2: '다대포해수욕장(1)', km: '', grade: '', curve: '',
+    cause1: '시설장비결함', cause1d: 'E/L 장애', cause2: '기타', cause2d: 'E/L 도어 장애'
+  };
+  s.quick = {
+    date: '2026-12-27', time: '11:47', place: '다대포해수욕장역',
+    situ: 'E/L 3호기(대합실 ↔ 승강장) 출입문 고장', damage: '여객 7명 20분간 갇힘',
+    actionsText: [
+      '11:47 다대포해수욕장역 E/L 3호기(대합실 ↔ 승강장)에 여객 7명 탑승 후 출입문이 닫히지 않아 운행 정지',
+      '11:48 역무원 비상호출 수신, 현장 확인 후 갇힌 여객에게 안심 안내 및 안내방송 실시',
+      '11:49 역 직원 현장 출동, 도어 수동 개폐 및 리셋 조치 시도했으나 출입문 열리지 않음',
+      '11:50 E/L 유지관리업체 정비원에게 전화하여 출입문 개방 방법 문의',
+      '12:07 정비원 2명 현장 도착, 출입문 수동 개방하여 여객 7명 전원 무사 구출',
+      '12:10 출입문 구동부 리밋스위치 교체 수리 후 시운전 실시',
+      '12:15 E/L 정상 운행 재개(최종 상태: 정상)'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2026. 12. 27.(일) 11:47 다대포해수욕장역 E/L 3호기(대합실 ↔ 승강장) 출입문 고장으로 여객 7명 20분간 갇힌 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    'E/L 외부 도어 약 20cm 열림 상태, 내부 카 도어는 수동으로도 열리지 않음',
+    '여객 전원 무사 구출, 인명피해 없음',
+    '구동부 리밋스위치 접점 불량 부품 교체 완료, 유사 호기 점검 예정'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [blankVictim()];
+  s.kakao = {
+    summary: '2026. 12. 27.(일) 11:47, 1호선 하부 탑승 직후 문 미닫힘',
+    cause: '리밋스위치 접점 불량',
+    damage: '인명피해 없음(전원 무사), 재산 0원',
+    action: '현장 안심 안내, 정비원 수동 개방 구출',
+    result: '12:10 수리, 12:15 정상 운행'
+  };
+  return s;
+}
+
+/* 2. E/S 급정지・여객 경상 — 다대포해수욕장역 1호선 */
+function scenarioES(){
+  var s = baseScenario();
+  s.meta = {
+    reportNo: '1010002', writeDate: todayStr(), dept: '다대포해수욕장역', writer: '',
+    title: '[다대포해수욕장역] E/S 2호기 안전장치 작동 급정지로 여객 1명 경상',
+    status: '생성중', date: '2027-01-01', time: '14:20', weather: '흐림', temp: '3',
+    catL: '사건', catM: '시설물이상', catS: '승강설비 고장·장애',
+    place1: '다대포해수욕장(1)', place2: '다대포해수욕장(1)', km: '', grade: '', curve: '',
+    cause1: '시설장비결함', cause1d: 'E/S 장애', cause2: '기타', cause2d: 'E/S 안전장치'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '14:20', place: '다대포해수욕장역',
+    situ: 'E/S 2호기(대합실 ↔ 승강장) 안전장치 작동 급정지', damage: '여객 1명 경상',
+    actionsText: [
+      '14:20 다대포해수욕장역 E/S 2호기(대합실 ↔ 승강장, 하행) 운행 중 안전장치가 작동하여 급정지',
+      '14:21 역 직원 현장 도착, 에스컬레이터 이용 여객 통제 및 안전 안내 실시',
+      '14:23 넘어진 여객 1명 의식・호흡 정상 확인, 대합실 대기 공간으로 이동 조치 후 응급처치 실시',
+      '14:28 여객이 119 구급대 신고 요청, 보호자에게 상황 안내',
+      '14:41 119 구급대 도착, 여객 1명 인계 후 인근 병원으로 이송',
+      '14:50 E/S 정지 상태 유지, 안전장치 원인 점검 및 정상 작동 확인',
+      '15:20 E/S 정상 운행 재개(최종 상태: 정상)'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 14:20 다대포해수욕장역 E/S 2호기(대합실 ↔ 승강장) 안전장치 작동 급정지로 여객 1명이 넘어져 경상 입은 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    '여객 1명 대퇴부・팔꿈치 경미한 찰과상, 의식 정상',
+    '안전장치 작동 원인 점검 완료 및 정상 작동 확인 후 운행 재개',
+    'E/S 안전손잡이・정지버튼 표시 상태 점검 실시'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [{type: '여객', degree: '경상', name: '', gender: '여', age: '60대', addr: '', etc: '119 구급대 인계, 인근 병원 이송'}];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 14:20, 1호선 하행 대합실 ↔ 승강장',
+    cause: '과속·이탈 감지 센서 반응, 중심 상실',
+    damage: '대퇴부·팔꿈치 찰과상, 의식 정상, 재산 0원',
+    action: '현장 출동·이용 통제, 응급처치 후 119 인계',
+    result: '14:41 병원 이송, 15:20 정상 운행'
+  };
+  return s;
+}
+
+/* 3. PSD(승강장안전문) 장애 — 다대포해수욕장역 1호선 */
+function scenarioPSD(){
+  var s = baseScenario();
+  s.meta = {
+    reportNo: '1010003', writeDate: todayStr(), dept: '다대포해수욕장역', writer: '',
+    title: '[다대포해수욕장역] 승강장안전문(PSD) 개폐 불량으로 수동 조치',
+    status: '생성중', date: '2027-01-01', time: '08:12', weather: '맑음', temp: '1',
+    catL: '사건', catM: '시설물이상', catS: '역사 설비 고장',
+    place1: '다대포해수욕장(1)', place2: '다대포해수욕장(1)', km: '', grade: '', curve: '',
+    cause1: '시설장비결함', cause1d: '기타', cause2: '기타', cause2d: '기타'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '08:12', place: '다대포해수욕장역',
+    situ: '승강장안전문(PSD) 개별 도어 개폐 불량', damage: '여객 불편 20분, 인명피해 없음',
+    actionsText: [
+      '08:12 다대포해수욕장역 승강장안전문(PSD) 3번 도어 1개소 개폐 불량 확인(닫힘 상태 유지)',
+      '08:13 역 직원 현장 확인 후 해당 도어 수동 조작 및 리셋 시도, 고객 안내방송 실시',
+      '08:15 해당 도어 수동 잠금 조치, 인접 도어로 승하차 유도',
+      '08:26 시설 유지관리팀 현장 도착, 도어 센서・구동부 점검 실시',
+      '08:31 도어 제어 리셋 및 구동부 조정 완료, 개폐 정상 작동 확인',
+      '08:33 승강장안전문(PSD) 정상 운행 복구(최종 상태: 정상)'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 08:12 다대포해수욕장역 승강장안전문(PSD) 3번 도어 개폐 불량으로 약 20분간 수동 조치 후 정상 복구된 사건.';
+  s.notesText = [
+    '해당 도어 센서 및 구동부 점검 실시',
+    '동일 구간 도어 반복 장애 여부 모니터링 예정',
+    '고객 안내방송 및 승하차 유도 완료'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [blankVictim()];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 08:12, 1호선 3번 도어 닫힘 상태 유지',
+    cause: '센서 접점 이상으로 신호 미전달',
+    damage: '인명피해 없음, 재산 0원, 이용 불편 약 20분',
+    action: '승하차 유도 후 제어 리셋·구동부 조정',
+    result: '08:31 정상 작동 확인, 08:33 운행 재개'
+  };
+  return s;
+}
+
+/* 4. 여객 안전사고(넘어짐・응급) — 장산역 2호선 */
+function scenarioFall(){
+  var s = baseScenario();
+  s.ui.line = '2'; s.ui.station = '장산'; s.ui.lastStation = '장산';
+  s.meta = {
+    reportNo: '1010004', writeDate: todayStr(), dept: '장산역', writer: '',
+    title: '[장산역] 대합실 내 여객 실족 넘어짐',
+    status: '생성중', date: '2027-01-01', time: '10:32', weather: '맑음', temp: '1',
+    catL: '인명사고', catM: '시설물이상', catS: '기타',
+    place1: '장산(2)', place2: '장산(2)', km: '', grade: '', curve: '',
+    cause1: '인적요인(승객)', cause1d: '기타', cause2: '기타', cause2d: '기타'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '10:32', place: '장산역',
+    situ: '대합실 내 여객 실족 넘어짐', damage: '여객 1명 경상',
+    actionsText: [
+      '10:32 장산역 2호선 대합실 4번 출구 방향 통로에서 70대 여객 1명이 실족하여 넘어짐',
+      '10:33 역 직원 현장 도착, 의식・호흡 정상 확인 및 통행 안내',
+      '10:34 출입구에 위치한 역 직원 2명 추가 출동, 응급처치 및 119 신고',
+      '10:41 119 구급대 현장 도착, 여객 상태 확인 후 응급 이송',
+      '10:48 여객 1명 119 구급대 인계 및 인근 병원 이송(최종 상태: 인계 완료)',
+      '10:55 현장 주변 안전 점검 후 정상 운영 재개'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 10:32 장산역 2호선 대합실에서 70대 여객 1명이 실족하여 넘어져 경상을 입고 119 구급대에 인계된 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    '현장 주변 바닥 상태 양호, 장애물 없음',
+    '고령 여객 보행 동선 미끄럼 방지 매트 설치 검토',
+    '대합실 순찰 주기 강화'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [{type: '여객', degree: '경상', name: '', gender: '여', age: '70대', addr: '', etc: '119 구급대 인계, 인근 병원 이송'}];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 10:32, 2호선 4번 출구 방향 통로, 70대 1명',
+    cause: '보행 중 중심 잃음(바닥 양호, 장애물 없음)',
+    damage: '경상(의식·호흡 정상), 재산 0원',
+    action: '역 직원 출동·응급처치 후 119 구급대 인계',
+    result: '10:48 인근 병원 이송, 10:55 정상 운영'
+  };
+  return s;
+}
+
+/* 5. 취객·소란·질서위반 대응 — 서면역 1호선 */
+function scenarioCrowd(){
+  var s = baseScenario();
+  s.ui.line = '1'; s.ui.station = '서면'; s.ui.lastStation = '서면';
+  s.meta = {
+    reportNo: '1010005', writeDate: todayStr(), dept: '서면역', writer: '',
+    title: '[서면역] 대합실 취객 소란으로 승객 시비, 역무원 제지 후 철도경찰 인계',
+    status: '생성중', date: '2027-01-01', time: '21:14', weather: '흐림', temp: '2',
+    catL: '사건', catM: '기타', catS: '기타',
+    place1: '서면(1)', place2: '서면(1)', km: '', grade: '', curve: '',
+    cause1: '인적요인(승객)', cause1d: '기타', cause2: '기타', cause2d: '기타'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '21:14', place: '서면역',
+    situ: '대합실 취객 소란 및 승객 시비', damage: '승객 1명 폭언 피해, 인명피해 없음',
+    actionsText: [
+      '21:14 서면역 1호선 대합실에서 음주 상태의 취객 1명이 주변 승객에게 폭언하며 소란',
+      '21:15 역무원 2명 현장 출동, 취객 분리 및 주변 승객 안전 안내',
+      '21:17 귀가 안내에도 소란이 계속되어 대기 공간으로 이동 조치',
+      '21:22 철도경찰 및 112 신고, 현장 상황 설명',
+      '21:31 철도경찰 현장 도착, 취객 인적사항 확인 후 인계',
+      '21:38 철도경찰에 취객 1명 인계 후 대합실 정상 운영'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 21:14 서면역 1호선 대합실에서 음주 상태의 취객 1명이 승객에게 폭언하며 소란을 피워 역무원 제지 후 철도경찰에 인계된 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    '주변 승객 1명 폭언 피해 호소, 인명피해 없음',
+    '취객 분리 후 대합실 정상 운영, 철도경찰 인계 완료',
+    '야간 시간대 대합실 순찰 강화 예정'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [blankVictim()];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 21:14, 1호선',
+    cause: '음주 상태 1명의 폭언·고성',
+    damage: '인명피해 없음, 재산 0원',
+    action: '현장 출동해 분리·대기 공간 이동, 112 신고',
+    result: '21:38 상황 종료, 정상 운영'
+  };
+  return s;
+}
+
+/* 6. 누수·배수·시설물 파손 — 다대포해수욕장역 1호선 */
+function scenarioLeak(){
+  var s = baseScenario();
+  s.meta = {
+    reportNo: '1010006', writeDate: todayStr(), dept: '다대포해수욕장역', writer: '',
+    title: '[다대포해수욕장역] 대합실 천장 누수로 일부 구간 통행 제한',
+    status: '생성중', date: '2027-01-01', time: '07:40', weather: '비', temp: '4',
+    catL: '사건', catM: '시설물이상', catS: '역사 설비 고장',
+    place1: '다대포해수욕장(1)', place2: '다대포해수욕장(1)', km: '', grade: '', curve: '',
+    cause1: '시설장비결함', cause1d: '기타', cause2: '노후', cause2d: '기타'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '07:40', place: '다대포해수욕장역',
+    situ: '대합실 천장 누수', damage: '통행 제한 40분, 인명피해 없음',
+    actionsText: [
+      '07:40 다대포해수욕장역 1호선 대합실 2번 출구 방향 천장에서 누수 확인',
+      '07:42 역 직원 현장 확인, 물받이 비치 및 미끄럼 주의 안내방송 실시',
+      '07:45 누수 구간 통행 제한 표지 설치, 우회 동선 안내',
+      '07:50 시설 유지관리팀에 점검 요청, 배관 및 배수 상태 확인',
+      '08:15 배관 이음부 노후 확인, 임시 보수 조치',
+      '08:20 통행 제한 해제, 대합실 정상 운영'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 07:40 다대포해수욕장역 1호선 대합실 천장 누수로 일부 구간 통행을 제한하고 시설팀 점검을 요청한 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    '누수 구간 물받이 비치 및 미끄럼 방지 매트 설치',
+    '배관 이음부 노후 확인, 정밀 점검 및 보수 예정',
+    '동절기 누수 취약 구간 점검 강화'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [blankVictim()];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 07:40, 1호선 2번 출구 방향',
+    cause: '배관 이음부 노후',
+    damage: '인명피해 없음, 재산 0원, 약 40분',
+    action: '물받이 비치·우회 동선 유도, 시설팀 점검 요청',
+    result: '08:15 임시 보수, 08:20 정상화'
+  };
+  return s;
+}
+
+/* 7. 정전·조명(전력) 설비 장애 — 사직역 3호선 */
+function scenarioPower(){
+  var s = baseScenario();
+  s.ui.line = '3'; s.ui.station = '사직'; s.ui.lastStation = '사직';
+  s.meta = {
+    reportNo: '1010007', writeDate: todayStr(), dept: '사직역', writer: '',
+    title: '[사직역] 대합실 일부 조명 소등·분전반 차단',
+    status: '생성중', date: '2027-01-01', time: '16:05', weather: '맑음', temp: '5',
+    catL: '사건', catM: '시설물이상', catS: '전력 장애',
+    place1: '사직(3)', place2: '사직(3)', km: '', grade: '', curve: '',
+    cause1: '시설장비결함', cause1d: '전원 장애', cause2: '노후', cause2d: '기타'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '16:05', place: '사직역',
+    situ: '대합실 일부 조명 소등·분전반 차단', damage: '약 25분 소등, 인명피해 없음',
+    actionsText: [
+      '16:05 사직역 3호선 대합실 일부 조명 소등 및 분전반 차단 확인',
+      '16:07 역 직원 현장 확인, 비상등 점등 상태 및 승강장 조명 정상 확인',
+      '16:08 고객 안내방송 실시, 대합실 통행 안내',
+      '16:12 전기 유지관리사업소에 복구 요청',
+      '16:25 전기사업소 직원 현장 도착, 배선 점검 후 전원 투입',
+      '16:30 대합실 조명 정상 점등, 정상 운영'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 16:05 사직역 3호선 대합실 일부 조명이 소등되고 분전반이 차단되어 비상등을 점등하고 전기사업소에서 복구한 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    '비상등 점등 및 승강장 조명 정상 확인',
+    '배선 접점 노후 확인, 정밀 점검 예정',
+    '역사 전기설비 점검 주기 준수'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [blankVictim()];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 16:05, 3호선',
+    cause: '배선 접점 노후',
+    damage: '인명피해 없음, 재산 0원, 약 25분',
+    action: '안내방송·비상등 점등 확인, 전기사업소 복구 요청',
+    result: '16:25 전원 투입, 16:30 정상 운영'
+  };
+  return s;
+}
+
+/* 8. 열차 출입문·차량 이상 (운행 지연) — 미남역 3호선 */
+function scenarioTrain(){
+  var s = baseScenario();
+  s.ui.line = '3'; s.ui.station = '미남'; s.ui.lastStation = '미남';
+  s.meta = {
+    reportNo: '1010008', writeDate: todayStr(), dept: '미남역', writer: '',
+    title: '[미남역] 3호선 열차 출입문 개폐 불량으로 일시 정차',
+    status: '생성중', date: '2027-01-01', time: '08:26', weather: '맑음', temp: '2',
+    catL: '사건', catM: '차량이상', catS: '전동차 고장',
+    place1: '미남(3)', place2: '미남(3)', km: '', grade: '', curve: '',
+    cause1: '시설장비결함', cause1d: '전동차 고장', cause2: '기타', cause2d: '기타'
+  };
+  s.quick = {
+    date: '2027-01-01', time: '08:26', place: '미남역',
+    situ: '열차 출입문 개폐 불량으로 일시 정차', damage: '운행 지연 6분, 인명피해 없음',
+    actionsText: [
+      '08:26 미남역 3호선 승강장에서 대저 방향 열차 출입문 개폐 불량으로 일시 정차',
+      '08:27 기관사 및 역 직원 현장 확인, 고객 안내방송 실시',
+      '08:28 출입문 수동 조치 후 닫힘 상태 확인',
+      '08:30 재개방 및 승하차 유도, 차량 상태 점검',
+      '08:32 열차 출발, 지연 운행 재개',
+      '08:35 승강장 정상 운영 확인'
+    ].join('\n')
+  };
+  s.trains = [blankTrain()];
+  s.people = [blankPerson()];
+  s.actions = parseActionLines(s.quick.actionsText);
+  s.summary = '2027. 1. 1.(금) 08:26 미남역 3호선 승강장에서 열차 출입문 개폐 불량으로 일시 정차한 후 수동 조치하여 운행을 재개한 사건.';
+  s.notesText = [
+    'CCTV 영상 확보',
+    '출입문 수동 조치 후 개폐 정상 확인',
+    '차량 정밀 점검을 차량사업소에 요청',
+    '운행 지연 6분, 인명피해 없음'
+  ].join('\n');
+  s.damage = zeroDamage();
+  s.victims = [blankVictim()];
+  s.kakao = {
+    summary: '2027. 1. 1.(금) 08:26, 대저 방향 승강장',
+    cause: '도어 접점 이상',
+    damage: '인명피해 없음, 재산 0원, 지연 6분',
+    action: '안내방송 후 수동 조치, 차량 상태 점검',
+    result: '08:32 운행 재개, 08:35 정상 운영'
+  };
+  return s;
+}
+
+var SCENARIOS = [
+  {id: 'el',   label: 'E/L 도어 고장·갇힘', no: '1', cap: '다대포해수욕장역 (1호선) · 기본 예시', build: scenarioEL},
+  {id: 'es',   label: 'E/S 급정지·여객 경상', no: '2', cap: '다대포해수욕장역 (1호선) · 안전장치 작동', build: scenarioES},
+  {id: 'psd',  label: 'PSD(승강장안전문) 장애', no: '3', cap: '다대포해수욕장역 (1호선) · 개폐 불량', build: scenarioPSD},
+  {id: 'fall', label: '여객 안전사고(넘어짐·응급)', no: '4', cap: '장산역 (2호선) · 119 인계', build: scenarioFall},
+  {id: 'crowd',label: '취객·소란·질서위반 대응', no: '5', cap: '서면역 (1호선) · 철도경찰 인계', build: scenarioCrowd},
+  {id: 'leak', label: '누수·배수·시설물 파손', no: '6', cap: '다대포해수욕장역 (1호선) · 천장 누수', build: scenarioLeak},
+  {id: 'power',label: '정전·조명(전력) 설비 장애', no: '7', cap: '사직역 (3호선) · 분전반 차단', build: scenarioPower},
+  {id: 'train',label: '열차 출입문·차량 이상 (운행 지연)', no: '8', cap: '미남역 (3호선) · 운행 지연', build: scenarioTrain}
+];
+
+function renderScenarioButtons(){
+  var box = $('#tmplBtns');
+  if(box){
+    box.innerHTML = SCENARIOS.map(function(sc, i){
+      return '<button type="button" data-scn="' + sc.id + '" data-i="' + i + '"><b><span class="no">' + sc.no + '</span>' + esc(sc.label) + '</b><span>' + esc(sc.cap) + '</span></button>';
+    }).join('');
+  }
+  var pop = $('#scnMenuPop');
+  if(pop){
+    pop.innerHTML = SCENARIOS.map(function(sc, i){
+      return '<button type="button" data-scn="' + sc.id + '" data-i="' + i + '"><b>' + esc(sc.no + '. ' + sc.label) + '</b><span>' + esc(sc.cap) + '</span></button>';
+    }).join('');
+  }
+}
+function applyScenario(i){
+  var sc = SCENARIOS[i];
+  if(!sc) return;
+  var keep = {autosave: state.ui.autosave, template: state.ui.template, timeShift: state.ui.timeShift};
+  var s = sc.build();
+  s.ui.autosave = keep.autosave;
+  s.ui.template = keep.template;
+  s.ui.timeShift = keep.timeShift !== false;
+  state = s;
+  skipSave = false;
+  closeSpell();
+  clearIgnored();
+  resetIncidentBaseline();
+  syncLines();
+  syncInputs();
+  rebuildAll();
+  renderAll();
+  if(window.matchMedia && window.matchMedia('(max-width: 980px)').matches) setMobileView('preview');
+  toast('표준 안 「' + sc.label + '」을 불러왔습니다. 바로 수정해서 사용하세요.');
+}
+function applySample(){ applyScenario(0); }
+
+/* =========================================================
+   호선・역 선택 (selectors)
+   ========================================================= */
+var CUSTOM_STATION = '__custom__';
+function lineOptionsHTML(){
+  return '<option value="">호선 선택</option>' +
+    '<option value="1">1호선 (40역)</option>' +
+    '<option value="2">2호선 (43역)</option>' +
+    '<option value="3">3호선 (14역 · 수영·연산·덕천 제외)</option>' +
+    '<option value="custom">직접입력</option>';
+}
+function stationOptionsHTML(lineKey){
+  var st = stationsOf(lineKey);
+  if(!st.length) return '<option value="">역 선택 (호선을 먼저 선택)</option>';
+  var o = '<option value="">역 선택 (' + st.length + '개 역)</option>';
+  for(var i = 0; i < st.length; i++){
+    var name = st[i][1], no = st[i][0], tr = st[i][2];
+    var label = stnFull(name) + ' (' + no + (tr ? ' · ' + tr : '') + ')';
+    o += '<option value="' + esc(name) + '">' + esc(label) + '</option>';
+  }
+  return o;
+}
+function syncLines(){
+  var lk = state.ui.line || '';
+  var st = state.ui.station || '';
+  $$('[data-line-select]').forEach(function(sel){
+    sel.innerHTML = lineOptionsHTML();
+    sel.value = (lk === '1' || lk === '2' || lk === '3' || lk === 'custom') ? lk : '';
+  });
+  $$('[data-station-select]').forEach(function(sel){
+    var ctx = sel.dataset.stationSelect;
+    var useLine = (lk === '1' || lk === '2' || lk === '3') ? lk : '';
+    sel.innerHTML = useLine ? stationOptionsHTML(useLine) : '<option value="">역 선택 (호선을 먼저 선택)</option>';
+    sel.disabled = !useLine;
+    if(useLine){
+      if(st && findStationInLine(useLine, st)) sel.value = findStationInLine(useLine, st).name;
+      else sel.value = '';
+    }
+  });
+  var custom = (lk === 'custom');
+  var qp = $('input[data-bind="quick.place"]');
+  var p1 = $('input[data-bind="meta.place1"]');
+  if(qp) qp.placeholder = custom ? '역명 직접 입력 (예: 다대포해수욕장역)' : '예: 다대포해수욕장역';
+  if(p1) p1.placeholder = custom ? '장소 직접 입력' : '예: 다대포해수욕장(1)';
+}
+function replaceStationText(oldName, newName){
+  if(!oldName || !newName || oldName === newName) return;
+  var keys = ['meta.title', 'meta.place1', 'meta.place2', 'summary', 'notesText', 'quick.place', 'quick.situ', 'quick.damage', 'quick.actionsText', 'kakao.summary', 'kakao.cause', 'kakao.damage', 'kakao.action', 'kakao.result'];
+  var re = new RegExp(oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+  keys.forEach(function(p){
+    var v = getPath(state, p);
+    if(typeof v === 'string' && v.indexOf(oldName) !== -1) setPath(state, p, v.replace(re, newName));
+  });
+  var flds = ['dept', 'writer', 'catL', 'catM', 'catS', 'cause1', 'cause1d', 'cause2', 'cause2d', 'km', 'grade', 'curve', 'weather', 'temp', 'status'];
+  flds.forEach(function(k){
+    if(typeof state.meta[k] === 'string' && state.meta[k].indexOf(oldName) !== -1) state.meta[k] = state.meta[k].replace(re, newName);
+  });
+  (state.actions || []).forEach(function(a){ if(a.text && a.text.indexOf(oldName) !== -1) a.text = a.text.replace(re, newName); });
+  (state.people || []).forEach(function(p){ if(p.org && p.org.indexOf(oldName) !== -1) p.org = p.org.replace(re, newName); });
+  (state.trains || []).forEach(function(t){ ['from', 'to', 'note'].forEach(function(k){ if(t[k] && t[k].indexOf(oldName) !== -1) t[k] = t[k].replace(re, newName); }); });
+}
+function applyStation(lineKey, stName){
+  var hit = findStationInLine(lineKey, stName);
+  if(!hit) return;
+  var newName = stnFull(hit.name);
+  var oldName = state.ui.lastStation ? (state.ui.lastStation.indexOf('역') === -1 ? state.ui.lastStation + '역' : state.ui.lastStation) : '';
+  applyingStation = true;
+  try{
+    if(oldName && oldName !== newName) replaceStationText(oldName, newName);
+    state.quick.place = newName;
+    state.meta.place1 = placeFmt(hit.name, lineKey);
+    state.meta.place2 = state.meta.place1;
+    var dept = String(state.meta.dept || '').trim();
+    var deptIsStation = !dept || dept === oldName || dept === oldName.replace(/역$/, '') || dept === newName ||
+      (oldName && (dept === state.ui.lastStation)) || !!findStationAny(dept);
+    if(deptIsStation) state.meta.dept = newName;
+    state.ui.line = lineKey;
+    state.ui.station = hit.name;
+    state.ui.lastStation = hit.name;
+    state.meta.title = normArrows(String(state.meta.title || ''));
+    state.summary = normArrows(String(state.summary || ''));
+    state.quick.situ = normArrows(String(state.quick.situ || ''));
+  } finally { applyingStation = false; }
+}
+function onLineSelectChange(el){
+  var ctx = el.dataset.lineSelect;
+  var lk = el.value;
+  if(lk === 'custom'){
+    state.ui.line = 'custom'; state.ui.station = '';
+    syncLines();
+    var target = ctx === 'meta' ? $('input[data-bind="meta.place1"]') : $('input[data-bind="quick.place"]');
+    if(target) try{ target.focus(); }catch(e){}
+    renderAll();
+    return;
+  }
+  if(lk === '1' || lk === '2' || lk === '3'){
+    state.ui.line = lk;
+    if(state.ui.station && !findStationInLine(lk, state.ui.station)) state.ui.station = '';
+    syncLines();
+    renderAll();
+    toast(lk + '호선을 선택했습니다. 역을 선택해 주세요.');
+    return;
+  }
+  state.ui.line = ''; state.ui.station = '';
+  syncLines();
+  renderAll();
+}
+function onStationSelectChange(el){
+  var name = el.value;
+  if(!name){
+    state.ui.station = '';
+    renderAll();
+    return;
+  }
+  var lk = state.ui.line;
+  if(lk !== '1' && lk !== '2' && lk !== '3') return;
+  applyStation(lk, name);
+  syncLines();
+  syncInputs();
+  rebuild('actions');
+  renderAll();
+  var hit = findStationInLine(lk, name);
+  toast((hit ? stnFull(hit.name) : name) + ' (' + lk + '호선)을 장소·작성부서에 반영했습니다.');
+}
+/* 수동 입력된 장소에서 호선・역 선택 동기화 (현재 선택한 호선 우선 — 수영·서면 등 환승역 구분) */
+function detectStationFromPlace(raw){
+  var s = String(raw || '').replace(/\s+/g, '');
+  if(!s) return null;
+  var lk = state.ui.line;
+  if(lk === '1' || lk === '2' || lk === '3'){
+    var inLine = findStationInLine(lk, s);
+    if(inLine) return inLine;
+  }
+  return findStationAny(s);
+}
+function onPlaceTyped(raw){
+  if(applyingStation) return;
+  var hit = detectStationFromPlace(raw);
+  if(!hit) return;
+  var prev = state.ui.lastStation;
+  var name = stnFull(hit.name);
+  if(prev && prev !== hit.name) replaceStationText(prev.indexOf('역') === -1 ? prev + '역' : prev, name);
+  state.ui.line = hit.line;
+  state.ui.station = hit.name;
+  state.ui.lastStation = hit.name;
+  state.meta.place1 = placeFmt(hit.name, hit.line);
+  state.meta.place2 = state.meta.place1;
+  var dept = String(state.meta.dept || '').trim();
+  if(!dept || dept === prev || dept === (prev ? prev + '역' : '') || !!findStationAny(dept)) state.meta.dept = name;
+  syncLines();
+}
+
+/* =========================================================
+   spellcheck rule engine (클라이언트 전용)
+   ========================================================= */
+var SPT = '(?:\\s|[.,·•()\\[\\]"\'“”‘’/\\-–—~:;!?]|$)';
+var RULES = [
+  /* --- 되/돼 --- */
+  {id:'dwae1', re:/안\s?되(?!\s?[지않았었겠었])/g, to:function(m){ return m.replace(/안\s?되/, '안 돼'); }, reason:"'안 돼'가 표준(부정·거부 표현). '안 되'는 '잘 안 되다'처럼 '되다'가 살아 있을 때만.", sev:'err'},
+  {id:'dwae2', re:/됬/g, to:'됐', reason:"'됬'은 없는 표기. '됐(되었다)'으로 사용.", sev:'err'},
+  {id:'dwae3', re:/되서/g, to:'돼서', reason:"'되어서'의 준말은 '돼서'.", sev:'err'},
+  {id:'dwae4', re:/되요/g, to:'돼요', reason:"'되어요'의 준말은 '돼요'.", sev:'err'},
+  {id:'dwae5', re:/되었슴|됬슴|되였/g, to:function(m){ return m === '되었슴' ? '되었음' : (m === '됬슴' ? '됐음' : '되었다'); }, reason:"'~슴' 표기 대신 '~음'.", sev:'err'},
+  {id:'dwae6', re:/되야|되야지/g, to:function(m){ return m.replace('되', '돼'); }, reason:"'되어야'의 준말은 '돼야'.", sev:'err'},
+  {id:'dwae7', re:/안\s?됨(?!\s)/g, to:function(m){ return m.replace(/안\s?됨/, '안 됨'); }, reason:"부정 표현은 '안 됨'으로 띄어 씁니다.", sev:'err'},
+  /* --- 않/안 --- */
+  {id:'an1', re:/않\s?(좋|되|된|될|하고|했|가|간|갈|먹|보|올|들|나|갈|될|될수)/g, to:function(m){ return '안 ' + m.replace(/^않\s?/, ''); }, reason:"'않-'은 '아니하다'의 어간. '~지 않다'가 아니면 '안'으로 씁니다.", sev:'err'},
+  {id:'an2', re:/할\s?수\s?없/g, to:'할 수 없', reason:"'할 수 없다'는 관형형 '할' + 의존명사 '수'로 띄어 씁니다.", sev:'err'},
+  {id:'an3', re:/할\s?수\s?있/g, to:'할 수 있', reason:"'할 수 있다'는 '수'를 띄어 씁니다.", sev:'err'},
+  {id:'an4', re:/복구\s?불가/g, to:'복구 불가', reason:"'복구 불가'처럼 한자어 '불가'는 앞말과 띄어 씁니다.", sev:'err'},
+  {id:'an5', re:/조치\s?불가|사용\s?불가|운행\s?불가|개폐\s?불가/g, to:function(m){ return m.replace(/\s?불가/, ' 불가'); }, reason:"'~ 불가'는 앞말과 띄어 씁니다.", sev:'err'},
+  {id:'an6', re:/않는\s?것\s?같/g, to:'않는 것 같', reason:"의존명사 '것'은 앞말과 띄어 씁니다.", sev:'sugg'},
+  /* --- 흔한 오탈자 --- */
+  {id:'ty1', re:/바램(?=이|을|은|대로|$|[^가-힣]|$)/g, to:'바람', reason:"'바라다'의 명사형은 '바람'. '바램'은 틀린 표기.", sev:'err'},
+  {id:'ty2', re:/몇일/g, to:'며칠', reason:"'며칠'이 맞는 표기입니다.", sev:'err'},
+  {id:'ty3', re:/어떻해/g, to:'어떡해', reason:"'어떻게'가 아니라면 '어떡해'가 맞습니다.", sev:'err'},
+  {id:'ty4', re:/어떻게\s?해(?=$|[^서가-힣])/g, to:'어떡해', reason:"'어떡해'가 맞는 표현입니다.", sev:'sugg'},
+  {id:'ty5', re:/역무\s?실|역무실/g, to:'역무실', reason:"'역무실'이 올바른 표기입니다.", sev:'err'},
+  {id:'ty6', re:/수리하엿|수리하었|조치하엿|조치하었|확인하엿|확인하었/g, to:function(m){ return m.replace(/하(엿|었)/, '했'); }, reason:"'하였'의 준말은 '했'입니다.", sev:'err'},
+  {id:'ty7', re:/조치햇|수리햇|확인햇|복구햇|개방햇/g, to:function(m){ return m.replace('햇', '했'); }, reason:"과거형은 '했'으로 씁니다.", sev:'err'},
+  {id:'ty8', re:/갇혀\s?잇/g, to:'갇혀 있', reason:"'있-'이 올바른 표기입니다.", sev:'err'},
+  {id:'ty9', re:/열리고\s?잇|열려\s?잇|남아\s?잇|유지\s?잇|확인\s?잇|도착\s?잇/g, to:function(m){ return m.replace(/잇/, '있'); }, reason:"'있-'이 올바른 표기입니다.", sev:'err'},
+  {id:'ty10', re:/([가-힣]+[되지고서])잇음/g, to:function(m){ return m.replace('잇음', '있음'); }, reason:"'있음'이 올바른 표기입니다.", sev:'err'},
+  {id:'ty11', re:/있읍|없읍/g, to:function(m){ return m.replace('읍', '습'); }, reason:"'~습니다'가 표준 표기입니다.", sev:'err'},
+  {id:'ty12', re:/됌(?![가-힣])/g, to:'됨', reason:"'됌'은 없는 표기. '됨'으로 씁니다.", sev:'err'},
+  {id:'ty13', re:/됨니다|됩니가/g, to:'됩니다', reason:"'됩니다'가 올바른 표기입니다.", sev:'err'},
+  {id:'ty14', re:/할께|할께요|갈께/g, to:function(m){ return m.replace('께', '게'); }, reason:"'~게'가 맞는 표기(소리나는 대로 적지 않음).", sev:'err'},
+  {id:'ty15', re:/猛烈|迥异/g, to:'', reason:"한자 표기 잔여", sev:'sugg'},
+  {id:'ty16', re:/했든|했던(?=중)/g, to:'했던', reason:"'했던'이 맞습니다.", sev:'sugg'},
+  {id:'ty17', re:/마무리\s?되지\s?않/g, to:'마무리되지 않', reason:"'않-'이 맞습니다.", sev:'err'},
+  {id:'ty18', re:/결[재재]\s?(요청|내역|확인|승인)/g, to:function(m){ return m.replace('결재', '결제').replace('결재', '결제'); }, reason:"돈을 내는 것은 '결제', 승인은 '결재'입니다. 문맥을 확인하세요.", sev:'sugg'},
+  /* --- 구어체・군말・띄어쓰기 --- */
+  {id:'st1', re:/할것(?=으로|이|을|$|[^가-힣])/g, to:'할 것', reason:"의존명사 '것'은 띄어 씁니다.", sev:'sugg'},
+  {id:'st2', re:/할수(?=가|는|도|없|있)/g, to:'할 수', reason:"'수'는 의존명사이므로 띄어 씁니다.", sev:'err'},
+  {id:'st3', re:/될것(?=으로|이|을|$|[^가-힣])/g, to:'될 것', reason:"의존명사 '것'은 띄어 씁니다.", sev:'sugg'},
+  {id:'st4', re:/(약|후|분|시간|초)\s?금방/g, to:function(m){ return m.replace('금방', '즉시'); }, reason:"보고서에는 구어체 '금방' 대신 '즉시'가 적절합니다.", sev:'sugg'},
+  {id:'st5', re:/해줘|해줄게|해줬/g, to:function(m){ return m.replace('해줘', '해 주').replace('해줄게', '해 줄게').replace('해줬', '해 줬'); }, reason:"본용언 + 보조용언 '주다'는 띄어 씀이 원칙.", sev:'sugg'},
+  {id:'st6', re:/해주(?=시|세요|시면|십시오|고|면|어|었)/g, to:'해 주', reason:"'해 주세요'처럼 띄어 쓰는 것이 원칙입니다.", sev:'sugg'},
+  {id:'st7', re:/도착함(?![을])|확인함(?![을])|수리함(?![을])|복구함(?![을])/g, to:function(m){ return m; }, reason:"'~함'은 명사형 종결. 문장 끝이라면 '~했습니다/~했음'으로 통일하는 것이 좋습니다.", sev:'sugg', noop:true},
+  /* --- 이송/통행 표기 --- */
+  {id:'tr1', re:/E\/L\s?(\d)/g, to:'E/L $1', reason:"'E/L 3호기'처럼 기호 뒤는 띄어 씁니다.", sev:'err'},
+  {id:'tr2', re:/E\/S\s?(\d)/g, to:'E/S $1', reason:"'E/S 2호기'처럼 기호 뒤는 띄어 씁니다.", sev:'err'},
+  {id:'tr3', re:/PSD\s?(\d)/g, to:'PSD $1', reason:"'PSD 3번 도어'처럼 띄어 씁니다.", sev:'err'},
+  {id:'tr4', re:/여객\s?(\d+\s?명)/g, to:'여객 $1', reason:"'여객 7명'처럼 띄어 씁니다.", sev:'err'},
+  {id:'tr5', re:/여객\s?(\d+\s?인)/g, to:'여객 $1', reason:"'여객 2인'처럼 띄어 씁니다.", sev:'err'},
+  {id:'tr6', re:/(\d+)\s?분간\s?갇힘/g, to:'$1분간 갇힘', reason:"'20분간 갇힘'처럼 띄어 씁니다.", sev:'err'},
+  {id:'tr7', re:/(\d+)\s?분간\s?(갇혀|정지|지연|중단|운행)/g, to:'$1분간 $2', reason:"숫자 뒤 시간 단위와 동사는 띄어 씁니다.", sev:'err'},
+  {id:'tr8', re:/(\d+)\s?호기/g, to:'$1호기', reason:"'3호기'는 붙여 씁니다.", sev:'err'},
+  {id:'tr9', re:/(\d+)\s?번\s?도어/g, to:'$1번 도어', reason:"'3번 도어'처럼 띄어 씁니다.", sev:'sugg'},
+  {id:'tr10', re:/다대포\s+해수욕장역?/g, to:'다대포해수욕장역', reason:"공식 역명은 붙여 쓴 '다대포해수욕장역'입니다.", sev:'err'},
+  {id:'tr11', re:/경성대\s?부경대역|경성대\s?·\s?부경대역/g, to:'경성대·부경대역', reason:"공식 역명은 '경성대·부경대역'입니다.", sev:'err'},
+  {id:'tr12', re:/국제금융센터\s?부산은행역|국제금융센터\s?·\s?부산은행역/g, to:'국제금융센터·부산은행역', reason:"공식 역명은 '국제금융센터·부산은행역'입니다.", sev:'err'},
+  {id:'tr13', re:/부산대\s?양산\s?캠퍼스역/g, to:'부산대양산캠퍼스역', reason:"공식 역명은 붙여 쓴 '부산대양산캠퍼스역'입니다.", sev:'err'},
+  {id:'tr14', re:/대합\s*(?:<[-=~]*>|[-=~]*>|↔|⇄|→|←|"[^"]{0,8}화살표[^"]{0,8}"|'?화살표'?)\s*승강장/g, to:'대합실 ↔ 승강장', reason:"'대합실 ↔ 승강장'으로 통일합니다(→, <->, 화살표 표기 금지).", sev:'err'},
+  {id:'tr15', re:/대합(?![실\s]*↔)(?=[\s(]|$)/g, to:'대합실', reason:"'대합'은 준말. 보고서에는 '대합실'로 표기합니다.", sev:'sugg'},
+  {id:'tr16', re:/대합실\s*↔\s*승강장\s*[\(（]?/g, to:'대합실 ↔ 승강장', reason:"'대합실 ↔ 승강장' 표기로 통일합니다.", sev:'sugg'},
+  {id:'tr17', re:/(\d)\s?원(?![\)\s,./])/g, to:function(m){ return m.replace(/\s?원/, '원'); }, reason:"금액은 '0원'처럼 숫자에 붙여 씁니다.", sev:'err'},
+  {id:'tr18', re:/[⑪№#]\s?(\d+)\s?호기/g, to:'$1호기', reason:"호기 표기는 숫자+'호기'로 통일합니다.", sev:'sugg'},
+  {id:'tr19', re:/1\s?호선/g, to:'1호선', reason:"'1호선'은 붙여 씁니다.", sev:'err'},
+  {id:'tr20', re:/2\s?호선/g, to:'2호선', reason:"'2호선'은 붙여 씁니다.", sev:'err'},
+  {id:'tr25', re:/3\s?호선/g, to:'3호선', reason:"'3호선'은 붙여 씁니다.", sev:'err'},
+  {id:'tr21', re:/승강장\s?안전문/g, to:'승강장안전문', reason:"'승강장안전문'은 붙여 씁니다.", sev:'sugg'},
+  {id:'tr22', re:/S\/L(?=\s?\d)/g, to:'E/L', reason:"엘리베이터 표기는 'E/L'입니다('S/L' 오타).", sev:'err'},
+  {id:'tr23', re:/에스컬레이터\s?(\d)/g, to:'E/S $1', reason:"에스컬레이터는 'E/S 2호기'로 통일합니다.", sev:'sugg'},
+  {id:'tr24', re:/엘리베이터\s?(\d)/g, to:'E/L $1', reason:"엘리베이터는 'E/L 3호기'로 통일합니다.", sev:'sugg'},
+  /* --- 시간・날짜 --- */
+  {id:'tm1', re:/(\d{1,2})\s?시\s?(\d{2})\s?분/g, to:function(m, h, mm){ return pad2(+h) + ':' + mm; }, reason:"시간은 'HH:MM' 형식(예: 11:47)으로 통일합니다.", sev:'err'},
+  {id:'tm2', re:/(^|[^:\d])(\d{1,2}):(\d)(?!\d)/g, to:function(m, pre, h, mm){ return pre + pad2(+h) + ':0' + mm; }, reason:"분은 두 자리로 씁니다(예: 09:05).", sev:'err'},
+  {id:'tm3', re:/(^|[^:\d])(\d):(\d{2})(?!\d)/g, to:function(m, pre, h, mm){ return pre + '0' + h + ':' + mm; }, reason:"시는 두 자리로 씁니다(예: 09:05).", sev:'err'},
+  {id:'tm4', re:/(\d{1,2}):(\d{2})/g, to:function(m, h, mm){ if(+h > 24 || +mm > 59) return m; return m; }, reason:"시각이 24시를 넘거나 분이 60을 넘습니다. 시간을 확인하세요.", sev:'err', check:function(m){ var p = /(\d{1,2}):(\d{2})/.exec(m); return p && (+p[1] > 24 || +p[2] > 59); }},
+  {id:'tm5', re:/(\d{4})\.(\d{1,2})\.(\d{1,2})/g, to:function(m, y, mo, d){ return y + '. ' + (+mo) + '. ' + (+d) + '.'; }, reason:"날짜는 '2026. 12. 27.' 형식으로 통일합니다.", sev:'sugg'},
+  /* --- 중복 --- */
+  {id:'dp1', re:/\b([가-힣]{2,})\s+\1(?:\s|$|[.,])/g, to:function(m, w){ return m.replace(new RegExp(w + '\\s+' + w), w); }, reason:"같은 단어가 연속으로 두 번 들어갔습니다.", sev:'err'},
+  {id:'dp2', re:/[ ]{2,}/g, to:' ', reason:"공백이 중복되었습니다.", sev:'err'},
+  {id:'dp3', re:/([.,])\1+/g, to:'$1', reason:"문장부호가 중복되었습니다.", sev:'err'},
+  {id:'dp4', re:/,\s*(?=[가-힣])/g, to:', ', reason:"쉼표 뒤에는 한 칸 띄어 씁니다.", sev:'sugg'},
+  {id:'dp5', re:/(의|에|을|를|은|는|이|가|과|와|로|으로)\s+\1/g, to:'$1', reason:"조사가 중복되었습니다.", sev:'err'}
+];
+
+/* 기간(마침표) 제안 — scope: 'summary' | 'notes' | 'actions' */
+var PERIOD_RE = /[가-힣A-Za-z0-9\)\]%]$/;
+
+var modal = {open: false, filter: 'all'};
+function clearIgnored(){ state.spellIgnored = {}; spellSeen = {}; }
+function persistSpellState(){
+  if(state.ui.autosave === false) return;
+  clearTimeout(saveTimer);
+  doSave();
+}
+
+function buildScanFields(){
+  var F = [];
+  F.push({label:'제목', path:'meta.title', scope:'title'});
+  F.push({label:'개황', path:'summary', scope:'summary'});
+  F.push({label:'장소 1', path:'meta.place1', scope:'place'});
+  F.push({label:'장소 2', path:'meta.place2', scope:'place'});
+  F.push({label:'작성부서', path:'meta.dept', scope:'plain'});
+  F.push({label:'분류 (대)', path:'meta.catL', scope:'plain'});
+  F.push({label:'분류 (중)', path:'meta.catM', scope:'plain'});
+  F.push({label:'분류 (소)', path:'meta.catS', scope:'plain'});
+  F.push({label:'1차원인', path:'meta.cause1', scope:'plain'});
+  F.push({label:'1차원인 상세', path:'meta.cause1d', scope:'plain'});
+  F.push({label:'2차원인', path:'meta.cause2', scope:'plain'});
+  F.push({label:'2차원인 상세', path:'meta.cause2d', scope:'plain'});
+  F.push({label:'빠른 작성 · 장소', path:'quick.place', scope:'place'});
+  F.push({label:'빠른 작성 · 설비/상황', path:'quick.situ', scope:'quick'});
+  F.push({label:'빠른 작성 · 피해 요약', path:'quick.damage', scope:'quick'});
+  F.push({label:'빠른 작성 · 조치', path:'quick.actionsText', scope:'quickactions'});
+  F.push({label:'카톡 개요', path:'kakao.summary', scope:'kakao'});
+  F.push({label:'카톡 원인', path:'kakao.cause', scope:'kakao'});
+  F.push({label:'카톡 피해', path:'kakao.damage', scope:'kakao'});
+  F.push({label:'카톡 조치', path:'kakao.action', scope:'kakao'});
+  F.push({label:'카톡 결과', path:'kakao.result', scope:'kakao'});
+  (state.actions || []).forEach(function(a, i){
+    if(!a || !String(a.text || '').trim()) return;
+    F.push({label:'조치사항 ' + (i + 1), path:'actions.' + i + '.text', scope:'actions'});
+    if(String(a.time || '').trim()) F.push({label:'조치사항 ' + (i + 1) + ' · 시각', path:'actions.' + i + '.time', scope:'time'});
+  });
+  String(state.notesText || '').split(/\r?\n/).forEach(function(line, i){
+    if(!line.trim()) return;
+    F.push({label:'참고사항 ' + (i + 1), path:'notesText', lineIdx:i, scope:'notes'});
+  });
+  return F;
+}
+function getFieldText(f){
+  if(f.lineIdx != null){
+    var lines = String(state.notesText || '').split(/\r?\n/);
+    return lines[f.lineIdx] || '';
+  }
+  var v = getPath(state, f.path);
+  return typeof v === 'string' ? v : '';
+}
+function setFieldText(f, newText){
+  if(f.lineIdx != null){
+    var lines = String(state.notesText || '').split(/\r?\n/);
+    lines[f.lineIdx] = newText;
+    state.notesText = lines.join('\n');
+    return;
+  }
+  setPath(state, f.path, newText);
+}
+function scanText(text, field, out){
+  if(!text) return;
+  var taken = [];
+  RULES.forEach(function(r){
+    var re = new RegExp(r.re.source, r.re.flags.indexOf('g') === -1 ? r.re.flags + 'g' : r.re.flags);
+    var m;
+    while((m = re.exec(text)) !== null){
+      if(m[0] === ''){ re.lastIndex++; continue; }
+      var st = m.index, en = m.index + m[0].length;
+      if(r.check && !r.check(m[0])) continue;
+      var rep;
+      if(typeof r.to === 'function'){
+        var cargs = [m[0]];
+        for(var gi = 1; gi < m.length && gi <= 4; gi++) cargs.push(m[gi]);
+        rep = r.to.apply(null, cargs);
+      } else rep = m[0].replace(r.re, r.to);
+      if(rep === m[0]) continue;
+      /* 겹치는 구간은 먼저 잡힌 규칙(우선순위 높은 규칙) 우선 */
+      var overlap = false;
+      for(var i = 0; i < taken.length; i++){ if(st < taken[i].en && en > taken[i].st){ overlap = true; break; } }
+      if(overlap) continue;
+      taken.push({st: st, en: en});
+      out.push({
+        fieldLabel: field.label, path: field.path, lineIdx: field.lineIdx != null ? field.lineIdx : null,
+        scope: field.scope, start: st, end: en, before: m[0], after: rep,
+        reason: r.reason, ruleId: r.id, sev: r.sev, full: text
+      });
+      if(r.noop) break;
+    }
+  });
+  /* 기간 제안 (개황 문장에만 선택적으로 적용) */
+  if(field.scope === 'summary' && text.length >= 8 && PERIOD_RE.test(text) && !/\.$/.test(text.trim())){
+    var st2 = text.length, en2 = text.length;
+    var overlap2 = false;
+    for(var j = 0; j < taken.length; j++){ if(st2 > taken[j].st && st2 < taken[j].en){ overlap2 = true; break; } }
+    if(!overlap2){
+      out.push({
+        fieldLabel: field.label, path: field.path, lineIdx: field.lineIdx != null ? field.lineIdx : null,
+        scope: field.scope, start: st2, end: en2, before: '(문장 끝)', after: text.slice(Math.max(0, text.length - 12)) + '.',
+        reason: "문장 끝에 마침표(.)를 붙이면 보고서 문장이 깔끔해집니다.", ruleId: 'period', sev: 'sugg', noop: true,
+        period: true, full: text
+      });
+    }
+  }
+}
+function scanAll(){
+  var out = [];
+  buildScanFields().forEach(function(f){
+    var text = getFieldText(f);
+    if(!text) return;
+    scanText(text, f, out);
+  });
+  return out;
+}
+/* 작성자 우선 키: 필드 :: 규칙 :: 검출된 원문  (예: meta.title::dwae3::안되서) */
+function ignorKey(f){ return f.path + (f.lineIdx != null ? '#' + f.lineIdx : '') + '::' + f.ruleId + '::' + f.before; }
+function isIgnoredFinding(f){ return !!(state.spellIgnored && state.spellIgnored[ignorKey(f)]); }
+/* 오탈자 검사에서 한 번이라도 검출된 항목을 기억한다(수동 편집 시 작성자 우선 판정용, 세션 한정) */
+function recordSpellSeen(){ scanAll().forEach(function(f){ spellSeen[ignorKey(f)] = true; }); }
+function visibleFindings(){
+  var all = scanAll();
+  return all.filter(function(f){ return !isIgnoredFinding(f); });
+}
+function countErrors(){
+  var all = scanAll();
+  var n = 0;
+  for(var i = 0; i < all.length; i++){ if(all[i].sev === 'err' && !isIgnoredFinding(all[i])) n++; }
+  return n;
+}
+/* 검사에서 걸렸던 (필드·규칙·원문)이 사용자의 수동 편집으로 다시 나타나면 작성자 우선으로 고정한다.
+   예: '적용'으로 고친 뒤 직접 '안되서'로 되돌리면 → 다시 지적하지 않는다. */
+function captureAuthorOverride(path){
+  var fields = buildScanFields().filter(function(f){ return f.path === path; });
+  if(!fields.length) return false;
+  var changed = false;
+  fields.forEach(function(f){
+    var text = getFieldText(f);
+    if(!text) return;
+    var out = [];
+    scanText(text, f, out);
+    out.forEach(function(fd){
+      if(fd.ruleId === 'period') return; /* 마침표 제안은 타이포 규칙이 아니므로 수동 편집으로 덮지 않는다 */
+      var k = ignorKey(fd);
+      if(spellSeen[k] && !state.spellIgnored[k]){ state.spellIgnored[k] = true; changed = true; }
+    });
+  });
+  if(changed){ persistSpellState(); updateSpellBadge(); }
+  return changed;
+}
+function updateSpellIgnUI(){
+  var n = state.spellIgnored ? Object.keys(state.spellIgnored).length : 0;
+  var note = $('#scIgnNote'); if(note) note.textContent = '작성자 우선/무시 ' + n + '건';
+  var btn = $('#scRestore');
+  if(btn){ btn.textContent = '작성자 우선/무시 ' + n + '건 복원'; btn.disabled = (n === 0); }
+}
+function updateSpellBadge(){
+  var b = $('#spellBadge');
+  if(!b) return;
+  var n = countErrors();
+  b.textContent = n > 0 ? String(n) : '✓';
+  b.classList.toggle('zero', n === 0);
+  b.title = n > 0 ? ('오류 ' + n + '건') : '오류 없음';
+}
+
+/* ---------- apply / ignore ---------- */
+function applyFinding(f){
+  if(f.period){
+    var t = getFieldText(f);
+    if(!PERIOD_RE.test(t)) return false;
+    setFieldText(f, t.replace(/\s+$/, '') + '.');
+    return true;
+  }
+  var text = getFieldText(f);
+  if(f.start < 0 || f.end > text.length) return false;
+  if(text.slice(f.start, f.end) !== f.before) return false;
+  setFieldText(f, text.slice(0, f.start) + f.after + text.slice(f.end));
+  return true;
+}
+function refreshAfterTextChange(){
+  syncLines();
+  syncInputs();
+  rebuildAll();
+  renderAll();
+}
+function applyOne(idx){
+  var list = currentList();
+  var f = list[idx];
+  if(!f) return;
+  recordSpellSeen();
+  if(!applyFinding(f)){ toast('원문이 바뀌어 적용하지 못했습니다. 다시 검사하세요.'); renderSpellList(); return; }
+  refreshAfterTextChange();
+  renderSpellList();
+  toast('「' + f.fieldLabel + '」에 수정안을 적용했습니다.');
+}
+function ignoreOne(idx){
+  var list = currentList();
+  var f = list[idx];
+  if(!f) return;
+  state.spellIgnored[ignorKey(f)] = true;
+  persistSpellState();
+  updateSpellBadge();
+  renderSpellList();
+  toast('작성자 우선으로 처리했습니다. 이 항목은 다시 표시하지 않습니다.');
+}
+function applyAll(){
+  recordSpellSeen();
+  var all = scanAll().filter(function(f){ return !isIgnoredFinding(f); });
+  if(modal.filter === 'err') all = all.filter(function(f){ return f.sev === 'err'; });
+  if(modal.filter === 'sugg') all = all.filter(function(f){ return f.sev === 'sugg'; });
+  if(!all.length){ toast('적용할 항목이 없습니다.'); return; }
+  /* 같은 필드 안에서 뒤쪽(인덱스 큰)부터 적용해 인덱스 틀어짐 방지 */
+  var byField = {};
+  all.forEach(function(f){
+    var key = f.path + '|' + (f.lineIdx != null ? f.lineIdx : '');
+    (byField[key] = byField[key] || []).push(f);
+  });
+  var applied = 0;
+  Object.keys(byField).forEach(function(key){
+    var arr = byField[key].sort(function(a, b){ return (b.start - a.start) || (b.end - a.end); });
+    arr.forEach(function(f){
+      if(f.period){
+        var cur0 = getFieldText(f);
+        if(!PERIOD_RE.test(cur0)) return;
+        setFieldText(f, cur0.replace(/\s+$/, '') + '.');
+        applied++;
+        return;
+      }
+      var cur = getFieldText(f);
+      if(f.start < 0 || f.end > cur.length) return;
+      if(cur.slice(f.start, f.end) !== f.before) return;
+      setFieldText(f, cur.slice(0, f.start) + f.after + cur.slice(f.end));
+      applied++;
+    });
+  });
+  refreshAfterTextChange();
+  renderSpellList();
+  toast(applied + '건의 표기를 자동으로 수정했습니다.');
+}
+
+/* ---------- modal render ---------- */
+function currentList(){
+  var all = visibleFindings();
+  if(modal.filter === 'err') return all.filter(function(f){ return f.sev === 'err'; });
+  if(modal.filter === 'sugg') return all.filter(function(f){ return f.sev === 'sugg'; });
+  return all;
+}
+function snippetHTML(f){
+  if(f.period){
+    return '<span class="sc-snip">' + esc(f.full.length > 26 ? '…' + f.full.slice(-24) : f.full) + '</span><span class="sc-arrow">→</span><span class="sc-after">' + esc(f.after.length > 30 ? '…' + f.after.slice(-28) : f.after) + '</span>';
+  }
+  var beforeCtx = f.full.slice(Math.max(0, f.start - 22), f.start);
+  var afterCtx = f.full.slice(f.end, f.end + 22);
+  var lead = f.start > 22 ? '…' : '';
+  var tail = f.end + 22 < f.full.length ? '…' : '';
+  return '<span class="sc-snip">' + esc(lead + beforeCtx) + '<mark>' + esc(f.before) + '</mark>' + esc(afterCtx + tail) + '</span>' +
+    '<span class="sc-arrow">→</span><span class="sc-after">' + esc(f.after) + '</span>';
+}
+function renderSpellList(){
+  var box = $('#scList');
+  if(!box) return;
+  updateSpellIgnUI();
+  var all = visibleFindings();
+  var errs = all.filter(function(f){ return f.sev === 'err'; }).length;
+  var suggs = all.length - errs;
+  var stats = $('#scStats');
+  if(stats){
+    if(!all.length) stats.innerHTML = '<span class="sg">문제 없음</span>';
+    else stats.innerHTML = '총 ' + all.length + '건 · <b>오류 ' + errs + '</b> · 제안 ' + suggs;
+  }
+  var list = currentList();
+  if(!list.length){
+    box.innerHTML = '<div class="sc-empty">' + (all.length ? '이 필터에 해당하는 항목이 없습니다.' : '✓ 오탈자·표기 문제를 찾지 못했습니다.') + '<small>' + (all.length ? '' : '제목 · 개황 · 조치사항 · 참고사항 · 빠른 작성 · 카톡 보고문을 모두 확인했습니다.') + '</small></div>';
+    return;
+  }
+  box.innerHTML = list.map(function(f, i){
+    return '<div class="sc-find ' + (f.sev === 'err' ? '' : 'sugg') + '" data-i="' + i + '">' +
+      '<div class="row1"><span class="sc-src">' + esc(f.fieldLabel) + '</span><span class="sc-sev ' + f.sev + '">' + (f.sev === 'err' ? '오류' : '제안') + '</span></div>' +
+      '<div class="row2">' + snippetHTML(f) + '</div>' +
+      '<div class="sc-reason">' + esc(f.reason) + '</div>' +
+      '<div class="row3"><button type="button" class="btn xs primary" data-sapply="' + i + '">이 항목 적용</button>' +
+      '<button type="button" class="btn xs ghost" data-signore="' + i + '">무시</button></div>' +
+      '</div>';
+  }).join('');
+}
+function openSpell(){
+  modal.open = true;
+  modal.filter = 'all';
+  $$('#scFilters button').forEach(function(b){ b.classList.toggle('on', b.dataset.filter === 'all'); });
+  $('#spellOverlay').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  recordSpellSeen();
+  renderSpellList();
+  var dlg = $('#spellDialog');
+  if(dlg) dlg.focus && dlg.focus();
+}
+function closeSpell(){
+  modal.open = false;
+  var ov = $('#spellOverlay');
+  if(ov) ov.classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+/* =========================================================
+   dynamic list item templates
+   ========================================================= */
+function fld(label, path, val, ph, list){
+  return '<label class="f"><span>' + esc(label) + '</span><input type="text" data-bind="' + path + '" value="' + esc(val || '') + '"' +
+    (ph ? ' placeholder="' + esc(ph) + '"' : '') + (list ? ' list="' + list + '"' : '') + '></label>';
+}
+function trainItem(t, i){
+  var p = 'trains.' + i + '.';
+  return '<div class="ditem"><div class="dhead"><b>열차 ' + (i + 1) + '</b><button type="button" class="xbtn" data-del="trains" data-i="' + i + '" aria-label="열차 삭제">✕</button></div>' +
+    '<div class="dgrid three">' +
+      fld('호선', p + 'line', t.line, '예: 1호선') +
+      fld('상하', p + 'dir', t.dir, '예: 하행', 'dlDir') +
+      fld('시발역', p + 'from', t.from) +
+      fld('종착역', p + 'to', t.to) +
+      fld('편성', p + 'formation', t.formation) +
+      fld('열번', p + 'trainNo', t.trainNo) +
+      '<div class="wide">' + fld('비고', p + 'note', t.note) + '</div>' +
+    '</div></div>';
+}
+function personItem(p, i){
+  var b = 'people.' + i + '.';
+  return '<div class="ditem"><div class="dhead"><b>관계자 ' + (i + 1) + '</b><button type="button" class="xbtn" data-del="people" data-i="' + i + '" aria-label="관계자 삭제">✕</button></div>' +
+    '<div class="dgrid three">' +
+      fld('구분', b + 'type', p.type, '내부/외부', 'dlEmpType') +
+      fld('사번', b + 'empNo', p.empNo, '사번 입력') +
+      fld('이름', b + 'name', p.name, '예: 성명') +
+      fld('직렬/직급', b + 'rank', p.rank, '예: 운영/4급') +
+      fld('조직', b + 'org', p.org, '예: 다대포해수욕장역') +
+      fld('연령', b + 'age', p.age) +
+      fld('근속', b + 'tenure', p.tenure) +
+      fld('현직', b + 'role', p.role) +
+    '</div></div>';
+}
+function actionItem(a, i){
+  return '<div class="arow">' +
+    '<input class="tin" type="text" data-bind="actions.' + i + '.time" value="' + esc(a.time || '') + '" placeholder="11:47" inputmode="numeric" aria-label="조치 ' + (i + 1) + ' 시각">' +
+    '<input class="tin" type="text" data-bind="actions.' + i + '.text" value="' + esc(a.text || '') + '" placeholder="조치 내용을 입력하세요" aria-label="조치 ' + (i + 1) + ' 내용">' +
+    '<button type="button" class="xbtn" data-del="actions" data-i="' + i + '" aria-label="조치 삭제">✕</button>' +
+    '</div>';
+}
+function victimItem(v, i){
+  var b = 'victims.' + i + '.';
+  return '<div class="ditem"><div class="dhead"><b>인명피해 ' + (i + 1) + '</b><button type="button" class="xbtn" data-del="victims" data-i="' + i + '" aria-label="인명피해 삭제">✕</button></div>' +
+    '<div class="dgrid three">' +
+      fld('여객구분', b + 'type', v.type, '여객', 'dlVictimType') +
+      fld('부상정도', b + 'degree', v.degree, '경상', 'dlDegree') +
+      fld('이름', b + 'name', v.name) +
+      fld('성별', b + 'gender', v.gender, '남/여', 'dlGender') +
+      fld('나이', b + 'age', v.age) +
+      '<div class="wide">' + fld('주소', b + 'addr', v.addr) + '</div>' +
+      '<div class="wide">' + fld('기타 (연락처, 특이사항)', b + 'etc', v.etc) + '</div>' +
+    '</div></div>';
+}
+function recipientItem(r, i){
+  var b = 'recipients.' + i + '.';
+  return '<div class="ditem"><div class="dhead">' +
+      '<label class="chk"><input type="checkbox" data-bind="' + b + 'use"' + (r.use !== false ? ' checked' : '') + '><span>사용</span></label>' +
+      '<b>수신처 ' + (i + 1) + '</b>' +
+      '<button type="button" class="xbtn" data-del="recipients" data-i="' + i + '" aria-label="수신처 삭제">✕</button></div>' +
+    '<div class="dgrid three">' +
+      fld('상위부서', b + 'parent', r.parent, '예: 안전수송본부') +
+      fld('수신부서', b + 'dept', r.dept, '예: 안전관리처') +
+      fld('비고', b + 'note', r.note) +
+    '</div></div>';
+}
+
+var blanks = {trains: blankTrain, people: blankPerson, actions: blankAction, victims: blankVictim, recipients: blankRecipient};
+function rebuild(kind){
+  if(kind === 'trains') $('#listTrains').innerHTML = state.trains.map(trainItem).join('');
+  if(kind === 'people') $('#listPeople').innerHTML = state.people.map(personItem).join('');
+  if(kind === 'actions') $('#listActions').innerHTML = state.actions.map(actionItem).join('');
+  if(kind === 'victims') $('#listVictims').innerHTML = state.victims.map(victimItem).join('');
+  if(kind === 'recipients') $('#listRecipients').innerHTML = state.recipients.map(recipientItem).join('');
+}
+function rebuildAll(){ ['trains', 'people', 'actions', 'victims', 'recipients'].forEach(rebuild); }
+
+function syncInputs(){
+  $$('#inputPane [data-bind]').forEach(function(el){
+    var v = getPath(state, el.dataset.bind);
+    if(el.type === 'checkbox') el.checked = !!v;
+    else el.value = (v == null) ? '' : v;
+  });
+  var ck = $('#chkAutosave'); if(ck) ck.checked = state.ui.autosave !== false;
+}
+
+/* =========================================================
+   rendering
+   ========================================================= */
+function renderAll(){
+  var wd = wdOf(state.meta.date);
+  var wdEl = $('#wdHint'); if(wdEl) wdEl.textContent = wd ? wd + '요일' : '';
+  var page = $('#reportPage');
+  if(page) page.innerHTML = reportHTML(state);
+  var kt = buildKakao(state, state.ui.template);
+  var bb = $('#kkBubble'); if(bb) bb.textContent = kt;
+  var kc = $('#kkCount'); if(kc) kc.textContent = kt.length.toLocaleString('ko-KR') + '자';
+  $$('#kkTpl [data-tpl]').forEach(function(b){ b.classList.toggle('on', b.dataset.tpl === state.ui.template); });
+  updateSpellBadge();
+  if(modal.open) renderSpellList();
+  scheduleSave();
+}
+
+var PAGE_W = 794;
+var zoomFit = true;
+function fitReport(){
+  var wrap = $('.report-wrap'), page = $('#reportPage'), btn = $('#btnZoom');
+  if(!wrap || !page) return;
+  if(!wrap.clientWidth) return; /* report tab hidden (kakao tab) */
+  var pad = window.innerWidth <= 980 ? 20 : 36;
+  var avail = Math.max(200, wrap.clientWidth - pad);
+  var fitZ = Math.max(0.28, Math.min(1, avail / PAGE_W));
+  var z = zoomFit ? fitZ : 1;
+  page.style.zoom = z;
+  wrap.style.justifyContent = (!zoomFit && avail < PAGE_W) ? 'flex-start' : 'center';
+  if(btn){
+    btn.classList.toggle('hidden', avail >= PAGE_W - 2);
+    btn.textContent = zoomFit ? '100%로 보기' : '화면에 맞추기';
+  }
+}
+function setupFit(){
+  window.addEventListener('resize', fitReport);
+  if(window.ResizeObserver){ try{ new ResizeObserver(fitReport).observe($('.report-wrap')); }catch(e){} }
+  fitReport();
+}
+function setTab(tab){
+  $$('.pvtabs [data-tab]').forEach(function(b){
+    var on = b.dataset.tab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('#panel-report').classList.toggle('hidden', tab !== 'report');
+  $('#panel-kakao').classList.toggle('hidden', tab !== 'kakao');
+  if(tab === 'report') requestAnimationFrame(fitReport);
+}
+function setMobileView(v){
+  document.body.classList.toggle('mob-pv', v === 'preview');
+  $$('#mobSwitch [data-view]').forEach(function(b){ b.classList.toggle('on', b.dataset.view === v); });
+  window.scrollTo(0, 0);
+  if(v === 'preview') requestAnimationFrame(fitReport);
+}
+
+/* =========================================================
+   toast / clipboard / files
+   ========================================================= */
+var toastTimer = null;
+function toast(msg){
+  var el = $('#toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+}
+async function copyText(t){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(t);
+      return true;
+    }
+  }catch(e){}
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+    var ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }catch(e2){ return false; }
+}
+function download(filename, content, type){
+  var blob = new Blob([content], {type: type || 'application/octet-stream'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 800);
+}
+function baseName(){
+  var d = String(state.meta.date || '').trim() || todayStr();
+  var no = String(state.meta.reportNo || '').trim();
+  return '동향보고_' + d + (no ? '_' + no : '');
+}
+function exportJSON(){
+  var data = {app: 'trend-report-dashboard', version: 3, savedAt: new Date().toISOString(), state: state};
+  download(baseName() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  toast('JSON 파일을 저장했습니다.');
+}
+function exportHTML(){
+  renderAll();
+  var cssEl = document.getElementById('appStyle');
+  var css = cssEl ? cssEl.textContent : '';
+  var title = String(state.meta.title || '').trim() || '동향(상황)보고서';
+  var inner = document.getElementById('reportPage').innerHTML;
+  var html = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>' + esc('동향(상황)보고서 - ' + title) + '</title><style>' + css +
+    '\nbody.export-mode{background:#fff;margin:0;padding:18px 0}' +
+    '\nbody.export-mode .report-page{zoom:1 !important;margin:0 auto;min-height:0;width:auto;max-width:794px;box-shadow:none;border-radius:0;padding:24px 30px}' +
+    '\n@media print{body.export-mode{padding:0}body.export-mode .report-page{padding:0 !important;max-width:none}}' +
+    '</style></head><body class="export-mode"><div class="report-page">' + inner + '</div></body></html>';
+  download(baseName() + '.html', html, 'text/html;charset=utf-8');
+  toast('보고서 HTML 파일을 저장했습니다.');
+}
+function hasContent(){
+  return !!(String(state.meta.title || '').trim() || String(state.summary || '').trim() || String(state.meta.reportNo || '').trim());
+}
+function doPrint(){
+  setTab('report');
+  setTimeout(function(){ window.print(); }, 60);
+}
+
+/* =========================================================
+   events
+   ========================================================= */
+function onFieldEdit(e){
+  var el = e.target && e.target.closest ? e.target.closest('[data-bind]') : null;
+  if(!el) return;
+  var path = el.dataset.bind;
+  var val = (el.type === 'checkbox') ? el.checked : el.value;
+  setPath(state, path, val);
+  var same = $$('[data-bind="' + path + '"]');
+  same.forEach(function(o){
+    if(o === el) return;
+    if(o.type === 'checkbox') o.checked = !!val; else o.value = val;
+  });
+  if(el.type === 'time'){
+    handleIncidentTimeChange(el, path, val);
+  } else if(el.type !== 'checkbox' && el.type !== 'date'){
+    captureAuthorOverride(path); /* 오탈자 검사 후 사용자가 직접 고친 필드는 작성자 우선 */
+  }
+  renderAll();
+}
+/* 장소 입력 확정(blur/change) 시 호선・역 선택 동기화 */
+function onPlaceCommitted(path, val){
+  if(applyingStation) return;
+  if(path === 'quick.place'){
+    var hit = detectStationFromPlace(val);
+    if(!hit) return;
+    onPlaceTyped(val);
+    syncLines(); syncInputs(); renderAll();
+  } else if(path === 'meta.place1'){
+    var h2 = detectStationFromPlace(val);
+    if(!h2) return;
+    state.ui.line = h2.line; state.ui.station = h2.name;
+    applyStation(h2.line, h2.name);
+    syncLines(); syncInputs(); rebuild('actions'); renderAll();
+  }
+}
+function addRow(kind){
+  if(!blanks[kind]) return;
+  state[kind].push(blanks[kind]());
+  rebuild(kind); renderAll();
+  var box = document.getElementById('list' + kind.charAt(0).toUpperCase() + kind.slice(1));
+  if(box && box.lastElementChild){
+    var last = box.lastElementChild;
+    last.scrollIntoView({block: 'nearest'});
+    var inp = last.querySelector('input, textarea');
+    if(inp) try{ inp.focus({preventScroll: true}); }catch(err){ inp.focus(); }
+  }
+}
+function delRow(kind, i){
+  if(!blanks[kind] || !Array.isArray(state[kind]) || isNaN(i)) return;
+  state[kind].splice(i, 1);
+  if(!state[kind].length && kind !== 'recipients') state[kind].push(blanks[kind]());
+  rebuild(kind); renderAll();
+}
+
+function bind(){
+  var pane = $('#inputPane');
+  pane.addEventListener('input', onFieldEdit);
+  pane.addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.dataset && t.dataset.lineSelect != null){ onLineSelectChange(t); return; }
+    if(t && t.dataset && t.dataset.stationSelect != null){ onStationSelectChange(t); return; }
+    var el = t && t.closest ? t.closest('[data-bind]') : null;
+    if(!el) return;
+    if(el.type === 'checkbox' || el.type === 'date' || el.type === 'time') onFieldEdit(e);
+    if(el.dataset.bind === 'quick.place' || el.dataset.bind === 'meta.place1'){
+      onPlaceCommitted(el.dataset.bind, el.value);
+      return;
+    }
+    if(el.dataset.bind === 'quick.situ' || el.dataset.bind === 'quick.actionsText'){
+      var nv = normArrows(el.value);
+      if(nv !== el.value){
+        el.value = nv; setPath(state, el.dataset.bind, nv); renderAll();
+      }
+    }
+    if(el.dataset.bind === 'quick.place' || el.dataset.bind === 'meta.place1' || el.dataset.bind === 'meta.place2') syncLines();
+  });
+  pane.addEventListener('focusout', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-bind]') : null;
+    if(!el) return;
+    if(el.dataset.bind === 'quick.situ' || el.dataset.bind === 'quick.actionsText'){
+      var nv = normArrows(el.value);
+      if(nv !== el.value){ el.value = nv; setPath(state, el.dataset.bind, nv); renderAll(); }
+    }
+    if(el.dataset.bind === 'quick.place' || el.dataset.bind === 'meta.place1'){
+      onPlaceCommitted(el.dataset.bind, el.value);
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    var t = (e.target && e.target.closest) ? e.target.closest('button') : null;
+    if(!t) return;
+    if(t.dataset.scn){ applyScenario(+t.dataset.i); var m = $('#scnMenu'); if(m) m.open = false; return; }
+    if(t.dataset.add){ addRow(t.dataset.add); return; }
+    if(t.dataset.del){ delRow(t.dataset.del, +t.dataset.i); return; }
+    if(t.dataset.tpl){ state.ui.template = (t.dataset.tpl === 'detail') ? 'detail' : 'standard'; renderAll(); return; }
+    if(t.dataset.tab){ setTab(t.dataset.tab); return; }
+    if(t.dataset.view){ setMobileView(t.dataset.view); return; }
+    if(t.dataset.sapply != null){ applyOne(+t.dataset.sapply); return; }
+    if(t.dataset.signore != null){ ignoreOne(+t.dataset.signore); return; }
+  });
+
+  $('#btnSample').addEventListener('click', function(){
+    if(hasContent() && !window.confirm('현재 입력 중인 내용을 익명 예시 데이터(다대포해수욕장역 E/L 도어 고장·갇힘)로 덮어씁니다. 계속할까요?')) return;
+    applySample();
+  });
+  $('#btnQuick').addEventListener('click', quickBuild);
+  var titleBtns = ['#btnQuickTitle', '#btnGenTitle'], sumBtns = ['#btnQuickSummary', '#btnGenSummary'];
+  titleBtns.forEach(function(sel){
+    var el = $(sel); if(!el) return;
+    el.addEventListener('click', function(){
+      if(buildTitle()){ syncInputs(); renderAll(); toast('제목을 생성했습니다.'); }
+      else toast('빠른 작성의 설비·상황 또는 피해 요약을 먼저 입력해 주세요.');
+    });
+  });
+  sumBtns.forEach(function(sel){
+    var el = $(sel); if(!el) return;
+    el.addEventListener('click', function(){
+      if(buildSummary()){ syncInputs(); renderAll(); toast('개황 문장을 생성했습니다.'); }
+      else toast('빠른 작성 내용을 먼저 입력해 주세요.');
+    });
+  });
+  var qk = $('#btnQuickKakao'); if(qk) qk.addEventListener('click', function(){
+    autoFillKakao(); syncInputs(); renderAll(); toast('카톡 간략 보고문 5개 항목을 자동으로 채웠습니다.');
+  });
+  var ka = $('#btnKakaoAuto'); if(ka) ka.addEventListener('click', function(){
+    autoFillKakao(); syncInputs(); renderAll(); toast('카톡 간략 보고문 5개 항목을 보고서 내용으로 채웠습니다.');
+  });
+  $('#btnSortActions').addEventListener('click', function(){
+    state.actions.sort(function(a, b){
+      var ta = String(a.time || '').trim() || '99:99', tb = String(b.time || '').trim() || '99:99';
+      return ta.localeCompare(tb);
+    });
+    rebuild('actions'); renderAll(); toast('조치사항을 시간순으로 정렬했습니다.');
+  });
+  $('#btnResetRecipients').addEventListener('click', function(){
+    state.recipients = defaultRecipients();
+    rebuild('recipients'); renderAll(); toast('수신처를 기본값으로 되돌렸습니다.');
+  });
+  $('#btnPrint').addEventListener('click', doPrint);
+  $('#btnPrint2').addEventListener('click', doPrint);
+  $('#btnHtmlOut').addEventListener('click', exportHTML);
+  $('#btnJsonOut').addEventListener('click', exportJSON);
+  $('#btnJsonIn').addEventListener('click', function(){ $('#fileJson').click(); });
+  $('#fileJson').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try{
+        var obj = JSON.parse(String(rd.result));
+        if(!obj || typeof obj !== 'object' || !(obj.state || obj.meta)) throw new Error('format');
+        var prevAutosave = state.ui.autosave;
+        var s = hydrate(obj);
+        s.ui.autosave = prevAutosave;
+        if(!s.ui.lastStation){
+          var hs = findStationAny(String(s.quick.place || '') || s.meta.place1 || '');
+          if(hs){ s.ui.line = hs.line; s.ui.station = hs.name; s.ui.lastStation = hs.name; }
+        }
+        state = s; skipSave = false;
+        spellSeen = {};
+        resetIncidentBaseline();
+        syncLines(); syncInputs(); rebuildAll(); renderAll();
+        toast('JSON 파일을 불러왔습니다.');
+      }catch(err){ toast('JSON 파일을 읽을 수 없습니다.'); }
+    };
+    rd.onerror = function(){ toast('파일을 읽을 수 없습니다.'); };
+    rd.readAsText(f);
+  });
+  $('#btnReset').addEventListener('click', function(){
+    if(!window.confirm('모든 입력 내용과 임시저장 데이터를 지우고 처음 상태로 되돌릴까요?')) return;
+    var keep = {autosave: state.ui.autosave, template: state.ui.template, timeShift: state.ui.timeShift};
+    try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KEY_OLD); localStorage.removeItem(LS_KEY_V1); }catch(e){}
+    state = defaultState(); state.ui = keep;
+    skipSave = true;
+    clearIgnored(); closeSpell();
+    resetIncidentBaseline();
+    syncLines(); syncInputs(); rebuildAll(); renderAll();
+    setSaveText(keep.autosave === false ? '자동 저장 꺼짐' : '자동 저장 켜짐');
+    toast('초기화했습니다.');
+  });
+  $('#chkAutosave').addEventListener('change', function(e){
+    state.ui.autosave = !!e.target.checked;
+    setSaveText(state.ui.autosave ? '자동 저장 켜짐' : '자동 저장 꺼짐');
+    if(state.ui.autosave){ skipSave = false; scheduleSave(); }
+  });
+  $('#btnZoom').addEventListener('click', function(){ zoomFit = !zoomFit; fitReport(); });
+  $('#btnCopyKakao').addEventListener('click', function(){
+    var txt = buildKakao(state, state.ui.template);
+    copyText(txt).then(function(ok){
+      toast(ok ? '카톡 보고문이 복사되었습니다. 카카오톡에 붙여넣기 하세요.' : '복사에 실패했습니다. 말풍선을 길게 눌러 직접 복사해 주세요.');
+    });
+  });
+
+  /* spellcheck modal */
+  $('#btnSpell').addEventListener('click', openSpell);
+  $('#scClose').addEventListener('click', closeSpell);
+  $('#scClose2').addEventListener('click', closeSpell);
+  $('#spellOverlay').addEventListener('click', function(e){ if(e.target === this) closeSpell(); });
+  $('#scApplyAll').addEventListener('click', applyAll);
+  $('#scRecheck').addEventListener('click', function(){ recordSpellSeen(); updateSpellBadge(); renderSpellList(); toast('다시 검사했습니다.'); });
+  $('#scRestore').addEventListener('click', function(){
+    var n = state.spellIgnored ? Object.keys(state.spellIgnored).length : 0;
+    if(!n){ toast('복원할 작성자 우선/무시 항목이 없습니다.'); return; }
+    clearIgnored();
+    persistSpellState();
+    updateSpellBadge();
+    renderSpellList();
+    toast('작성자 우선/무시 ' + n + '건을 복원했습니다.');
+  });
+  $('#scFilters').addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if(!b) return;
+    modal.filter = b.dataset.filter;
+    $$('#scFilters button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderSpellList();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.open) closeSpell();
+  });
+}
+
+/* =========================================================
+   init
+   ========================================================= */
+function loadStored(){
+  try{
+    var raw = localStorage.getItem(LS_KEY) || localStorage.getItem(LS_KEY_OLD) || localStorage.getItem(LS_KEY_V1);
+    if(!raw) return null;
+    var st = hydrate(JSON.parse(raw));
+    if(!st.ui.lastStation){
+      var hs = findStationAny(String(st.quick.place || '') || st.meta.place1 || '');
+      if(hs){ st.ui.line = hs.line; st.ui.station = hs.name; st.ui.lastStation = hs.name; }
+    }
+    return st;
+  }catch(e){ return null; }
+}
+function init(){
+  renderScenarioButtons();
+  var stored = loadStored();
+  if(stored){
+    state = stored;
+    setSaveText('임시저장 불러옴 ' + hhmm());
+  } else {
+    setSaveText(state.ui.autosave === false ? '자동 저장 꺼짐' : '브라우저에만 보관');
+  }
+  var ck = $('#chkAutosave'); if(ck) ck.checked = state.ui.autosave !== false;
+  resetIncidentBaseline();
+  bind();
+  syncLines();
+  syncInputs();
+  rebuildAll();
+  renderAll();
+  setupFit();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
