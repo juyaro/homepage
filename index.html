@@ -779,6 +779,11 @@
     .shortcut-keys { display: flex; gap: 4px; }
 
     /* ───────── Responsive ───────── */
+    /* PC 2열: 동향보고를 CCTV 바로 아래에 배치 */
+    @media (min-width: 768px) {
+      #groups .card[data-id="tr"] { order: 1; }
+    }
+
     @media (max-width: 767px) {
       :root { --gutter: 16px; }
       .container { padding-top: 28px; }
@@ -931,6 +936,7 @@
       card: '<rect x="2.5" y="5.5" width="19" height="13" rx="2.6"/><path d="M2.5 10h19M6.5 15h4"/>',
       pdf: '<path d="M14 3H7.6A2.6 2.6 0 0 0 5 5.6v12.8A2.6 2.6 0 0 0 7.6 21h8.8a2.6 2.6 0 0 0 2.6-2.6V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',
       video: '<rect x="2.5" y="6.5" width="13.5" height="11" rx="2.6"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+      megaphone: '<path d="M4 10v4a1.5 1.5 0 0 0 1.5 1.5H8L17 20V4L8 8.500H5.500A1.500 1.500 0 0 0 4 10z"/><path d="M8 15.500l1.200 4.500h2.600M20 9.500a4 4 0 0 1 0 5"/>',
       drop: '<path d="M12 3.5c3.1 3.7 6 7.1 6 10.3a6 6 0 0 1-12 0c0-3.2 2.9-6.6 6-10.3z"/><path d="M9.3 14.3a2.8 2.8 0 0 0 2.7 2.7"/>'
     };
 
@@ -955,6 +961,8 @@
         url: 'https://homepage-juyaro.vercel.app/pdf.html', exe: true, icon: 'pdf', g: ['#ff7a72', '#e5322d'], keywords: 'pdf 피디에프 문서 병합 폴더' },
       { id: 'cctv', group: 'ops', title: 'CCTV', desc: 'CCTV 영상 편집 및 배부용 제작',
         url: 'https://homepage-juyaro.vercel.app/cctv.html', exe: true, icon: 'video', g: ['#cf96ff', '#9b4de0'], keywords: 'cctv 씨씨티비 영상 편집 배부 동영상' },
+      { id: 'tr', group: 'ops', title: '동향보고', desc: '역사 내 사건 사고 상황보고',
+        url: 'https://homepage-juyaro.vercel.app/tr.html', exe: true, icon: 'megaphone', g: ['#ff85bd', '#e0357a'], keywords: '동향 보고 동향보고 사건 사고 상황 역사 tr' },
       { id: 'water', group: 'ops', title: '상하수도', desc: '상하수도 관련 업무 및 통계',
         url: 'https://homepage-juyaro.vercel.app/water.html', exe: true, icon: 'drop', g: ['#5ccfff', '#1a86e0'], keywords: '수도 상수도 하수도 요금 통계 water' }
     ];
