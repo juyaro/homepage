@@ -169,23 +169,31 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .pvbody{flex:1;overflow:auto;background:#e9eef5;position:relative;overscroll-behavior:contain}
 .pvpanel{min-height:100%}
 
-/* ===== report page (A4) ===== */
+/* ===== report page (A4) — v3.6 원본 사내 양식(동향(상황)보고서) 일치 ===== */
 .report-wrap{display:flex;justify-content:center;align-items:flex-start;min-height:100%;padding:18px;overflow-x:auto}
-.report-page{width:794px;min-height:297mm;background:#fff;color:#141a22;padding:34px 36px 40px;box-shadow:0 4px 16px rgba(16,35,59,.16),0 1px 3px rgba(16,35,59,.12);border-radius:2px;font-size:12.4px;line-height:1.5;flex:none;transform-origin:top center}
-.rp-title{font-size:22px;font-weight:800;text-align:center;letter-spacing:1.5px;margin:2px 0 12px}
-.rp-sec{font-size:13px;font-weight:800;margin:12px 0 4px;letter-spacing:-.01em}
+.report-page{width:794px;min-height:297mm;background:#fff;color:#111;padding:32px 36px 40px;box-shadow:0 4px 16px rgba(16,35,59,.16),0 1px 3px rgba(16,35,59,.12);border-radius:2px;font-size:11px;line-height:1.32;flex:none;transform-origin:top center}
+.rp-title{font-size:20px;font-weight:800;text-align:center;letter-spacing:1px;margin:3px 0 13px;color:#000}
+.rp-sec{font-size:12.5px;font-weight:800;margin:14px 0 13px;letter-spacing:-.01em;color:#000;line-height:1.32}
 .stack{margin:0}
 .stack .rt + .rt{margin-top:-1px}
-.rt{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12.4px}
-.rt td,.rt th{border:1px solid #232b36;padding:3px 6px;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere}
-.rt th{font-weight:800;text-align:center;background:#f4f7fa}
-.rt .lb{font-weight:700;text-align:center;background:#f4f7fa}
+.rt{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px;line-height:1.32}
+.rt td,.rt th{border:1px solid #1c1c1c;padding:2.5px 5px;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;color:#111}
+.rt th{font-weight:800;text-align:center;background:#f8f9fb}
+.rt .lb{font-weight:800;text-align:center;background:#f8f9fb}
 .rt .c{text-align:center}
-.rt .l{text-align:left;padding-left:9px}
-.rt .vtop{vertical-align:top;padding-top:5px;padding-bottom:5px}
-.rt .lv{display:inline-block;width:17px;font-weight:800;color:#141a22}
-.li{padding-left:10px;text-indent:-10px;line-height:1.55;min-height:1.55em}
-.bodytab .lb{line-height:1.35}
+.rt .r{text-align:right;padding-right:1px}
+.rt .l{text-align:left;padding-left:4px}
+.rt .vtop{vertical-align:top;padding-top:3px;padding-bottom:3px}
+.rt .lv{display:inline-block;width:16px;font-weight:800;color:#111}
+.rt .big{font-size:12.5px;line-height:1.32;padding-top:4px;padding-bottom:4px}
+.rt .big.l{padding-left:8px}
+.li{padding-left:9px;text-indent:-9px;line-height:1.4;min-height:1.4em}
+.bodytab .lb{line-height:1.32}
+/* ── v3.6 메모 ──
+   보고서 표(동향(상황)보고서)의 기하·테두리·정렬을 사내 원본 서식 실측값에 맞춤.
+   · HTML/CSS(.rt) · @media print · JPG Canvas 2D 세 출력이 모두 같은 좌표계를 쓴다.
+   · 열 폭 상수: RPT_COLS_META / TRAIN / PEOPLE / VICTIM / RECIP, RPT_BODY_LABEL / RPT_BODY_UNIT
+   · 바깥 테두리 4면(특히 오른쪽)을 항상 닫아서 그린다. */
 
 /* ===== kakao panel ===== */
 #panel-kakao{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:100%}
@@ -244,6 +252,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .sc-empty small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:4px}
 .sc-note{padding:9px 16px 12px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line2);background:#fff;flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sc-note>span:first-child{flex:1;min-width:180px}
+.sc-engine{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--blue-soft);border:1px solid var(--blue-line);color:#124e9c;font-weight:800;font-size:10.5px;line-height:1.5;white-space:nowrap}
 .sc-ign{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;white-space:nowrap;color:#124e9c;font-weight:700}
 .sc-ign .btn{height:24px;padding:0 8px;font-size:11px;border-radius:6px}
 .sc-ign .btn:disabled{opacity:.45;cursor:default}
@@ -299,16 +308,120 @@ details[open]>summary .chev{transform:rotate(90deg)}
   .pvbody{overflow:visible !important;background:#fff !important;display:block !important}
   #panel-report{display:block !important;min-height:0 !important}
   .report-wrap{display:block !important;padding:0 !important;overflow:visible !important;min-height:0 !important}
-  .report-page{zoom:1 !important;width:auto !important;min-height:0 !important;max-width:none !important;padding:0 !important;margin:0 !important;box-shadow:none !important;border-radius:0 !important;font-size:11px !important;line-height:1.42 !important}
-  .rt{font-size:11px !important;page-break-inside:auto}
-  .rt td,.rt th{padding:2px 5px !important}
+  .report-page{zoom:1 !important;width:auto !important;min-height:0 !important;max-width:none !important;padding:0 !important;margin:0 !important;box-shadow:none !important;border-radius:0 !important;font-size:10.8px !important;line-height:1.3 !important}
+  .rt{font-size:10.8px !important;line-height:1.3 !important;page-break-inside:auto}
+  .rt td,.rt th{padding:2px 4px !important}
+  .rt .l{padding-left:4px !important}
+  .rt .r{padding-right:1px !important}
   .rt .vtop{padding-top:3px !important;padding-bottom:3px !important}
+  .rt .big{font-size:12px !important;padding-top:3px !important;padding-bottom:3px !important}
   .rt tr{page-break-inside:avoid}
-  .li{line-height:1.42 !important;min-height:1.42em !important}
-  .rp-title{font-size:20px !important;margin:0 0 8px !important;letter-spacing:1px !important}
-  .rp-sec{font-size:12px !important;margin:8px 0 3px !important;page-break-after:avoid}
+  .li{line-height:1.36 !important;min-height:1.36em !important}
+  .rp-title{font-size:19px !important;margin:0 0 10px !important;letter-spacing:1px !important}
+  .rp-sec{font-size:12px !important;margin:11px 0 10px !important;page-break-after:avoid}
   .rp-title{page-break-after:avoid}
-  .rt .lb,.rt th{background:#fff !important}
+  .rt .lb,.rt th{background:#f8f9fb !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* =========================================================
+   v3.5 — 클래식 v3.3 디자인 위에 v3.4 기능을 얹는 최소 레이어
+   · JPG 저장 · 테마 토글 버튼: 클래식 헤더 버튼 모양 그대로
+   · html[data-theme="dark"]: 클래식 슬레이트-다크 색상 오버라이드
+     (보고서 A4 .report-page · .rt · @media print · JPG 는 항상 흰 종이/검정 잉크)
+   ========================================================= */
+.btn.theme{width:34px;padding:0;font-size:16px;line-height:1}
+html[data-theme="light"]{color-scheme:light}
+
+/* ===== classic slate-dark theme ===== */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1524; --surface:#13233a; --ink:#e9eff7; --ink2:#c3d1e1; --muted:#93a6bd; --dim:#70849c;
+  --line:#2a3e58; --line2:#213249; --navy:#1e4f8a; --navy2:#2a60a3; --blue:#5aa2f0;
+  --blue-soft:#17314f; --blue-line:#2e5179; --danger:#e86f62; --danger-bg:#3a201e; --ok:#63c690; --ok-bg:#15332a;
+  --sh:0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] .topbar{background:rgba(13,24,40,.94);border-bottom-color:var(--line)}
+/* :where() 로 특이도를 낮춰 기본 .btn 에만 적용 — .btn.primary/.accent/.kakao/.danger 의 배경·호버는 그대로 살린다 */
+:where(html[data-theme="dark"]) .btn{background:#182b45}
+:where(html[data-theme="dark"]) .btn:hover{background:#213a5c;border-color:#36557f}
+:where(html[data-theme="dark"]) .btn.accent{color:#8fb9f7}
+:where(html[data-theme="dark"]) .btn.accent:hover{background:#1f3d61;border-color:var(--blue-line)}
+:where(html[data-theme="dark"]) .btn.danger{border-color:#5b3230}
+html[data-theme="dark"] .menu>summary{background:#182b45}
+html[data-theme="dark"] .menu>summary:hover{background:#213a5c;border-color:#36557f}
+html[data-theme="dark"] .menu[open]>summary{background:var(--blue-soft);border-color:var(--blue-line);color:#8fb9f7}
+html[data-theme="dark"] .menu-pop{background:#152740;border-color:var(--line);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+html[data-theme="dark"] .mobswitch{background:rgba(11,21,36,.97)}
+html[data-theme="dark"] .mobswitch .seg{background:#1b2e47}
+html[data-theme="dark"] .mobswitch button.on{background:#2a4569;color:#eef4fb;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+html[data-theme="dark"] .databar{background:var(--surface)}
+html[data-theme="dark"] .tsync{color:#8fb9f7}
+html[data-theme="dark"] .tmplcard{background:var(--surface)}
+html[data-theme="dark"] .tmplhead .t{color:#9dc2f6}
+html[data-theme="dark"] .tmpl button{background:#0f1e33}
+html[data-theme="dark"] .tmpl button:hover{background:var(--blue-soft);border-color:var(--blue-line)}
+html[data-theme="dark"] .card>summary{background:linear-gradient(#152740,#122035)}
+html[data-theme="dark"] .chip{color:#8fb9f7}
+html[data-theme="dark"] .chip.ok{border-color:#2b5741}
+html[data-theme="dark"] .card.quick>summary{background:linear-gradient(#1a3350,#152a44)}
+html[data-theme="dark"] .card.quick>summary h2{color:#9dc2f6}
+html[data-theme="dark"] .cb .help b{color:#8fb9f7}
+html[data-theme="dark"] .f input,html[data-theme="dark"] .f textarea,html[data-theme="dark"] .f select,html[data-theme="dark"] .tin{background-color:#0f1e33}
+html[data-theme="dark"] .f input:focus,html[data-theme="dark"] .f textarea:focus,html[data-theme="dark"] .f select:focus,html[data-theme="dark"] .tin:focus{background-color:#12243c;box-shadow:0 0 0 3px rgba(90,162,240,.22)}
+html[data-theme="dark"] .f input::placeholder,html[data-theme="dark"] .f textarea::placeholder,html[data-theme="dark"] .tin::placeholder{color:#70849c}
+html[data-theme="dark"] .f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2393a6bd' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+html[data-theme="dark"] .mini{color:#8fb9f7}
+html[data-theme="dark"] .mini:hover{background:#1f3d61}
+html[data-theme="dark"] .wdchip{color:#8fb9f7}
+html[data-theme="dark"] .dgrid .f input{background-color:#12243c}
+html[data-theme="dark"] .stationbox{background:#11263f}
+html[data-theme="dark"] .stationbox .sbt b{color:#8fb9f7}
+html[data-theme="dark"] .stationbox .f select{background-color:#12243c}
+html[data-theme="dark"] .ditem{background:#0f1e33}
+html[data-theme="dark"] .dhead b{color:#8fb9f7}
+html[data-theme="dark"] .xbtn{color:#70849c}
+html[data-theme="dark"] .xbtn:hover{border-color:#5b3230}
+html[data-theme="dark"] .arow .tin{background-color:#12243c}
+html[data-theme="dark"] .pvhead{background:var(--surface)}
+html[data-theme="dark"] .pvtabs{background:#0d1a2c}
+html[data-theme="dark"] .pvtabs button.on{background:#274260;color:#eef4fb;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+html[data-theme="dark"] .pvbody{background:#081120}
+html[data-theme="dark"] .seg{background:#1b2e47}
+html[data-theme="dark"] .seg button.on{background:#274260;color:#eef4fb;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+html[data-theme="dark"] .kkstage{background:#1b2c3f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+html[data-theme="dark"] .kkname{color:#c3d1e1}
+html[data-theme="dark"] .toast{background:#24405f}
+html[data-theme="dark"] .sc-overlay{background:rgba(0,0,0,.6)}
+html[data-theme="dark"] .sc-dialog{background:var(--surface)}
+html[data-theme="dark"] .sc-head{background:linear-gradient(#172a44,#13233a)}
+html[data-theme="dark"] .sc-x{background:#182b45}
+html[data-theme="dark"] .sc-x:hover{background:#22395b}
+html[data-theme="dark"] .sc-bar{background:var(--surface)}
+html[data-theme="dark"] .sc-filters{background:#0d1a2c}
+html[data-theme="dark"] .sc-filters button.on{background:#274260;color:#eef4fb;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+html[data-theme="dark"] .sc-list{background:#0e1a2c}
+html[data-theme="dark"] .sc-find{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+html[data-theme="dark"] .sc-find.sugg{border-color:#273e5a;background:#15273e}
+html[data-theme="dark"] .sc-src{color:#8fb9f7}
+html[data-theme="dark"] .sc-sev.sugg{color:#f0c36a;background:#3d3016}
+html[data-theme="dark"] .sc-after{color:#7ddba5;border-color:#2b5741}
+html[data-theme="dark"] .sc-find mark{background:#4a221f;color:#ff9d92;box-shadow:inset 0 -1px 0 #8c423a}
+html[data-theme="dark"] .sc-note{background:var(--surface)}
+html[data-theme="dark"] .sc-ign{color:#8fb9f7}
+html[data-theme="dark"] .sc-engine{color:#9cc4ff;background:rgba(45,105,200,.18);border-color:rgba(90,150,240,.35)}
+
+/* 보고서 A4 용지·인쇄는 테마와 무관하게 항상 흰 종이 / 검정 잉크 */
+html[data-theme="dark"] .report-page{background:#fff;color:#111}
+@media print{
+  /* 다크 모드에서 인쇄해도 종이·여백까지 순백 — color-scheme:dark 는 인쇄 캔버스를 어둡게 칠하므로 라이트로 고정 */
+  html[data-theme="dark"]{color-scheme:light !important}
+  html[data-theme="dark"],html[data-theme="dark"] body{background:#fff !important;color:#111 !important}
+  html[data-theme="dark"] .report-page{background:#fff !important;color:#111 !important}
+}
+@media (max-width:560px){
+  .topacts{gap:4px}
+  .topacts .btn,.topacts .menu>summary{padding:0 8px;font-size:11.5px}
+  .topacts .btn.theme{width:30px;padding:0;font-size:15px}
 }
 </style>
 </head>
@@ -330,7 +443,9 @@ details[open]>summary .chev{transform:rotate(90deg)}
       </details>
       <button type="button" class="btn accent" id="btnSpell">오탈자 검사 <span class="badge zero" id="spellBadge">✓</span></button>
       <button type="button" class="btn accent" id="btnSample">예시<span class="lg-only"> 데이터 채우기</span></button>
+      <button type="button" class="btn accent" id="btnJpg" title="보고서를 JPG 이미지로 저장">JPG<span class="lg-only"> 저장</span></button>
       <button type="button" class="btn primary" id="btnPrint">인쇄<span class="lg-only"> / PDF</span></button>
+      <button type="button" class="btn theme" id="btnTheme" title="테마: 기기모드 (클릭 시 나이트)" aria-label="테마: 기기모드 (클릭 시 나이트)"><span id="themeIco" aria-hidden="true">💻</span></button>
     </div>
   </div>
 </header>
@@ -586,6 +701,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
     </div>
     <div class="pvacts">
       <button type="button" class="btn xs ghost hidden" id="btnZoom">100%로 보기</button>
+      <button type="button" class="btn xs accent" id="btnJpg2" title="보고서를 JPG 이미지로 저장">JPG 저장</button>
       <button type="button" class="btn xs" id="btnPrint2">인쇄 · PDF</button>
     </div>
   </div>
@@ -643,6 +759,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
     <div class="sc-list" id="scList"></div>
     <div class="sc-note">
       <span>제목 · 개황 · 조치사항(타임라인) · 참고사항 · 빠른 작성 입력 · 카톡 간략 보고문(개요/원인/피해/조치/결과)을 한 번에 검사합니다. 모든 검사는 이 브라우저 안에서만 처리됩니다. 작성자가 직접 고치거나 무시한 항목은 <b>작성자 우선</b>으로 처리되어 다시 표시하지 않습니다.</span>
+      <span class="sc-engine" id="scRuleCount">규칙 200개 · 브라우저 내 오프라인 검사</span>
       <span class="sc-ign"><span id="scIgnNote">작성자 우선/무시 0건</span><button type="button" class="btn xs" id="scRestore" disabled>작성자 우선/무시 0건 복원</button></span>
     </div>
   </div>
@@ -738,6 +855,10 @@ function fmtNum(v){
 }
 function amtCell(v){ return esc((fmtNum(v) || '0') + '원'); }
 function cntCell(v){ return esc((fmtNum(v) || '') + '건'); }
+/* v3.6 원본 양식 단위 표기 — 피해금액은 붙여쓰기(0원), 나머지는 단위 앞 한 칸( 원· 건) */
+function amtZeroCell(v){ var f = fmtNum(v); return esc((f || '0') + '원'); }
+function amtUnitCell(v){ var f = fmtNum(v); return esc(f ? f + ' 원' : '원'); }
+function cntUnitCell(v){ var f = fmtNum(v); return esc(f ? f + ' 건' : '건'); }
 function amountText(v){ var f = fmtNum(v); return f ? f + '원' : '-'; }
 function cntText(v){ var f = fmtNum(v); return (f || '0') + '건'; }
 function unitTxt(v, unit){
@@ -1211,30 +1332,36 @@ function doSave(){
 /* =========================================================
    report HTML (동향(상황)보고서)
    ========================================================= */
+/* ─────────────────────────────────────────────────────────
+   v3.6 — 사내 「동향(상황)보고서」 원본 양식 실측 좌표(열 폭·정렬)
+   원본 스캔(1413×2048)에서 검출한 세로선 x좌표 → % 환산
+   ───────────────────────────────────────────────────────── */
+var RPT_COLS_META   = [9.98, 16.13, 10.02, 11.99, 11.95, 9.94, 10.02, 10.02, 9.95]; /* 좌 65.5 → 우 1358 */
+var RPT_COLS_TRAIN  = [5.11, 10.07, 9.91, 10.07, 9.99, 5.96, 11.93, 5.92, 12.12, 18.92]; /* No 호선 상하 시발역 종착역 | 편성[라벨|값] 열번[라벨|값] | 비고 */
+var RPT_COLS_PEOPLE = [5.08, 10.09, 9.93, 10.09, 9.97, 30.86, 7.99, 8.11, 7.88];
+var RPT_COLS_VICTIM = [5.10, 10.08, 9.88, 8.13, 5.95, 5.95, 34.86, 20.05];
+var RPT_COLS_RECIP  = [5.05, 19.97, 20.09, 54.89];
+var RPT_BODY_LABEL  = 11.2;   /* 개황·조치사항·피해정도·참고사항 라벨 열 */
+var RPT_BODY_UNIT   = 3.7;    /* 본문 표 24분할 1단위 */
+function rptCols(arr){ return '<colgroup>' + arr.map(function(w){ return '<col style="width:' + w + '%">'; }).join('') + '</colgroup>'; }
 function reportHTML(st){
   var m = st.meta;
   var wd = wdOf(m.date);
+  var tempRaw = String(m.temp == null ? '' : m.temp).trim().replace(/\s*[°℃]\s*(C)?$/i, '');
+  var tempTxt = tempRaw ? tempRaw + '℃' : '';
   var out = [];
   out.push('<h1 class="rp-title">동향(상황)보고서</h1>');
 
-  /* --- 기본 정보 --- */
+  /* --- 기본 정보 (원본과 동일한 9열 단일 표) --- */
   out.push('<div class="stack">');
-  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:15%"><col style="width:9%"><col style="width:15%"><col style="width:12%"><col style="width:17%"><col style="width:9%"><col style="width:12%"></colgroup>' +
-    '<tr><td class="lb">신고번호</td><td class="c">' + nb(m.reportNo) + '</td><td class="lb">작성일</td><td class="c">' + nb(m.writeDate) + '</td><td class="lb">작성부서</td><td class="c">' + nb(m.dept) + '</td><td class="lb">작성자</td><td class="c">' + nb(m.writer) + '</td></tr>' +
-    '<tr><td class="lb">제목</td><td colspan="5" class="l">' + nb(m.title) + '</td><td class="lb">상태</td><td class="c">' + nb(m.status) + '</td></tr>' +
-    '</table>');
-  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:36%"><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:14%"></colgroup>' +
-    '<tr><td class="lb">발생일시</td><td class="c">' + nb([m.date, m.time].filter(Boolean).join(' ')) + '</td><td class="c">' + nb(wd ? wd + '요일' : '') + '</td><td class="lb">날씨</td><td class="c">' + nb(m.weather) + '</td><td class="c">' + nb(String(m.temp).trim() !== '' ? m.temp + '°C' : '') + '</td></tr>' +
-    '</table>');
-  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:30%"><col style="width:30%"><col style="width:29%"></colgroup>' +
-    '<tr><td class="lb">분류</td><td class="l"><span class="lv">대</span>' + nb(m.catL) + '</td><td class="l"><span class="lv">중</span>' + nb(m.catM) + '</td><td class="l"><span class="lv">소</span>' + nb(m.catS) + '</td></tr>' +
-    '</table>');
-  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:8%"><col style="width:15%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:9%"></colgroup>' +
-    '<tr><td class="lb">장소</td><td class="c">' + nb(m.place1) + '</td><td class="c">' + nb(m.place2) + '</td><td class="lb">기점</td><td class="c">' + nb(unitTxt(m.km, 'km 지점')) + '</td><td class="lb">구배</td><td class="c">' + nb(unitTxt(m.grade, '%')) + '</td><td class="lb">곡선(R)</td><td class="c">' + nb(unitTxt(m.curve, 'm')) + '</td></tr>' +
-    '</table>');
-  out.push('<table class="rt"><colgroup><col style="width:11%"><col style="width:13%"><col style="width:21%"><col style="width:16%"><col style="width:39%"></colgroup>' +
-    '<tr><td class="lb" rowspan="2">원인</td><td class="lb">1차원인</td><td class="c">' + nb(m.cause1) + '</td><td class="lb">1차원인상세</td><td class="c">' + nb(m.cause1d) + '</td></tr>' +
-    '<tr><td class="lb">2차원인</td><td class="c">' + nb(m.cause2) + '</td><td class="lb">2차원인상세</td><td class="c">' + nb(m.cause2d) + '</td></tr>' +
+  out.push('<table class="rt meta">' + rptCols(RPT_COLS_META) +
+    '<tr><td class="lb">신고번호</td><td class="c">' + nb(m.reportNo) + '</td><td class="lb">작성일</td><td class="c">' + nb(m.writeDate) + '</td><td class="lb">작성부서</td><td class="c" colspan="2">' + nb(m.dept) + '</td><td class="lb">작성자</td><td class="c">' + nb(m.writer) + '</td></tr>' +
+    '<tr><td class="lb">제목</td><td class="l" colspan="6">' + nb(m.title) + '</td><td class="lb">상태</td><td class="c">' + nb(m.status) + '</td></tr>' +
+    '<tr><td class="lb">발생일시</td><td class="c">' + nb([m.date, m.time].filter(Boolean).join(' ')) + '</td><td class="c">' + nb('') + '</td><td class="c">' + nb(wd ? wd + '요일' : '') + '</td><td class="lb">날씨</td><td class="c" colspan="3">' + nb(m.weather) + '</td><td class="r">' + nb(tempTxt) + '</td></tr>' +
+    '<tr><td class="lb">분류</td><td class="l big" colspan="2"><span class="lv">대</span>' + nb(m.catL) + '</td><td class="l big" colspan="3"><span class="lv">중</span>' + nb(m.catM) + '</td><td class="l big" colspan="3"><span class="lv">소</span>' + nb(m.catS) + '</td></tr>' +
+    '<tr><td class="lb">장소</td><td class="c">' + nb(m.place1) + '</td><td class="c">' + nb(m.place2) + '</td><td class="lb">기점</td><td class="r">' + nb(unitTxt(m.km, 'km 지점')) + '</td><td class="lb">구배</td><td class="r">' + nb(unitTxt(m.grade, '%')) + '</td><td class="lb">곡선(R)</td><td class="r">' + nb(unitTxt(m.curve, 'm')) + '</td></tr>' +
+    '<tr><td class="lb" rowspan="2">원인</td><td class="lb">1차원인</td><td class="c" colspan="2">' + nb(m.cause1) + '</td><td class="lb">1차원인상세</td><td class="c" colspan="4">' + nb(m.cause1d) + '</td></tr>' +
+    '<tr><td class="lb">2차원인</td><td class="c" colspan="2">' + nb(m.cause2) + '</td><td class="lb">2차원인상세</td><td class="c" colspan="4">' + nb(m.cause2d) + '</td></tr>' +
     '</table>');
   out.push('</div>');
 
@@ -1244,14 +1371,13 @@ function reportHTML(st){
   var trows = '';
   if(trains.length){
     trows = trains.map(function(t, i){
-      return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + nb(t.line) + '</td><td class="c">' + nb(t.dir) + '</td><td class="c">' + nb(t.from) + '</td><td class="c">' + nb(t.to) + '</td><td class="c">' + nb(t.formation) + '</td><td class="c">' + nb(t.trainNo) + '</td><td class="c">' + nb(t.note) + '</td></tr>';
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + nb(t.line) + '</td><td class="c">' + nb(t.dir) + '</td><td class="c">' + nb(t.from) + '</td><td class="c">' + nb(t.to) + '</td><td class="lb">편성</td><td class="c">' + nb(t.formation) + '</td><td class="lb">열번</td><td class="c">' + nb(t.trainNo) + '</td><td class="c">' + nb(t.note) + '</td></tr>';
     }).join('');
   } else {
-    trows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(7) + '</tr>';
+    trows = '<tr><td class="c">1</td><td class="c">&nbsp;</td><td class="c">&nbsp;</td><td class="c">&nbsp;</td><td class="c">&nbsp;</td><td class="lb">편성</td><td class="c">&nbsp;</td><td class="lb">열번</td><td class="c">&nbsp;</td><td class="c">&nbsp;</td></tr>';
   }
-  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:13%"><col style="width:13%"><col style="width:14%"><col style="width:13%"><col style="width:24%"></colgroup>' +
-    '<tr><th rowspan="2">No</th><th rowspan="2">호선</th><th rowspan="2">상하</th><th rowspan="2">시발역</th><th rowspan="2">종착역</th><th colspan="2">열차정보</th><th rowspan="2">비고</th></tr>' +
-    '<tr><th>편성</th><th>열번</th></tr>' + trows + '</table>');
+  out.push('<table class="rt train">' + rptCols(RPT_COLS_TRAIN) +
+    '<tr><th>No</th><th>호선</th><th>상하</th><th>시발역</th><th>종착역</th><th colspan="4">열차정보</th><th>비고</th></tr>' + trows + '</table>');
 
   /* --- ◎ 관계자 --- */
   out.push('<h2 class="rp-sec">◎ 관계자</h2>');
@@ -1264,7 +1390,7 @@ function reportHTML(st){
   } else {
     prows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(8) + '</tr>';
   }
-  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:18%"></colgroup>' +
+  out.push('<table class="rt people">' + rptCols(RPT_COLS_PEOPLE) +
     '<tr><th>No</th><th>구분</th><th>사번</th><th>이름</th><th>직렬/직급</th><th>조직</th><th>연령</th><th>근속</th><th>현직</th></tr>' +
     prows + '</table>');
 
@@ -1277,13 +1403,13 @@ function reportHTML(st){
   }).join('') : '<div class="li">&nbsp;</div>';
   var notes = parseNotes(st.notesText);
   var noteHTML = notes.length ? notes.map(function(n){ return '<div class="li">- ' + esc(n) + '</div>'; }).join('') : '<div class="li">&nbsp;</div>';
-  var cols24 = '<col style="width:3.708%">'.repeat(24);
-  out.push('<div class="stack" style="margin-top:12px"><table class="rt bodytab"><colgroup><col style="width:11%">' + cols24 + '</colgroup>' +
-    '<tr><td class="lb">개황</td><td colspan="24" class="l vtop">' + nbText(st.summary) + '</td></tr>' +
+  var cols24 = ('<col style="width:' + RPT_BODY_UNIT + '%">').repeat(24);
+  out.push('<div class="stack" style="margin-top:16px"><table class="rt bodytab"><colgroup><col style="width:' + RPT_BODY_LABEL + '%">' + cols24 + '</colgroup>' +
+    '<tr><td class="lb">개황</td><td colspan="24" class="l">' + nbText(st.summary) + '</td></tr>' +
     '<tr><td class="lb">조치사항</td><td colspan="24" class="l vtop">' + actHTML + '</td></tr>' +
-    '<tr><td class="lb" rowspan="3">피해정도<br>(발생원인)</td><td class="lb" colspan="4">피해금액</td><td class="c" colspan="20">' + amtCell(d.amount) + '</td></tr>' +
-    '<tr><td class="lb" colspan="4">운임반환</td><td class="c" colspan="3">' + amtCell(d.refund) + '</td><td class="c" colspan="2">어른</td><td class="c" colspan="4">' + cntCell(d.adult) + '</td><td class="c" colspan="2">청소년</td><td class="c" colspan="4">' + cntCell(d.teen) + '</td><td class="c" colspan="2">어린이</td><td class="c" colspan="3">' + cntCell(d.child) + '</td></tr>' +
-    '<tr><td class="lb" colspan="3">기타</td><td class="c" colspan="4">' + amtCell(d.other) + '</td><td class="lb" colspan="5">영업배상액</td><td class="c" colspan="4">' + amtCell(d.compensation) + '</td><td class="lb" colspan="3">치료비</td><td class="c" colspan="5">' + amtCell(d.medical) + '</td></tr>' +
+    '<tr><td class="lb" rowspan="3">피해정도<br>(발생원인)</td><td class="lb" colspan="3">피해금액</td><td class="r" colspan="3">' + amtZeroCell(d.amount) + '</td><td class="c" colspan="18">&nbsp;</td></tr>' +
+    '<tr><td class="lb" colspan="3">운임반환</td><td class="r" colspan="3">' + amtUnitCell(d.refund) + '</td><td class="lb" colspan="3">어른</td><td class="r" colspan="3">' + cntUnitCell(d.adult) + '</td><td class="lb" colspan="3">청소년</td><td class="r" colspan="3">' + cntUnitCell(d.teen) + '</td><td class="lb" colspan="3">어린이</td><td class="r" colspan="3">' + cntUnitCell(d.child) + '</td></tr>' +
+    '<tr><td class="lb" colspan="3">기타</td><td class="r" colspan="3">' + amtUnitCell(d.other) + '</td><td class="lb" colspan="3">영업배상액</td><td class="r" colspan="6">' + amtUnitCell(d.compensation) + '</td><td class="lb" colspan="3">치료비</td><td class="r" colspan="6">' + amtUnitCell(d.medical) + '</td></tr>' +
     '<tr><td class="lb">참고사항<br>(예방대책)</td><td colspan="24" class="l vtop">' + noteHTML + '</td></tr>' +
     '</table></div>');
 
@@ -1298,7 +1424,7 @@ function reportHTML(st){
   } else {
     vrows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(7) + '</tr>';
   }
-  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:7%"><col style="width:26%"><col style="width:24%"></colgroup>' +
+  out.push('<table class="rt victims">' + rptCols(RPT_COLS_VICTIM) +
     '<tr><th>No</th><th>여객구분</th><th>부상정도</th><th>이름</th><th>성별</th><th>나이</th><th>주소</th><th>기타(연락처, 특이사항)</th></tr>' +
     vrows + '</table>');
 
@@ -1313,7 +1439,7 @@ function reportHTML(st){
   } else {
     rrows = '<tr><td class="c">1</td>' + '<td class="c">&nbsp;</td>'.repeat(3) + '</tr>';
   }
-  out.push('<table class="rt"><colgroup><col style="width:6%"><col style="width:22%"><col style="width:24%"><col style="width:48%"></colgroup>' +
+  out.push('<table class="rt recipients">' + rptCols(RPT_COLS_RECIP) +
     '<tr><th>No</th><th>상위부서</th><th>수신부서</th><th>비고</th></tr>' + rrows + '</table>');
 
   return out.join('\n');
@@ -2317,7 +2443,7 @@ function onPlaceTyped(raw){
 var SPT = '(?:\\s|[.,·•()\\[\\]"\'“”‘’/\\-–—~:;!?]|$)';
 var RULES = [
   /* --- 되/돼 --- */
-  {id:'dwae1', re:/안\s?되(?!\s?[지않았었겠었])/g, to:function(m){ return m.replace(/안\s?되/, '안 돼'); }, reason:"'안 돼'가 표준(부정·거부 표현). '안 되'는 '잘 안 되다'처럼 '되다'가 살아 있을 때만.", sev:'err'},
+  {id:'dwae1', re:/안\s?되(?!\s?(?:[지않았었겠는ㄴㄹ면고며어니자거나듯]|도록|어도|어서|어야))/g, to:function(m){ return m.replace(/안\s?되/, '안 돼'); }, reason:"'안 돼'가 표준(부정·거부 표현). '안 되'는 '잘 안 되다'처럼 '되다'가 살아 있을 때만.", sev:'err'},
   {id:'dwae2', re:/됬/g, to:'됐', reason:"'됬'은 없는 표기. '됐(되었다)'으로 사용.", sev:'err'},
   {id:'dwae3', re:/되서/g, to:'돼서', reason:"'되어서'의 준말은 '돼서'.", sev:'err'},
   {id:'dwae4', re:/되요/g, to:'돼요', reason:"'되어요'의 준말은 '돼요'.", sev:'err'},
@@ -2395,7 +2521,139 @@ var RULES = [
   {id:'dp2', re:/[ ]{2,}/g, to:' ', reason:"공백이 중복되었습니다.", sev:'err'},
   {id:'dp3', re:/([.,])\1+/g, to:'$1', reason:"문장부호가 중복되었습니다.", sev:'err'},
   {id:'dp4', re:/,\s*(?=[가-힣])/g, to:', ', reason:"쉼표 뒤에는 한 칸 띄어 씁니다.", sev:'sugg'},
-  {id:'dp5', re:/(의|에|을|를|은|는|이|가|과|와|로|으로)\s+\1/g, to:'$1', reason:"조사가 중복되었습니다.", sev:'err'}
+  {id:'dp5', re:/(의|에|을|를|은|는|이|가|과|와|로|으로)\s+\1/g, to:'$1', reason:"조사가 중복되었습니다.", sev:'err'},
+  /* --- v3.7 자주 틀리는 철자·활용 --- */
+  {id:'sp_wenji', re:/웬지/g, to:'왠지', reason:'\'왜인지\'의 준말은 \'왠지\'입니다. \'웬지\'는 잘못된 표기.', sev:'err'},
+  {id:'sp_eouieops', re:/어의\s?없/g, to:'어이없', reason:'\'어이없다\'가 표준 표기입니다. \'어의없다\'는 잘못된 표기.', sev:'err'},
+  {id:'sp_geumsae', re:/금새/g, to:'금세', reason:'\'금시에\'의 준말은 \'금세\'입니다.', sev:'err'},
+  {id:'sp_kkaekkkeuthi', re:/깨끗히/g, to:'깨끗이', reason:'\'깨끗이\'가 표준 표기입니다(\'ㅅ\' 받침 뒤 \'이\').', sev:'err'},
+  {id:'sp_ililhi', re:/일일히/g, to:'일일이', reason:'\'일일이\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_teumteumhi', re:/틈틈히/g, to:'틈틈이', reason:'\'틈틈이\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_seolleim', re:/설레임/g, to:'설렘', reason:'\'설레다\'의 명사형은 \'설렘\'입니다. \'설레임\'은 잘못된 표기.', sev:'err'},
+  {id:'sp_yeokhal', re:/역활/g, to:'역할', reason:'\'역할\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_budit', re:/부딛/g, to:'부딪', reason:'\'부딪히다\'의 어간은 \'부딪-\'입니다.', sev:'err'},
+  {id:'sp_huihan', re:/희안/g, to:'희한', reason:'\'희한하다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_munan', re:/문안(하|한|할|합|해)/g, to:'무난$1', reason:'\'무난하다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_iljeol', re:/일체(\s?(?:못|않|없|불가|금지))/g, to:'일절$1', reason:'부정 표현과 함께 쓸 때는 \'일절\'입니다(\'일절 금지\', \'일절 하지 않다\').', sev:'sugg'},
+  {id:'sp_gariki', re:/가르키/g, to:'가리키', reason:'\'가리키다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_sipsiyo', re:/십시요/g, to:'십시오', reason:'\'~하십시오\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_andwaeneun', re:/안\s?돼는/g, to:'안 되는', reason:'부정형은 \'안 되는\'으로 씁니다.', sev:'err'},
+  {id:'sp_dwaeneun', re:/돼는/g, to:'되는', reason:'\'되는\'이 표준 표기입니다(\'돼는\'은 잘못된 표기).', sev:'err'},
+  {id:'sp_dwae_eotda', re:/돼었다/g, to:'됐다', reason:'\'되어었다\'의 준말은 \'됐다\'입니다.', sev:'err'},
+  {id:'sp_hallyeogo', re:/할려고/g, to:'하려고', reason:'\'하려고\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_gallyeogo', re:/갈려고/g, to:'가려고', reason:'\'가려고\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_ollyeogo', re:/올려고/g, to:'오려고', reason:'\'오려고\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_jullyeogo', re:/줄려고/g, to:'주려고', reason:'\'주려고\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_bollyeogo', re:/볼려고/g, to:'보려고', reason:'\'보려고\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_deurilkke', re:/드릴께/g, to:'드릴게', reason:'소리 나는 대로 적지 않고 \'~게\'로 씁니다.', sev:'err'},
+  {id:'sp_angeteup', re:/알겠읍니다/g, to:'알겠습니다', reason:'\'~습니다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_eopsupnida', re:/(했|였|았|겠)읍니다/g, to:'$1습니다', reason:'\'~습니다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_hayeotsum', re:/하였슴/g, to:'하였음', reason:'명사형 어미는 \'~음\'입니다(\'~슴\'은 잘못된 표기).', sev:'err'},
+  {id:'sp_haetsum', re:/했슴/g, to:'했음', reason:'명사형 어미는 \'~음\'입니다(\'~슴\'은 잘못된 표기).', sev:'err'},
+  {id:'sp_itssum', re:/있슴/g, to:'있음', reason:'명사형 어미는 \'~음\'입니다(\'~슴\'은 잘못된 표기).', sev:'err'},
+  {id:'sp_eopssum', re:/없슴/g, to:'없음', reason:'명사형 어미는 \'~음\'입니다(\'~슴\'은 잘못된 표기).', sev:'err'},
+  {id:'sp_haet_report', re:/(수고|완료|보고|발생|작동|도착|점검|이송|연락|인계|귀가|출동|진행|시도|종료|해제|회복|재개|탑승|출발|정차|통제|점등|소등|투입|연장|지연)햇/g, to:'$1했', reason:'과거형 어미는 \'했\'으로 씁니다.', sev:'err'},
+  {id:'sp_haet_action', re:/(확인|조치|수리|복구|개방|차단|중단|교체|보수|이동|구출|신고|안내|처리|발견|수신|복원|해소|이탈|승차|하차|운행|운전|시험|방송|청소|회의)햇/g, to:'$1했', reason:'과거형 어미는 \'했\'으로 씁니다.', sev:'err'},
+  {id:'sp_doeot', re:/되엇/g, to:'되었', reason:'\'되었\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_bwaeyo', re:/뵈요/g, to:'봬요', reason:'\'뵈어요\'의 준말은 \'봬요\'입니다.', sev:'err'},
+  {id:'sp_wenman', re:/왠만/g, to:'웬만', reason:'\'웬만하다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_eojiganhi', re:/어지간이/g, to:'어지간히', reason:'\'어지간히\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_oraenman', re:/오랫만/g, to:'오랜만', reason:'\'오랜만\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_waenil', re:/왠일/g, to:'웬일', reason:'\'웬일\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_waengeol', re:/왠걸/g, to:'웬걸', reason:'\'웬걸\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_beonbeonhi', re:/번번히/g, to:'번번이', reason:'\'번번이\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_gomgomhi', re:/곰곰히/g, to:'곰곰이', reason:'\'곰곰이\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_hamateu', re:/하마트면/g, to:'하마터면', reason:'\'하마터면\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_olbareu', re:/옳바(르|른|로)/g, to:'올바$1', reason:'\'올바르다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_anbak', re:/안밖/g, to:'안팎', reason:'\'안팎\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_dangchwe', re:/당췌/g, to:'당최', reason:'\'당최\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_gaesu', re:/갯수/g, to:'개수', reason:'\'개수\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_tongjjae', re:/통채로/g, to:'통째로', reason:'\'통째로\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_molreu', re:/몰르([다게면겠라])/g, to:'모르$1', reason:'\'모르다\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_anhae', re:/않\s?했/g, to:'안 했', reason:'부정 부사 \'안\'은 띄어 쓰고 \'했\'으로 씁니다.', sev:'err'},
+  {id:'sp_bakkwyeo', re:/바꼈/g, to:'바뀌었', reason:'\'바뀌었\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_alkool', re:/알콜/g, to:'알코올', reason:'\'알코올\'이 표준 표기입니다.', sev:'err'},
+  {id:'sp_seolgeoji', re:/설겆[이지]/g, to:'설거지', reason:'\'설거지\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_daetga', re:/댓가/g, to:'대가', reason:'\'대가\'가 표준 표기입니다.', sev:'err'},
+  {id:'sp_yeoreul', re:/예를들어/g, to:'예를 들어', reason:'\'예를 들어\'처럼 띄어 씁니다.', sev:'sugg'},
+  {id:'sp_halsurok', re:/(할|될|볼|알|갈)\s수록/g, to:'$1수록', reason:'\'~할수록\'은 붙여 씁니다.', sev:'err'},
+  {id:'sp_geubakke', re:/그밖에/g, to:'그 밖에', reason:'\'그 밖에\'처럼 띄어 씁니다.', sev:'sugg'},
+  {id:'sp_neokneok', re:/넉넉치\s?않/g, to:'넉넉지 않', reason:'\'넉넉지 않다\'가 표준 활용입니다.', sev:'err'},
+  /* --- v3.7 의존명사·보조용언·시점 띄어쓰기 --- */
+  {id:'sg_bolsu', re:/볼\s?수\s?(있|없)/g, to:'볼 수 $1', reason:'의존명사 \'수\'는 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_alsu', re:/알\s?수\s?(있|없)/g, to:'알 수 $1', reason:'의존명사 \'수\'는 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_doelsu', re:/될\s?수\s?(있|없)/g, to:'될 수 $1', reason:'의존명사 \'수\'는 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_galsu', re:/갈\s?수\s?(있|없)/g, to:'갈 수 $1', reason:'의존명사 \'수\'는 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_hal_subakke', re:/할\s?수밖에/g, to:'할 수밖에', reason:'\'할 수밖에\'처럼 \'수\'를 띄어 씁니다.', sev:'err'},
+  {id:'sg_ingeot', re:/인\s?것\s?같/g, to:'인 것 같', reason:'의존명사 \'것\'은 앞말과 띄어 씁니다.', sev:'sugg'},
+  {id:'sg_han_geos', re:/(한|된)것으로/g, to:'$1 것으로', reason:'의존명사 \'것\'은 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_hal_yejeong', re:/할\s?예정/g, to:'할 예정', reason:'의존명사 \'예정\'은 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_doel_yejeong', re:/될\s?예정/g, to:'될 예정', reason:'의존명사 \'예정\'은 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_hal_jeongdo', re:/(할|될)\s?정도/g, to:'$1 정도', reason:'의존명사 \'정도\'는 앞말과 띄어 씁니다.', sev:'sugg'},
+  {id:'sg_hu', re:/(발생|조치|확인|도착|완료|점검|수리|구출|인계|탑승|출발|정차|개방|복구|통제|해제|신고|이송|안내|종료|복귀|회복|재개|투입|교체|보수|이동|연락|보고|수신|발견|처리|복원|해소|이탈|승차|하차|정지|운행)후/g, to:'$1 후', reason:'시점을 나타내는 \'후\'는 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_jung', re:/(운행|점검|수리|조치|이동|대기|작업|시운전|복구|확인|공사|통제|안내|진행|설치|교체|보수|이송|운전|시험|방송|청소|회의|구출|탑승|정차|개방)중/g, to:'$1 중', reason:'\'~ 중\'은 앞말과 띄어 씁니다.', sev:'err'},
+  {id:'sg_si', re:/(발생|이상|고장|필요|우천|비상|긴급|사고|장애|정전|화재|누수|악천후|운행|조치|점검|수리|복구|개폐|탑승|정차|출발|도착|연락|신고|통제|해제|투입|교체|보수|이동|구출|개방|회복|재개|이송)시(?![키켜킨킬])/g, to:'$1 시', reason:'\'~ 시\'는 앞말과 띄어 씁니다.', sev:'err'},
+  /* --- v3.7 철도·동향보고 전용 표기·띄어쓰기 --- */
+  {id:'tr26_call119', re:/119\s?신고/g, to:'119 신고', reason:'기관 번호 뒤는 띄어 \'119 신고\'로 씁니다.', sev:'err'},
+  {id:'tr27_call112', re:/112\s?신고/g, to:'112 신고', reason:'기관 번호 뒤는 띄어 \'112 신고\'로 씁니다.', sev:'err'},
+  {id:'tr28_yak', re:/약(\d+)/g, to:'약 $1', reason:'\'약 20분\'처럼 \'약\' 뒤는 띄어 씁니다.', sev:'err'},
+  {id:'tr29_chong', re:/총(\d+)\s?명/g, to:'총 $1명', reason:'\'총 3명\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr30_jigwon', re:/직원(\d+)\s?명/g, to:'직원 $1명', reason:'\'직원 2명\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr31_jeongbiwon', re:/정비원(\d+)\s?명/g, to:'정비원 $1명', reason:'\'정비원 2명\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr32_bunjiyeon', re:/(\d+)\s?분지연/g, to:'$1분 지연', reason:'\'6분 지연\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr33_chulgu', re:/(\d+)\s?번출구/g, to:'$1번 출구', reason:'\'4번 출구\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr34_unhaengjae', re:/운행재개/g, to:'운행 재개', reason:'\'운행 재개\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr35_jeongsangunhaeng', re:/정상운행/g, to:'정상 운행', reason:'\'정상 운행\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr36_jeongsang운영', re:/정상운영/g, to:'정상 운영', reason:'\'정상 운영\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr37_hyeonjang확인', re:/현장확인/g, to:'현장 확인', reason:'\'현장 확인\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr38_hyeonjang출동', re:/현장출동/g, to:'현장 출동', reason:'\'현장 출동\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr39_sudong개폐', re:/수동개폐/g, to:'수동 개폐', reason:'\'수동 개폐\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr40_ilsi정차', re:/일시정차/g, to:'일시 정차', reason:'\'일시 정차\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr41_개폐불량', re:/개폐불량/g, to:'개폐 불량', reason:'\'개폐 불량\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr42_인명피해없음', re:/인명피해없음/g, to:'인명피해 없음', reason:'\'인명피해 없음\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr43_재산피해없음', re:/재산피해없음/g, to:'재산피해 없음', reason:'\'재산피해 없음\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr44_부품교체', re:/부품교체/g, to:'부품 교체', reason:'\'부품 교체\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr45_정밀점검', re:/정밀점검/g, to:'정밀 점검', reason:'\'정밀 점검\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr46_임시보수', re:/임시보수/g, to:'임시 보수', reason:'\'임시 보수\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr47_통행제한', re:/통행제한/g, to:'통행 제한', reason:'\'통행 제한\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr48_안전조치', re:/안전조치/g, to:'안전 조치', reason:'\'안전 조치\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr49_출입문고장', re:/출입문고장/g, to:'출입문 고장', reason:'\'출입문 고장\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr50_전력차단', re:/전력차단/g, to:'전력 차단', reason:'\'전력 차단\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr51_분전반차단', re:/분전반차단/g, to:'분전반 차단', reason:'\'분전반 차단\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr52_접점불량', re:/접점불량/g, to:'접점 불량', reason:'\'접점 불량\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr53_출입문닫힘', re:/출입문닫힘/g, to:'출입문 닫힘', reason:'\'출입문 닫힘\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr54_운행정지', re:/운행정지/g, to:'운행 정지', reason:'\'운행 정지\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr55_승하차유도', re:/승하차유도/g, to:'승하차 유도', reason:'\'승하차 유도\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr56_현장도착', re:/현장도착/g, to:'현장 도착', reason:'\'현장 도착\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr57_정상복구', re:/정상복구/g, to:'정상 복구', reason:'\'정상 복구\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr58_전원투입', re:/전원투입/g, to:'전원 투입', reason:'\'전원 투입\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr59_정상점등', re:/정상점등/g, to:'정상 점등', reason:'\'정상 점등\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr60_안전안내', re:/안전안내/g, to:'안전 안내', reason:'\'안전 안내\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr61_고객안내', re:/고객안내/g, to:'고객 안내', reason:'\'고객 안내\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr62_역직원', re:/역직원/g, to:'역 직원', reason:'\'역 직원\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr63_응급처치', re:/응급처치\s?실시/g, to:'응급처치 실시', reason:'\'응급처치 실시\'처럼 띄어 씁니다.', sev:'sugg'},
+  {id:'tr64_안내방송실시', re:/안내\s?방송\s?실시/g, to:'안내방송 실시', reason:'\'안내방송 실시\'처럼 띄어 씁니다.', sev:'sugg'},
+  {id:'tr65_호기점검', re:/(\d+)\s?호기점검/g, to:'$1호기 점검', reason:'\'3호기 점검\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr66_출입문개방', re:/출입문개방/g, to:'출입문 개방', reason:'\'출입문 개방\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr67_운행지연', re:/운행지연/g, to:'운행 지연', reason:'\'운행 지연\'처럼 띄어 씁니다.', sev:'err'},
+  {id:'tr68_도어개방', re:/도어개방/g, to:'도어 개방', reason:'\'도어 개방\'처럼 띄어 씁니다.', sev:'err'},
+  /* --- v3.7 문장부호·표기 통일 --- */
+  {id:'tone_geumil', re:/금일/g, to:'오늘(당일)', reason:'보고서에는 \'금일\' 대신 \'오늘(당일)\'로 씁니다.', sev:'sugg'},
+  {id:'tone_myeongil', re:/명일/g, to:'내일', reason:'보고서에는 \'명일\' 대신 \'내일\'로 씁니다.', sev:'sugg'},
+  {id:'tone_ikil', re:/익일/g, to:'다음 날', reason:'보고서에는 \'익일\' 대신 \'다음 날\'로 씁니다.', sev:'sugg'},
+  {id:'pn_wsedge', re:/^\s+|\s+$/g, to:'', reason:'앞뒤에 불필요한 공백이 있습니다.', sev:'err'},
+  {id:'pn_dupqe', re:/([?!])\1+/g, to:'$1', reason:'문장부호가 중복되었습니다.', sev:'err'},
+  {id:'pn_araea', re:/ㆍ/g, to:'·', reason:'가운뎃점은 \'·\'로 통일합니다.', sev:'sugg'},
+  {id:'pn_spacedot', re:/\s+\./g, to:'.', reason:'마침표 앞에는 공백을 두지 않습니다.', sev:'sugg'},
+  {id:'pn_spacecomma', re:/\s+,/g, to:',', reason:'쉼표 앞에는 공백을 두지 않습니다.', sev:'sugg'},
+  {id:'pn_openparen_sp', re:/\(\s+/g, to:'(', reason:'여는 괄호 뒤에는 공백을 두지 않습니다.', sev:'sugg'},
+  {id:'pn_closeparen_sp', re:/\s+\)/g, to:')', reason:'닫는 괄호 앞에는 공백을 두지 않습니다.', sev:'sugg'},
+  {id:'pn_wave', re:/[〜～]/g, to:'~', reason:'물결표는 \'~\'로 통일합니다.', sev:'sugg'},
+  {id:'pn_full_open', re:/（/g, to:'(', reason:'괄호는 반각 \'(\'로 통일합니다.', sev:'sugg'},
+  {id:'pn_full_close', re:/）/g, to:')', reason:'괄호는 반각 \')\'로 통일합니다.', sev:'sugg'},
+  {id:'pn_empty_paren', re:/\(\s*\)/g, to:'', reason:'빈 괄호는 내용을 채우거나 삭제합니다.', sev:'sugg'},
+  /* --- v3.7 괄호 짝 검사 (custom: scanText 에서 직접 계산) --- */
+  {id:'pn_paren', custom:'paren', reason:"여는 괄호 '('와 닫는 괄호 ')'의 개수가 맞지 않습니다.", sev:'err'}
 ];
 
 /* 기간(마침표) 제안 — scope: 'summary' | 'notes' | 'actions' */
@@ -2464,6 +2722,7 @@ function scanText(text, field, out){
   if(!text) return;
   var taken = [];
   RULES.forEach(function(r){
+    if(r.custom) return;
     var re = new RegExp(r.re.source, r.re.flags.indexOf('g') === -1 ? r.re.flags + 'g' : r.re.flags);
     var m;
     while((m = re.exec(text)) !== null){
@@ -2501,6 +2760,33 @@ function scanText(text, field, out){
         scope: field.scope, start: st2, end: en2, before: '(문장 끝)', after: text.slice(Math.max(0, text.length - 12)) + '.',
         reason: "문장 끝에 마침표(.)를 붙이면 보고서 문장이 깔끔해집니다.", ruleId: 'period', sev: 'sugg', noop: true,
         period: true, full: text
+      });
+    }
+  }
+  /* v3.7 괄호 짝 검사 — 여는 '(' 와 닫는 ')' 개수 불일치 (오류) */
+  var pRule = null;
+  for(var pi = 0; pi < RULES.length; pi++){ if(RULES[pi].custom === 'paren'){ pRule = RULES[pi]; break; } }
+  if(pRule){
+    var openN = 0, closeN = 0, firstStray = -1, dep = 0;
+    for(var ci = 0; ci < text.length; ci++){
+      var chp = text.charAt(ci);
+      if(chp === '('){ openN++; dep++; }
+      else if(chp === ')'){ closeN++; if(dep > 0){ dep--; } else if(firstStray < 0){ firstStray = ci; } }
+    }
+    if(openN > closeN){
+      var needClose = openN - closeN;
+      out.push({
+        fieldLabel: field.label, path: field.path, lineIdx: field.lineIdx != null ? field.lineIdx : null,
+        scope: field.scope, start: text.length, end: text.length, before: '(문장 끝)', after: new Array(needClose + 1).join(')'),
+        reason: pRule.reason + ' (여는 괄호 ' + openN + '개 · 닫는 괄호 ' + closeN + '개) — 문장 끝에 닫는 괄호를 보완합니다.', ruleId: pRule.id, sev: pRule.sev,
+        parenFix: 'close', parenCount: needClose, full: text
+      });
+    } else if(closeN > openN && firstStray >= 0){
+      out.push({
+        fieldLabel: field.label, path: field.path, lineIdx: field.lineIdx != null ? field.lineIdx : null,
+        scope: field.scope, start: firstStray, end: firstStray + 1, before: ')', after: '(삭제)',
+        reason: pRule.reason + ' (여는 괄호 ' + openN + '개 · 닫는 괄호 ' + closeN + '개) — 짝이 없는 닫는 괄호입니다.', ruleId: pRule.id, sev: pRule.sev,
+        parenFix: 'del', full: text
       });
     }
   }
@@ -2565,11 +2851,29 @@ function updateSpellBadge(){
 }
 
 /* ---------- apply / ignore ---------- */
+function parenClosedText(t, n){
+  t = String(t).replace(/\s+$/, '');
+  var close = new Array((n || 1) + 1).join(')');
+  if(/\.$/.test(t)) return t.slice(0, -1) + close + '.';
+  return t + close;
+}
 function applyFinding(f){
   if(f.period){
     var t = getFieldText(f);
     if(!PERIOD_RE.test(t)) return false;
     setFieldText(f, t.replace(/\s+$/, '') + '.');
+    return true;
+  }
+  if(f.parenFix === 'close'){
+    var tc = getFieldText(f);
+    if(!tc) return false;
+    setFieldText(f, parenClosedText(tc, f.parenCount || 1));
+    return true;
+  }
+  if(f.parenFix === 'del'){
+    var td = getFieldText(f);
+    if(td.charAt(f.start) !== ')') return false;
+    setFieldText(f, td.slice(0, f.start) + td.slice(f.start + 1));
     return true;
   }
   var text = getFieldText(f);
@@ -2628,6 +2932,8 @@ function applyAll(){
         return;
       }
       var cur = getFieldText(f);
+      if(f.parenFix === 'close'){ if(cur) { setFieldText(f, parenClosedText(cur, f.parenCount || 1)); applied++; } return; }
+      if(f.parenFix === 'del'){ if(cur.charAt(f.start) === ')'){ setFieldText(f, cur.slice(0, f.start) + cur.slice(f.start + 1)); applied++; } return; }
       if(f.start < 0 || f.end > cur.length) return;
       if(cur.slice(f.start, f.end) !== f.before) return;
       setFieldText(f, cur.slice(0, f.start) + f.after + cur.slice(f.end));
@@ -2649,6 +2955,9 @@ function currentList(){
 function snippetHTML(f){
   if(f.period){
     return '<span class="sc-snip">' + esc(f.full.length > 26 ? '…' + f.full.slice(-24) : f.full) + '</span><span class="sc-arrow">→</span><span class="sc-after">' + esc(f.after.length > 30 ? '…' + f.after.slice(-28) : f.after) + '</span>';
+  }
+  if(f.parenFix === 'close'){
+    return '<span class="sc-snip">' + esc(f.full.length > 26 ? '…' + f.full.slice(-24) : f.full) + '</span><span class="sc-arrow">→</span><span class="sc-after">' + esc(f.after) + '</span>';
   }
   var beforeCtx = f.full.slice(Math.max(0, f.start - 22), f.start);
   var afterCtx = f.full.slice(f.end, f.end + 22);
@@ -2913,6 +3222,505 @@ function doPrint(){
 }
 
 /* =========================================================
+   v3.4 JPG 보고서 이미지 저장 — 직접 canvas 2D 렌더러
+   외부 라이브러리·foreignObject 없이 현재 state만으로
+   A4 동향(상황)보고서 레이아웃을 흰 바탕 2x 해상도(1588px)로 그린다.
+   ========================================================= */
+var JPG_S = 2;                 /* 2x 해상도: 794px → 1588px */
+var JPG_PAGE_W = 794;
+var JPG_PAD_T = 32, JPG_PAD_X = 36, JPG_PAD_B = 40;
+var JPG_INK = '#111111';
+var JPG_LINE = '#1c1c1c';
+var JPG_HEAD_BG = '#f8f9fb';
+var JPG_FONT = 'Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+/* v3.6 — .rt 와 같은 활자·여백 계수 (CSS px) */
+var JPG_FS = 11;          /* .rt font-size: 11px */
+var JPG_LH = 14.52;       /* line-height 1.32 */
+var JPG_BIG_FS = 12.5;    /* .rt .big (분류 행) */
+var JPG_BIG_LH = 16.5;
+var JPG_LI_LH = 15.4;     /* .li line-height 1.4 */
+function jpgSetFont(ctx, size, weight){
+  ctx.font = (weight || 400) + ' ' + size + 'px ' + JPG_FONT;
+}
+/* 줄바꿈 단위(atom): 한글은 글자 단위로 끊을 수 있고, 원문의 공백은 atom.sp로 보존한다.
+   영문·숫자는 한 단어로 묶고, 닫는 문장부호는 앞 단어에·여는 괄호는 뒤 단어에 붙인다. */
+function jpgAtoms(para){
+  var s = String(para == null ? '' : para).replace(/\s+/g, ' ').replace(/^ +| +$/g, '');
+  var raw = [];
+  for(var i = 0; i < s.length; ){
+    var ch = s.charAt(i);
+    if(ch === ' '){ i++; continue; }
+    var sp = (i > 0 && s.charAt(i - 1) === ' ');
+    if(/[A-Za-z0-9]/.test(ch)){
+      var j = i + 1;
+      while(j < s.length && /[A-Za-z0-9._\-\/%:+,@#°℃]/.test(s.charAt(j))) j++;
+      raw.push({t: s.slice(i, j), sp: sp}); i = j; continue;
+    }
+    raw.push({t: ch, sp: sp}); i++;
+  }
+  var out = [];
+  for(var a = 0; a < raw.length; a++){
+    var it = raw[a];
+    if(out.length && !it.sp && /^[)\]}>.,:;!?·…」』】》〉’”%]$/.test(it.t)){ out[out.length - 1].t += it.t; continue; }
+    if(!it.sp && /^[(\[{<「『【《〈‘“]$/.test(it.t) && a + 1 < raw.length && !raw[a + 1].sp){
+      raw[a + 1].t = it.t + raw[a + 1].t;
+      raw[a + 1].sp = it.sp;
+      continue;
+    }
+    out.push(it);
+  }
+  return out;
+}
+/* widths: 줄 index별 최대 폭(마지막 값 반복) — 들여쓰기 줄바꿈에 사용 */
+function jpgWrapLines(ctx, para, widths){
+  var toks = jpgAtoms(para);
+  var lines = [], cur = '';
+  function maxAt(){ return widths[Math.min(lines.length, widths.length - 1)]; }
+  for(var i = 0; i < toks.length; i++){
+    var tk = toks[i];
+    var maxW = maxAt();
+    var cand = cur ? (tk.sp ? cur + ' ' + tk.t : cur + tk.t) : tk.t;
+    if(ctx.measureText(cand).width <= maxW){ cur = cand; continue; }
+    if(cur){ lines.push(cur); cur = ''; maxW = maxAt(); }
+    if(ctx.measureText(tk.t).width > maxW){
+      var part = '';
+      for(var k = 0; k < tk.t.length; k++){
+        var c2 = part + tk.t.charAt(k);
+        if(part && ctx.measureText(c2).width > maxW){ lines.push(part); part = tk.t.charAt(k); maxW = maxAt(); }
+        else part = c2;
+      }
+      cur = part;
+    } else {
+      cur = tk.t;
+    }
+  }
+  if(cur || !lines.length) lines.push(cur);
+  return lines;
+}
+function jpgWrapText(ctx, text, widths){
+  var out = [];
+  String(text == null ? '' : text).split(/\n/).forEach(function(para){
+    if(para === ''){ out.push(''); return; }
+    var ls = jpgWrapLines(ctx, para, widths);
+    for(var i = 0; i < ls.length; i++) out.push(ls[i]);
+  });
+  if(!out.length) out.push('');
+  return out;
+}
+function jpgMeasureCell(ctx, cell, innerW){
+  var cls = cell.cls || 'c';
+  var big = !!cell.big;
+  var size = cell.size || (big ? JPG_BIG_FS : JPG_FS);
+  var lineH = cell.lh || (big ? JPG_BIG_LH : JPG_LH);
+  var vtop = cell.valign === 'top';
+  var padT = vtop ? 3 : (big ? 4 : 2.5), padB = padT;
+  var padL = (cls === 'l') ? (big ? 8 : 4) : 5;
+  var padR = (cls === 'r') ? 1 : 5;
+  var weight = (cls === 'th' || cls === 'lb') ? 800 : 400;
+  var textW = innerW - padL - padR;
+  var m = {padL: padL, padR: padR, padT: padT, padB: padB, lineH: lineH, size: size, weight: weight, contentH: 0, lines: null, items: null, lvl: cell.lvl || ''};
+  if(cell.items){
+    jpgSetFont(ctx, size, 400);
+    m.items = cell.items.map(function(txt){
+      return {lines: jpgWrapText(ctx, '- ' + txt, [textW, textW - 9])};
+    });
+    m.contentH = m.items.reduce(function(a, it){ return a + Math.max(1, it.lines.length) * JPG_LI_LH; }, 0);
+  } else if(cell.lvl){
+    jpgSetFont(ctx, size, 400);
+    m.lines = jpgWrapText(ctx, cell.v, [textW - 16, textW - 16]);
+    m.contentH = Math.max(1, m.lines.length) * lineH;
+  } else {
+    jpgSetFont(ctx, size, weight);
+    m.lines = jpgWrapText(ctx, cell.v, [textW]);
+    m.contentH = Math.max(1, m.lines.length) * lineH;
+  }
+  if(m.contentH <= 0) m.contentH = lineH;
+  m.need = m.contentH + padT + padB + 1;   /* CSS 행 높이와 동일(올림 없이) */
+  return m;
+}
+function jpgPaintCell(ctx, cell, m, box){
+  var cls = cell.cls || 'c';
+  ctx.fillStyle = JPG_INK;
+  ctx.textBaseline = 'middle';
+  if(m.items){
+    ctx.textAlign = 'left';
+    jpgSetFont(ctx, m.size, 400);
+    var yy = box.top;
+    m.items.forEach(function(it){
+      for(var i = 0; i < it.lines.length; i++){
+        ctx.fillText(it.lines[i], box.left + m.padL + (i === 0 ? 0 : 9), yy + JPG_LI_LH / 2);
+        yy += JPG_LI_LH;
+      }
+    });
+    return;
+  }
+  var align = (cls === 'l') ? 'left' : ((cls === 'r') ? 'right' : 'center');
+  for(var l = 0; l < m.lines.length; l++){
+    var cy = box.top + m.lineH * l + m.lineH / 2;
+    if(m.lvl){
+      ctx.textAlign = 'left';
+      jpgSetFont(ctx, m.size, 800);
+      ctx.fillText(m.lvl, box.left + m.padL, cy);
+      jpgSetFont(ctx, m.size, 400);
+      ctx.fillText(m.lines[l], box.left + m.padL + 16, cy);
+    } else {
+      ctx.textAlign = align;
+      jpgSetFont(ctx, m.size, m.weight);
+      var px = align === 'left' ? (box.left + m.padL) : (align === 'right' ? (box.right - m.padR) : box.center);
+      ctx.fillText(m.lines[l], px, cy);
+    }
+  }
+}
+/* 표 한 개를 그리고 마지막 가로 경계선 y를 돌려준다 */
+function jpgDrawTable(ctx, dry, spec, xL, contentW, yTop){
+  var nCols = spec.cols.length;
+  var total = contentW - 1;
+  var bx = [xL], cum = 0;
+  for(var i = 0; i < nCols; i++){
+    cum += spec.cols[i];
+    bx.push(xL + (i === nCols - 1 ? total : Math.round(total * cum / 100)));
+  }
+  var nRows = spec.rows.length;
+  var grid = [], placed = [];
+  for(var r = 0; r < nRows; r++){
+    if(!grid[r]) grid[r] = [];
+    var c = 0, list = spec.rows[r];
+    for(var k = 0; k < list.length; k++){
+      var cell = list[k];
+      while(grid[r][c]) c++;
+      var cs = cell.cs || 1, rs = cell.rs || 1;
+      for(var rr = r; rr < r + rs; rr++){
+        if(!grid[rr]) grid[rr] = [];
+        for(var cc = c; cc < c + cs; cc++) grid[rr][cc] = cell;
+      }
+      placed.push({cell: cell, r: r, c: c, cs: cs, rs: rs});
+      c += cs;
+    }
+  }
+  placed.forEach(function(p){
+    p.m = jpgMeasureCell(ctx, p.cell, bx[p.c + p.cs] - bx[p.c] - 1);
+  });
+  var rowH = [];
+  for(var r2 = 0; r2 < nRows; r2++) rowH[r2] = 0;
+  placed.forEach(function(p){
+    if(p.rs === 1 && p.m.need > rowH[p.r]) rowH[p.r] = p.m.need;
+  });
+  placed.forEach(function(p){
+    if(p.rs > 1){
+      var sum = 0;
+      for(var rr2 = p.r; rr2 < p.r + p.rs; rr2++) sum += rowH[rr2];
+      if(p.m.need > sum) rowH[p.r + p.rs - 1] += p.m.need - sum;
+    }
+  });
+  var ry = [yTop];
+  for(var r3 = 0; r3 < nRows; r3++) ry.push(ry[r3] + rowH[r3]);
+  function rect(x, y, w, h, color){
+    if(dry) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  placed.forEach(function(p){
+    var x = bx[p.c], cw = bx[p.c + p.cs] - x + 1;
+    var yy = ry[p.r], hh = ry[p.r + p.rs] - yy + 1;
+    var cell = p.cell, m = p.m;
+    var isHead = (cell.cls === 'lb' || cell.cls === 'th');
+    if(isHead) rect(x + 1, yy + 1, cw - 2, hh - 2, JPG_HEAD_BG);
+    rect(x, yy, cw, 1, JPG_LINE);
+    rect(x, yy + hh - 1, cw, 1, JPG_LINE);
+    rect(x, yy, 1, hh, JPG_LINE);
+    rect(x + cw - 1, yy, 1, hh, JPG_LINE);
+    if(dry) return;
+    var innerTop = yy + 1, innerH = hh - 2;
+    var top = innerTop + m.padT;
+    if(cell.valign !== 'top') top = innerTop + (innerH - m.contentH) / 2;
+    jpgPaintCell(ctx, cell, m, {left: x + 1, right: x + cw - 1, width: cw - 2, top: top, center: x + cw / 2});
+  });
+  return ry[nRows] + 1;   /* border-collapse 표 바깥 테두리 1px 포함 */
+}
+/* 현재 state → 보고서 구성 요소 목록 (reportHTML과 같은 값·순서·열폭) */
+function jpgBuildReport(st){
+  var m = st.meta || {}, d = st.damage || {};
+  function C(v, o){
+    var c = {v: String(v == null ? '' : v), cls: 'c'};
+    if(o){ for(var k in o) c[k] = o[k]; }
+    return c;
+  }
+  function LB(v, o){ var c = C(v, o); c.cls = 'lb'; return c; }
+  function TH(v, o){ var c = C(v, o); c.cls = 'th'; return c; }
+  function VL(v, o){ var c = C(v, o); c.cls = 'l'; return c; }
+  function RC(v, o){ var c = C(v, o); c.cls = 'r'; return c; }
+  function amtZero(v){ return (fmtNum(v) || '0') + '원'; }
+  function amtUnit(v){ var f = fmtNum(v); return f ? f + ' 원' : '원'; }
+  function cntUnit(v){ var f = fmtNum(v); return f ? f + ' 건' : '건'; }
+  function BIG(c){ c.big = true; c.size = JPG_BIG_FS; c.lh = JPG_BIG_LH; return c; }
+  var parts = [];
+  function table(cols, rows){ parts.push({type: 'table', spec: {cols: cols, rows: rows}}); }
+  function sec(t){ parts.push({type: 'sec', t: t}); }
+  function gap(h){ parts.push({type: 'gap', h: h}); }
+  var wd = wdOf(m.date);
+  var tempRaw = String(m.temp == null ? '' : m.temp).trim().replace(/\s*[°℃]\s*(C)?$/i, '');
+  var tempTxt = tempRaw ? tempRaw + '℃' : '';
+
+  /* --- 기본 정보 (원본과 동일한 9열 단일 표) --- */
+  table(RPT_COLS_META, [
+    [LB('신고번호'), C(m.reportNo), LB('작성일'), C(m.writeDate), LB('작성부서'), C(m.dept, {cs: 2}), LB('작성자'), C(m.writer)],
+    [LB('제목'), VL(m.title, {cs: 6}), LB('상태'), C(m.status)],
+    [LB('발생일시'), C([m.date, m.time].filter(Boolean).join(' ')), C(''), C(wd ? wd + '요일' : ''), LB('날씨'), C(m.weather, {cs: 3}), RC(tempTxt)],
+    [LB('분류'), BIG(VL(m.catL, {cs: 2, lvl: '대'})), BIG(VL(m.catM, {cs: 3, lvl: '중'})), BIG(VL(m.catS, {cs: 3, lvl: '소'}))],
+    [LB('장소'), C(m.place1), C(m.place2), LB('기점'), RC(unitTxt(m.km, 'km 지점')), LB('구배'), RC(unitTxt(m.grade, '%')), LB('곡선(R)'), RC(unitTxt(m.curve, 'm'))],
+    [LB('원인', {rs: 2}), LB('1차원인'), C(m.cause1, {cs: 2}), LB('1차원인상세'), C(m.cause1d, {cs: 4})],
+    [LB('2차원인'), C(m.cause2, {cs: 2}), LB('2차원인상세'), C(m.cause2d, {cs: 4})]
+  ]);
+
+  /* --- ◎ 관계열차 --- */
+  sec('◎ 관계열차');
+  var trains = st.trains || [];
+  var trows = [[TH('No'), TH('호선'), TH('상하'), TH('시발역'), TH('종착역'), TH('열차정보', {cs: 4}), TH('비고')]];
+  if(trains.length){
+    trains.forEach(function(t, i){
+      trows.push([C(i + 1), C(t.line), C(t.dir), C(t.from), C(t.to), LB('편성'), C(t.formation), LB('열번'), C(t.trainNo), C(t.note)]);
+    });
+  } else {
+    trows.push([C(1), C(''), C(''), C(''), C(''), LB('편성'), C(''), LB('열번'), C(''), C('')]);
+  }
+  table(RPT_COLS_TRAIN, trows);
+
+  /* --- ◎ 관계자 --- */
+  sec('◎ 관계자');
+  var people = st.people || [];
+  var prows = [[TH('No'), TH('구분'), TH('사번'), TH('이름'), TH('직렬/직급'), TH('조직'), TH('연령'), TH('근속'), TH('현직')]];
+  if(people.length){
+    people.forEach(function(p, i){
+      prows.push([C(i + 1), C(p.type), C(p.empNo), C(p.name), C(p.rank), C(p.org), C(p.age), C(p.tenure), C(p.role)]);
+    });
+  } else {
+    prows.push([C(1), C(''), C(''), C(''), C(''), C(''), C(''), C(''), C('')]);
+  }
+  table(RPT_COLS_PEOPLE, prows);
+
+  /* --- 본문 표 (개황 / 조치사항 / 피해정도 / 참고사항) --- */
+  gap(16);
+  var acts = (st.actions || []).filter(function(a){ return String(a.time || '').trim() || String(a.text || '').trim(); });
+  var actItems = acts.map(function(a){
+    var tm = String(a.time || '').trim(), tx = String(a.text || '').trim();
+    return (tm ? tm + ' ' : '') + tx;
+  });
+  var notes = parseNotes(st.notesText);
+  var bcols = [RPT_BODY_LABEL];
+  for(var bi = 0; bi < 24; bi++) bcols.push(RPT_BODY_UNIT);
+  var actCell = actItems.length ? VL('', {valign: 'top', cs: 24, items: actItems}) : VL('', {valign: 'top', cs: 24});
+  var noteCell = notes.length ? VL('', {valign: 'top', cs: 24, items: notes}) : VL('', {valign: 'top', cs: 24});
+  table(bcols, [
+    [LB('개황'), VL(st.summary, {cs: 24})],
+    [LB('조치사항'), actCell],
+    [LB('피해정도\n(발생원인)', {rs: 3}), LB('피해금액', {cs: 3}), RC(amtZero(d.amount), {cs: 3}), C('', {cs: 18})],
+    [LB('운임반환', {cs: 3}), RC(amtUnit(d.refund), {cs: 3}), LB('어른', {cs: 3}), RC(cntUnit(d.adult), {cs: 3}), LB('청소년', {cs: 3}), RC(cntUnit(d.teen), {cs: 3}), LB('어린이', {cs: 3}), RC(cntUnit(d.child), {cs: 3})],
+    [LB('기타', {cs: 3}), RC(amtUnit(d.other), {cs: 3}), LB('영업배상액', {cs: 3}), RC(amtUnit(d.compensation), {cs: 6}), LB('치료비', {cs: 3}), RC(amtUnit(d.medical), {cs: 6})],
+    [LB('참고사항\n(예방대책)'), noteCell]
+  ]);
+
+  /* --- ◎ 인명피해 --- */
+  sec('◎ 인명피해');
+  var victims = st.victims || [];
+  var vrows = [[TH('No'), TH('여객구분'), TH('부상정도'), TH('이름'), TH('성별'), TH('나이'), TH('주소'), TH('기타(연락처, 특이사항)')]];
+  if(victims.length){
+    victims.forEach(function(v, i){
+      vrows.push([C(i + 1), C(v.type), C(v.degree), C(v.name), C(v.gender), C(v.age), C(v.addr), C(v.etc)]);
+    });
+  } else {
+    vrows.push([C(1), C(''), C(''), C(''), C(''), C(''), C(''), C('')]);
+  }
+  table(RPT_COLS_VICTIM, vrows);
+
+  /* --- ◎ 수신처 (관련부서) --- */
+  sec('◎ 수신처 (관련부서)');
+  var rec = (st.recipients || []).filter(function(r){ return r.use !== false; });
+  var rrows = [[TH('No'), TH('상위부서'), TH('수신부서'), TH('비고')]];
+  if(rec.length){
+    rec.forEach(function(r, i){
+      rrows.push([C(i + 1), C(r.parent), C(r.dept), C(r.note)]);
+    });
+  } else {
+    rrows.push([C(1), C(''), C(''), C('')]);
+  }
+  table(RPT_COLS_RECIP, rrows);
+  return parts;
+}
+/* 보고서 전체를 그리고 필요한 총 높이(CSS px)를 돌려준다. dry=true면 측정만 한다. */
+function jpgRender(ctx, st, dry){
+  var W = JPG_PAGE_W, xL = JPG_PAD_X, contentW = W - JPG_PAD_X * 2;
+  var y = JPG_PAD_T;
+  /* 제목: 20px 800, 자간 1px, 가운데 (h1.rp-title) */
+  var title = '동향(상황)보고서';
+  jpgSetFont(ctx, 20, 800);
+  var chars = title.split(''), ws = [], tw = 0;
+  for(var i = 0; i < chars.length; i++){ var cw = ctx.measureText(chars[i]).width; ws.push(cw); tw += cw; }
+  var ls = 1;
+  tw += ls * (chars.length - 1);
+  var titleBox = 26.4;                 /* 20px × line-height 1.32 */
+  var titleCy = y + 3 + titleBox / 2;
+  if(!dry){
+    ctx.fillStyle = JPG_INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    var tx = (W - tw) / 2;
+    for(var t = 0; t < chars.length; t++){ ctx.fillText(chars[t], tx, titleCy); tx += ws[t] + ls; }
+  }
+  var pen = y + 3 + titleBox + 13;
+  jpgBuildReport(st).forEach(function(p){
+    if(p.type === 'gap'){ pen += p.h; return; }
+    if(p.type === 'sec'){
+      /* h2.rp-sec: 12.5px 800, margin 14px 0 13px, line-height 1.32 */
+      if(!dry){
+        ctx.fillStyle = JPG_INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        jpgSetFont(ctx, 12.5, 800);
+        ctx.fillText(p.t, xL, pen + 14 + 8.25);
+      }
+      pen = pen + 14 + 16.5 + 13;
+      return;
+    }
+    if(p.type === 'table'){
+      pen = jpgDrawTable(ctx, dry, p.spec, xL, contentW, pen);
+    }
+  });
+  return pen + 1 + JPG_PAD_B;
+}
+function jpgBlobFromDataUrl(cv){
+  try{
+    var durl = cv.toDataURL('image/jpeg', 0.92);
+    var idx = durl.indexOf(',');
+    if(idx < 0) return null;
+    var bin = atob(durl.slice(idx + 1));
+    var arr = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], {type: 'image/jpeg'});
+  }catch(e){ return null; }
+}
+function jpgSaveBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+/* 저장 위치·파일명 직접 선택 (File System Access API, Chrome/Edge 데스크톱)
+   반환: Promise<'saved' | 'abort' | 'unsupported'> */
+function jpgPickSave(blob, filename){
+  if(!(blob && typeof window.showSaveFilePicker === 'function')) return Promise.resolve('unsupported');
+  try{
+    return window.showSaveFilePicker({
+      suggestedName: filename,
+      types: [{ description: 'JPEG 이미지', accept: {'image/jpeg': ['.jpg', '.jpeg']} }]
+    }).then(function(handle){
+      return handle.createWritable().then(function(w){ return w; });
+    }).then(function(w){
+      return w.write(blob).then(function(){ return w.close(); }).then(function(){ return 'saved'; });
+    }).catch(function(err){
+      /* 사용자가 대화상자를 취소하면 오류 없이 조용히 종료 */
+      if(err && err.name === 'AbortError') return 'abort';
+      return 'unsupported';   /* file:// 제한 등 → 기본 다운로드로 폴백 */
+    });
+  }catch(e){
+    return Promise.resolve('unsupported');
+  }
+}
+function renderReportToJpg(){
+  var st = state;
+  var dry = document.createElement('canvas').getContext('2d');
+  var totalH = jpgRender(dry, st, true);
+  var W = JPG_PAGE_W * JPG_S;
+  var H = Math.max(1, Math.ceil(totalH * JPG_S));
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(JPG_S, 0, 0, JPG_S, 0, 0);
+  jpgRender(ctx, st, false);
+  var filename = baseName() + '.jpg';
+  function deliver(blob){
+    if(!blob){ toast('JPG 이미지 저장에 실패했습니다.'); return; }
+    jpgPickSave(blob, filename).then(function(res){
+      if(res === 'abort') return;                                        /* 취소 — 알림 없음 */
+      if(res === 'saved'){ toast('선택한 위치에 JPG가 저장되었습니다.'); return; }
+      jpgSaveBlob(blob, filename);                                       /* 미지원·제한 → 기본 다운로드 */
+      toast('브라우저 기본 다운로드 폴더에 JPG가 저장되었습니다.');
+    }, function(){
+      jpgSaveBlob(blob, filename);
+      toast('브라우저 기본 다운로드 폴더에 JPG가 저장되었습니다.');
+    });
+  }
+  try{
+    if(cv.toBlob){
+      cv.toBlob(function(blob){ deliver(blob || jpgBlobFromDataUrl(cv)); }, 'image/jpeg', 0.92);
+    } else {
+      deliver(jpgBlobFromDataUrl(cv));
+    }
+  }catch(e){ deliver(jpgBlobFromDataUrl(cv)); }
+}
+
+/* =========================================================
+   v3.4 테마 — 나이트(🌙) → 라이트(☀️) → 기기모드(💻) 순환
+   · data-theme="dark"|"light" 를 <html>에 적용
+   · 기기모드(system)는 prefers-color-scheme 을 실시간으로 따라간다
+   · 보고서 A4 용지·인쇄·JPG 는 테마와 무관하게 항상 흰 종이/검정 잉크
+   ========================================================= */
+var THEME_KEY = 'trendReportTheme';
+var THEME_ORDER = ['dark', 'light', 'system'];
+var THEME_ICO = {dark: '🌙', light: '☀️', system: '💻'};
+var THEME_LABEL = {dark: '나이트 모드', light: '라이트 모드', system: '기기모드(자동)'};
+var THEME_TITLE = {
+  dark: '테마: 나이트 모드 (클릭 시 라이트)',
+  light: '테마: 라이트 모드 (클릭 시 기기모드)',
+  system: '테마: 기기모드 (클릭 시 나이트)'
+};
+var themeMode = 'system';
+var themeMq = (window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
+function themeNext(mode){
+  var i = THEME_ORDER.indexOf(mode);
+  return THEME_ORDER[(i + 1) % THEME_ORDER.length];
+}
+function themeStored(){
+  try{
+    var v = localStorage.getItem(THEME_KEY);
+    if(v === 'dark' || v === 'light' || v === 'system') return v;
+  }catch(e){}
+  return 'system';
+}
+function themeResolve(mode){
+  if(mode === 'system') return (themeMq && themeMq.matches) ? 'dark' : 'light';
+  return mode;
+}
+function applyTheme(mode, save){
+  themeMode = (mode === 'dark' || mode === 'light') ? mode : 'system';
+  var res = themeResolve(themeMode);
+  document.documentElement.setAttribute('data-theme', res);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', res === 'dark' ? '#0b1524' : '#14365c');
+  var btn = document.getElementById('btnTheme');
+  if(btn){
+    var ico = document.getElementById('themeIco');
+    if(ico) ico.textContent = THEME_ICO[themeMode];
+    btn.setAttribute('data-mode', themeMode);
+    btn.setAttribute('data-resolved', res);
+    btn.setAttribute('title', THEME_TITLE[themeMode]);
+    btn.setAttribute('aria-label', THEME_TITLE[themeMode]);
+  }
+  if(save){ try{ localStorage.setItem(THEME_KEY, themeMode); }catch(e){} }
+}
+function initTheme(){
+  applyTheme(themeStored(), false);
+  if(themeMq){
+    var onSys = function(){ if(themeMode === 'system') applyTheme('system', false); };
+    if(themeMq.addEventListener) themeMq.addEventListener('change', onSys);
+    else if(themeMq.addListener) themeMq.addListener(onSys);
+  }
+}
+function cycleTheme(){
+  var nx = themeNext(themeMode);
+  applyTheme(nx, true);
+  toast(THEME_LABEL[nx]);
+}
+
+/* =========================================================
    events
    ========================================================= */
 function onFieldEdit(e){
@@ -3058,6 +3866,9 @@ function bind(){
   });
   $('#btnPrint').addEventListener('click', doPrint);
   $('#btnPrint2').addEventListener('click', doPrint);
+  $('#btnJpg').addEventListener('click', renderReportToJpg);
+  $('#btnJpg2').addEventListener('click', renderReportToJpg);
+  var themeBtn = $('#btnTheme'); if(themeBtn) themeBtn.addEventListener('click', cycleTheme);
   $('#btnHtmlOut').addEventListener('click', exportHTML);
   $('#btnJsonOut').addEventListener('click', exportJSON);
   $('#btnJsonIn').addEventListener('click', function(){ $('#fileJson').click(); });
@@ -3156,7 +3967,10 @@ function loadStored(){
   }catch(e){ return null; }
 }
 function init(){
+  initTheme();
   renderScenarioButtons();
+  var rcEl = $('#scRuleCount');
+  if(rcEl) rcEl.textContent = '규칙 ' + RULES.length + '개 · 브라우저 내 오프라인 검사';
   var stored = loadStored();
   if(stored){
     state = stored;
